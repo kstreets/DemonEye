@@ -16,7 +16,8 @@ public static partial class Game {
         
         public bool isDemonEye;
         public string demonEyeName;
-
+        
+        [NonSerialized] public List<int> raidAugmentUuids; // Augments picked on raid level ups, cleared when the raid ends
         [NonSerialized] public bool notDiscovered;
         [NonSerialized] public bool traderOwned;
         [NonSerialized] public int traderSlotIndex;
@@ -79,6 +80,9 @@ public static partial class Game {
                     clonedItemInstance.nestedUuids ??= new();     
                     clonedItemInstance.nestedUuids.Add(uuid);
                 }
+            }
+            if (raidAugmentUuids != null) {
+                clonedItemInstance.raidAugmentUuids = new(raidAugmentUuids);
             }
 
             return clonedItemInstance;
@@ -395,7 +399,7 @@ public static partial class Game {
     static void HandleInventoryVisibility() {
         if (!InRaid || !inputs.inventory.WasPressedThisFrame()) return;
         // Global action, so it's still active behind popups
-        if (pauseMenu.paused || ui.messagePopup.IsShowing) return;
+        if (RaidFrozen || ui.messagePopup.IsShowing) return;
 
         // On controller the inventory button also splits stacks, so it only opens the inventory and escape closes it
         if (UsingController && PlayerInventoryIsOpen) return;

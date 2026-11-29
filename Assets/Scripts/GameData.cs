@@ -40,6 +40,7 @@ public class GameData {
         public DropPool trader;
         public DropPool bushes;
         public DropPool chests;
+        public DropPool raidAugments; // Filled with the equiped eye's augments for raid level up picks
     }
     
     [Serializable]
@@ -91,6 +92,7 @@ public class GameData {
         public GameObject shockwave;
         public BarrelSmoke barrelSmoke;
         public GameObject shadow;
+        public GameObject soulDrop;
     }
     
     [Serializable]
@@ -193,11 +195,16 @@ public class GameData {
         public Image animatedBgImage;
         public ButtonFeel menuBackButton;
         public MessagePopup messagePopup;
+        public AugmentChoicePanel augmentChoicePanel;
         public TextMeshProUGUI smallRaidText;
         public TypewriterComponent smallRaidTextTypewriter;
         public TextMeshProUGUI largeRaidText;
         public TypewriterComponent largeRaidTextTypewriter;
-        public TextMeshProUGUI bankedSoulsText;
+        public CanvasGroup skillXpBarsGroup;
+        public SkillXpBar hasteXpBar;
+        public SkillXpBar intellectXpBar;
+        public SkillXpBar lifeBloodXpBar;
+        public SkillXpBar strengthXpBar;
         public TypewriterComponent openingDialogueTypewriter;
         public TypewriterComponent traderTutorialTypewriter;
         public CanvasGroup traderTutorialDialogueCanvasGroup;
@@ -246,6 +253,9 @@ public class GameData {
         public IconBar weightBar;
         public TextMeshProUGUI soulsCurrencyText;
         public TextMeshProUGUI coinCurrencyText;
+        public GameObject raidLevelBarParent;
+        public Image raidLevelFill; // Filled image type
+        public TextMeshProUGUI raidLevelText;
         public RectTransform damageNumberSpawnPos;
     }
     
@@ -283,9 +293,7 @@ public class GameData {
         public ButtonFeel resumeButton;
         public ButtonFeel settingsButton;
         public ButtonFeel suicideButton;
-        [NonSerialized] public bool paused;
         [NonSerialized] public bool showingSettings;
-        [NonSerialized] public readonly List<AudioSource> pausedAudioSources = new();
     }
     
     [Serializable]
@@ -433,6 +441,8 @@ public class GameData {
         public DynamicClip overheatBlastClip;
         public DynamicClip boneShatterClip;
         public DynamicClip soulVolleyClip;
+        public DynamicClip soulPickupClip;
+        public DynamicClip raidLevelUpClip;
         public DynamicClip explosionClip;
         public DynamicClip drinkClip;
         public DynamicClip bandageClip;
@@ -661,6 +671,7 @@ public class GameData {
         public EntityPool<Entity> muzzleFlash;
         public EntityPool<Entity> shockwave;
         public EntityPool<Entity> shadow;
+        public EntityPool<SoulDrop> soulDrop;
     }
     
     public class States {
@@ -680,6 +691,7 @@ public class GameData {
         public List<Projectile> projectiles = new();
         public List<Projectile> soulTrackingProjectiles = new();
         public List<Hazard> hazards = new();
+        public List<SoulDrop> soulDrops = new();
         public List<Enemy> enemies = new();
         public Enemy boss;
         public Dictionary<GameObject, Entity> lookup = new();
@@ -714,6 +726,11 @@ public class GameData {
         public readonly DemonEyeInstance empty = new();
     }
     
+    public class RaidFreeze {
+        public FreezeReason reasons;
+        public List<AudioSource> pausedAudioSources = new();
+    }
+
     public class Trinkets {
         public Trinket equiped;
         public ref TrinketData data => ref curRaid.data.trinkets;
@@ -736,7 +753,6 @@ public class GameData {
         
         public List<Vector2> teleportingInPositions = new();
         public List<Portal> activeExitPortals = new();
-    
         public Dictionary<GameObject, InventorySlot[]> bushSlotsLookup = new();
         public Dictionary<GameObject, InventorySlot[]> deadBodySlotsLookup = new();
         public Dictionary<GameObject, InventorySlot[]> chestSlotsLookup = new();
@@ -749,6 +765,8 @@ public class GameData {
             public RaidCutsceneData raidCutscene;
             public Limiter reteleportLimitter;
             public int souls;
+            public RaidLevelData raidLevel;
+            public SkillXpData skillXp;
         }
         public Data data;
     } 

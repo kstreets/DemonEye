@@ -30,7 +30,12 @@ public static partial class Game {
         if (useEnemyDamageMultiplier) {
             damage = Mathf.RoundToInt(damage * GetDamageMultiplierOnEnemy(enemy));
         }
+        int damageDealt = Mathf.Clamp(damage, 0, Mathf.Max(enemy.health, 0)); // Overkill doesn't count
         enemy.health -= damage;
+        AddRaidSkillXp(ref curRaid.data.skillXp.strength, damageDealt * config.gameplay.strengthXpPerDamageDealt);
+        if (isCriticalStrike && damageDealt > 0) {
+            AddRaidSkillXp(ref curRaid.data.skillXp.intellect, config.gameplay.intellectXpPerCrit);
+        }
         HitStopEnemy(enemy);
         AddFlashHitEffect(enemy);
         SpawnDamageNumber(EnemyDamageNumberSpawnPos(enemy), damage, isCriticalStrike ? DamageColor.Crit : DamageColor.Normal);

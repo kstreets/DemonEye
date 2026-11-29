@@ -11,7 +11,7 @@ public static partial class Game {
 
     // Where the UI should treat the "cursor" as being. Follows the controller selection when using a controller.
     static Vector2 PointerScreenPos => UsingControllerAsPointer ? controllNav.pointerPos : Mouse.current.position.ReadValue();
-    static bool MenuNavigationNeeded => !InRaid || PlayerInventoryIsOpen || LootInventoryIsOpen || pauseMenu.paused || ui.messagePopup.IsShowing;
+    static bool MenuNavigationNeeded => !InRaid || PlayerInventoryIsOpen || LootInventoryIsOpen || RaidFrozen || ui.messagePopup.IsShowing;
     static bool ShowCursorInMenus => !UsingControllerAsPointer;
     
     public class NavPanel {
@@ -40,6 +40,7 @@ public static partial class Game {
             // Popups sit over everything else. Defaults to no so a stray press doesn't confirm.
             const int selectionPriority = 2;
             AddNavPanel(ui.messagePopup.rectTransform, selectionPriority, () => ui.messagePopup.noButton.rectTransform);
+            AddNavPanel(ui.augmentChoicePanel.rectTransform, selectionPriority, () => ui.augmentChoicePanel.cards[0].button.rectTransform);
         }
         {
             const int selectionPriority = 1;
@@ -65,7 +66,7 @@ public static partial class Game {
             AddNavPanel(traderPanel.panel, selectionPriority);
             AddNavPanel(transactionPanel.panel, selectionPriority);
             AddNavPanel(questsPanel.panel, selectionPriority);
-            AddNavPanel(skillsPanel.panel.rectTransform, selectionPriority, () => skillsPanel.panel.hasteSkillRow.levelUpButton.rectTransform);
+            AddNavPanel(skillsPanel.panel.rectTransform, selectionPriority);
         }
     }
 
@@ -90,12 +91,15 @@ public static partial class Game {
             return;
         }
         
-        if (pauseMenu.paused) {
-            if (pauseMenu.showingSettings) {
-                LeaveSettings(ClosePauseSettings);
-            }
-            else {
-                ResumeRaid();
+        if (RaidFrozen) {
+            // Back doesn't skip an augment pick, it has to be chosen
+            if (PauseMenuOpen) {
+                if (pauseMenu.showingSettings) {
+                    LeaveSettings(ClosePauseSettings);
+                }
+                else {
+                    ResumeRaid();
+                }
             }
             return;
         }

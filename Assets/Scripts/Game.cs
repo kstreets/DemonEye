@@ -51,6 +51,7 @@ public static partial class Game {
     public static GameData.Resources res = new();
     public static DemonEye demonEye = new();
     public static Trinkets trinkets = new();
+    public static RaidFreeze raidFreeze = new();
     public static CurrentGamingSession curSession = new();
     public static CurrentRaid curRaid = new();
     public static Inventories inventories = new();
@@ -94,7 +95,7 @@ public static partial class Game {
         ClearPerFrameData();
 
 #if UNITY_EDITOR
-        if (!pauseMenu.paused) {
+        if (!RaidFrozen) {
             if (Mouse.current != null && Mouse.current.middleButton.isPressed) {
                 Time.timeScale = 4f;
             }
@@ -210,6 +211,8 @@ public static partial class Game {
 
     static void OnRaidStateExit() {
         ResumeRaid();
+        CloseAugmentChoice();
+        RemoveRaidAugments();
         DeinitPlayer();
         ClosePlayerInventory();
         CloseLootInventory();
@@ -236,6 +239,8 @@ public static partial class Game {
         UpdateHazards();
         UpdateSpawnManager();
         UpdateEnemies();
+        UpdateSoulDrops();
+        CheckForAugmentChoice();
         RefreshAllInventoryDisplays();
         UpdateGameplayMusic();
         CheckForExitPortalCutscene();
@@ -259,7 +264,7 @@ public static partial class Game {
             persistentFlags |= PersistentFlags.DidTutorialExtraction;
         }
         FlagStashTransferButtonIfPocketsHaveItems();
-        player.state.bankedSouls += curRaid.data.souls;
+        ApplyRaidSkillXp();
         SaveGameState();
         AnimateEarlyExitSequence(() => states.gameStateMachine.SetStateIfNotCurrent(states.mainMenu));
         StopMusic(MusicOption.Fast); // Needs to be after animation sequence because it stops all tweens
@@ -286,7 +291,7 @@ public static partial class Game {
         
         persistentFlags |= PersistentFlags.DidTutorialExtraction;
         FlagStashTransferButtonIfPocketsHaveItems();
-        player.state.bankedSouls += curRaid.data.souls;
+        ApplyRaidSkillXp();
         SaveGameState();
         AnimateGameWinSequence(() => states.gameStateMachine.SetStateIfNotCurrent(states.mainMenu));
     }
@@ -400,6 +405,7 @@ public static partial class Game {
         entities.projectiles.Clear();
         entities.soulTrackingProjectiles.Clear();
         entities.hazards.Clear();
+        entities.soulDrops.Clear();
         DeinitMapGrid();
         DeinitRaidBlood();
         DestroyEntities(EntityLifetime.Level);
@@ -534,12 +540,12 @@ public static partial class Game {
         ui.animatedBgImage.color = new(1f, 1f, 1f, 0f);
         sequence.Group(Tween.Alpha(ui.animatedBgImage, 0f, 1f, 1f, Ease.InCubic, startDelay: 0.1f));
         const float timeBeforeHold = 0.5f + 0.15f + 0.75f; // Zoom, delay and wipe above
-        float bankedSoulsTime = AnimateBankedSoulsText(curRaid.data.souls, startDelay: 1.8f);
-        float holdTime = bankedSoulsTime > 0f ? bankedSoulsTime + bankedSoulsReadTime - timeBeforeHold : 0.15f;
+        float skillXpTime = AnimateSkillXpBars(startDelay: 1.8f);
+        float holdTime = skillXpTime > 0f ? skillXpTime + skillXpReadTime - timeBeforeHold : 0.15f;
         sequence.ChainDelay(holdTime);
 
         sequence.OnComplete(() => {
-            ui.bankedSoulsText.gameObject.SetActive(false);
+            ui.skillXpBarsGroup.gameObject.SetActive(false);
             player.gameObject.SetActive(true);
             camera.pixelPerfect.assetsPPU = initialPPU;
             onCompleteCallback?.Invoke();
@@ -571,12 +577,12 @@ public static partial class Game {
         ui.animatedBgImage.color = new(1f, 1f, 1f, 0f);
         sequence.Group(Tween.Alpha(ui.animatedBgImage, 0f, 1f, 1f, Ease.InCubic, startDelay: 0.1f));
         const float timeBeforeHold = 0.5f + 0.25f + 0.75f; // Zoom, delay and wipe above
-        float bankedSoulsTime = AnimateBankedSoulsText(curRaid.data.souls, startDelay: 2.4f);
-        float holdTime = bankedSoulsTime > 0f ? bankedSoulsTime + bankedSoulsReadTime - timeBeforeHold : 1.6f;
+        float skillXpTime = AnimateSkillXpBars(startDelay: 2.4f);
+        float holdTime = skillXpTime > 0f ? skillXpTime + skillXpReadTime - timeBeforeHold : 1.6f;
         sequence.ChainDelay(holdTime);
 
         sequence.OnComplete(() => {
-            ui.bankedSoulsText.gameObject.SetActive(false);
+            ui.skillXpBarsGroup.gameObject.SetActive(false);
             player.gameObject.SetActive(true);
             camera.pixelPerfect.assetsPPU = initialPPU;
             onCompleteCallback?.Invoke();

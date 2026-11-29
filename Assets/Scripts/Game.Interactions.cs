@@ -215,7 +215,58 @@ public static partial class Game {
         .Group(Tween.PunchScale(player.trans, playerScaleSettings))
         .OnComplete(() => DestroyEntity(droppedEntity));
     }
-    
+
+    public class SoulDrop : Entity {
+        public int souls;
+        public float spawnTime;
+        public bool vacuuming;
+        public float vacuumSpeed;
+    }
+
+    const float soulDropBounceDuration = 0.6f;
+    const int maxSoulDropsPerDeath = 20;
+
+    static void DropSouls(Vector3 position, int souls) {
+        if (souls <= 0) return;
+
+        int dropCount = Mathf.Clamp(Mathf.CeilToInt(souls / (float)Mathf.Max(config.gameplay.maxSoulsPerDrop, 1)), 1, maxSoulDropsPerDeath);
+        for (int i = 0; i < dropCount; i++) {
+            SoulDrop drop = SpawnEntity(entityPools.soulDrop, position, Quaternion.identity);
+            drop.souls = souls / dropCount + (i < souls % dropCount ? 1 : 0);
+            drop.spawnTime = Time.time;
+            drop.vacuuming = false;
+            drop.vacuumSpeed = config.gameplay.soulVacuumStartSpeed;
+            AddBounceEffect(drop, position + RotationVector360(0.1f, 0.25f), soulDropBounceDuration);
+            entities.soulDrops.Add(drop);
+        }
+    }
+
+    static void UpdateSoulDrops() {
+        if (player.health <= 0) return;
+
+        Vector2 target = player.hurtCollider.bounds.center;
+        for (int i = entities.soulDrops.Count - 1; i >= 0; i--) {
+            SoulDrop drop = entities.soulDrops[i];
+            if (Time.time - drop.spawnTime < soulDropBounceDuration) continue;
+
+            Vector2 toPlayer = target - (Vector2)drop.position;
+            if (!drop.vacuuming) {
+                if (toPlayer.magnitude > config.gameplay.soulPickupRadius) continue;
+                drop.vacuuming = true;
+            }
+
+            drop.vacuumSpeed += config.gameplay.soulVacuumAcceleration * Time.deltaTime;
+            float step = drop.vacuumSpeed * Time.deltaTime;
+            if (step >= toPlayer.magnitude) {
+                CollectSouls(drop.souls);
+                DestroyEntity(drop);
+                entities.soulDrops.RemoveAt(i);
+                continue;
+            }
+            drop.position += (Vector3)(toPlayer.normalized * step);
+        }
+    }
+
     // Looting speed goes up as it improves, so it divides the time instead of multiplying it
     static float DiscoverSlotTime => config.gameplay.discoverSlotTime / GetAbsoluteStat(PlayerStat.LootingSpeed);
     static float DiscoverItemTime => config.gameplay.discoverItemTime / GetAbsoluteStat(PlayerStat.LootingSpeed);
@@ -310,7 +361,8 @@ public static partial class Game {
 
             ItemInstance itemInstance = lootInventoryPtr.slots[discoverItemIndex].itemInstance;
             itemInstance.notDiscovered = false;
-            
+            AddRaidSkillXp(ref curRaid.data.skillXp.haste, config.gameplay.hasteXpPerItemDiscovered);
+
             thisFrame.data.foundSearchItem = itemInstance;
             
             InventorySlotUI slotUI = lootInventoryPtr.slots[discoverItemIndex].ui;

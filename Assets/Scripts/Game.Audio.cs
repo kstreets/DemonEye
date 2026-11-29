@@ -115,7 +115,7 @@ public static partial class Game {
 
     static void UpdatePositionalVolumes() {
         // Paused sources aren't playing but haven't finished either
-        if (pauseMenu.paused) return;
+        if (RaidFrozen) return;
 
         for (int i = audio.positionalVolumes.Count - 1; i >= 0; i--) {
             PositionalVolume positional = audio.positionalVolumes[i];
@@ -188,7 +188,7 @@ public static partial class Game {
     // Puts sources back into the queue once their uninterruptible clip has finished
     static void ReclaimFinishedUninterruptibleSources() {
         // Paused sources aren't playing but haven't finished either
-        if (pauseMenu.paused) return;
+        if (RaidFrozen) return;
         
         for (int i = audio.uninterruptibleSources.Count - 1; i >= 0; i--) {
             AudioSource source = audio.uninterruptibleSources[i];

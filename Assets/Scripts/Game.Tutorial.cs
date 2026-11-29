@@ -196,7 +196,7 @@ public static partial class Game {
         tutorial.hideoutSkills = tutorial.stateMachine.CreateState(enter: () => {
             hideoutTabs.toggleGroup.ManualyToggle(hideoutTabs.skillsButton);
             StartDialogue(
-                Line("Finally, the last tab, Skills. Here you can permanently upgrade your stats by sacrificing the souls of those you killed."),
+                Line("Finally, the last tab, Skills. Your skills grow the more you use them in raids, but only if you make it back out alive."),
                 Line("Thats the tour, have fun in your future raids!"),
                 Line("Oh and make sure to check the Quests tab, I already have some postings for you there. Make sure to read the contents, they are filled with my wisdom.")
             );

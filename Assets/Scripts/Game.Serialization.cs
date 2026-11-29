@@ -149,7 +149,10 @@ public static partial class Game {
         binWriter.Write(player.state.intellectSkillLevel);
         binWriter.Write(player.state.lifeBloodSkillLevel);
         binWriter.Write(player.state.strengthSkillLevel);
-        binWriter.Write(player.state.bankedSouls);
+        binWriter.Write(player.state.hasteSkillXp);
+        binWriter.Write(player.state.intellectSkillXp);
+        binWriter.Write(player.state.lifeBloodSkillXp);
+        binWriter.Write(player.state.strengthSkillXp);
     }
 
     static PlayerState DeserializePlayerState(BinaryReader binReader) {
@@ -160,7 +163,10 @@ public static partial class Game {
             intellectSkillLevel = binReader.ReadInt32(),
             lifeBloodSkillLevel = binReader.ReadInt32(),
             strengthSkillLevel = binReader.ReadInt32(),
-            bankedSouls = binReader.ReadInt32(),
+            hasteSkillXp = binReader.ReadInt32(),
+            intellectSkillXp = binReader.ReadInt32(),
+            lifeBloodSkillXp = binReader.ReadInt32(),
+            strengthSkillXp = binReader.ReadInt32(),
         };
     }
 

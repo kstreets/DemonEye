@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using VInspector;
 using static ItemComponents;
@@ -8,6 +9,8 @@ public class Augment : UuidScriptableObject, IEyeUpgrade {
 
     public EyeUpgrade derivedFrom;
     public Item.Rarity rarity;
+    // Other upgrades the eye needs before this can be picked on a raid level up
+    public List<EyeUpgrade> requiredUpgrades = new();
     
     [Range(0f, 3f)]
     public float additionalBuyPricePercentage;
@@ -25,7 +28,10 @@ public class Augment : UuidScriptableObject, IEyeUpgrade {
     
     public void CreateAugmentItemFromDerived() {
         derivedFrom.augmentedVariants ??= new();
-        derivedFrom.augmentedVariants.Add(this);
+        // Fast enter play mode keeps this list between play sessions, so it can already be in there
+        if (!derivedFrom.augmentedVariants.Contains(this)) {
+            derivedFrom.augmentedVariants.Add(this);
+        }
         
         augmentedEyeUpgrade = Instantiate(derivedFrom);
         augmentedEyeUpgrade.augmentCreatedFrom = this;

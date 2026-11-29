@@ -1053,52 +1053,6 @@ public static partial class Game {
         );
     }
 
-    static void OnSkillLevelUpButtonPressed(SkillLevelUpRow skillRow, SkillUpgradePath upgradePath, int playerStatLevel) {
-        UpgradeStatResult result = CanUpgradeSkill(upgradePath, playerStatLevel);
-        if (result == UpgradeStatResult.CantAfford || result == UpgradeStatResult.AtMaxLevel) return;
-        
-        thisFrame.flags |= FrameFlags.SkillUpgraded;
-        player.state.bankedSouls -= upgradePath.soulsNeededPerLevel[playerStatLevel];
-        
-        skillRow.levelUpButton.KeepPressed();
-        string restoreText = skillRow.levelUpButton.text.text;
-        skillRow.levelUpButton.text.text = "Leveling...";
-        
-        const float burnAnimationTime = 1.5f;
-        skillRow.Burn(burnAnimationTime, curves.skillBurn, curves.skillBurnEmbers);
-        PlayAudioClip(audio.burnClip);
-        
-        const float delayBeforeUpgradeHappens = burnAnimationTime * 0.23f;
-        Tween.Delay(delayBeforeUpgradeHappens, () => 
-        {
-            if (upgradePath == skillUpgradePaths.haste) {
-                player.state.hasteSkillLevel++;
-            }
-            else if (upgradePath == skillUpgradePaths.intellect) {
-                player.state.intellectSkillLevel++;
-            }
-            else if (upgradePath == skillUpgradePaths.lifeBlood) {
-                int prevFullPlayerHealth = FullPlayerHealth();
-                player.state.lifeBloodSkillLevel++;
-                int newFullPlayerHealth = FullPlayerHealth();
-                player.health += newFullPlayerHealth - prevFullPlayerHealth;
-            }
-            else if (upgradePath == skillUpgradePaths.strength) {
-                player.state.strengthSkillLevel++;
-            }
-        
-            SaveGameState();
-            RefreshSkillsPanel();
-        });
-        
-        const float delayBetweenRapidUpgrades = burnAnimationTime * 0.65f;
-        Tween.Delay(delayBetweenRapidUpgrades, () => 
-        {
-            skillRow.levelUpButton.StopKeepPressed();
-            skillRow.levelUpButton.text.text = restoreText;
-        });
-    }
-
     static void RefreshSkillsPanel() {
         PlayerStatsPanel pStats = skillsPanel.playerStatsPanel;
         SkillsPanel skills = skillsPanel.panel;
@@ -1115,34 +1069,15 @@ public static partial class Game {
         pStats.movementSpeedRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.MovementSpeedPercentage));
         pStats.projectileCountRow.statValueText.text = DisplayNumberNoColor(GetPlayerStat(PlayerStat.ProjectileCount));
         
-        RefreshSkillRow(skills.hasteSkillRow, skillUpgradePaths.haste, player.state.hasteSkillLevel);
-        RefreshSkillRow(skills.intellectSkillRow, skillUpgradePaths.intellect, player.state.intellectSkillLevel);
-        RefreshSkillRow(skills.lifeBloodSkillRow, skillUpgradePaths.lifeBlood, player.state.lifeBloodSkillLevel);
-        RefreshSkillRow(skills.strengthSkillRow, skillUpgradePaths.strength, player.state.strengthSkillLevel);
+        RefreshSkillRow(skills.hasteSkillRow, skillUpgradePaths.haste, player.state.hasteSkillLevel, player.state.hasteSkillXp);
+        RefreshSkillRow(skills.intellectSkillRow, skillUpgradePaths.intellect, player.state.intellectSkillLevel, player.state.intellectSkillXp);
+        RefreshSkillRow(skills.lifeBloodSkillRow, skillUpgradePaths.lifeBlood, player.state.lifeBloodSkillLevel, player.state.lifeBloodSkillXp);
+        RefreshSkillRow(skills.strengthSkillRow, skillUpgradePaths.strength, player.state.strengthSkillLevel, player.state.strengthSkillXp);
     }
 
-    static void RefreshSkillRow(SkillLevelUpRow skillLevelRow, SkillUpgradePath upgradePath, int playerStatLevel) {
-        UpgradeStatResult result = CanUpgradeSkill(upgradePath, playerStatLevel);
-        if (result == UpgradeStatResult.AtMaxLevel) {
-            skillLevelRow.RefreshAtMaxLevel(upgradePath.MaxLevel);
-            return;
-        }
-
-        int soulsRequired = upgradePath.soulsNeededPerLevel[playerStatLevel];
-        bool enableButton = result == UpgradeStatResult.Affordable;
-        skillLevelRow.Refresh(playerStatLevel, upgradePath.MaxLevel, soulsRequired, enableButton);
-    }
-
-    enum UpgradeStatResult { CantAfford, Affordable, AtMaxLevel }
-
-    static UpgradeStatResult CanUpgradeSkill(SkillUpgradePath upgradePath, int playerSkillLevel) {
-        if (!upgradePath.soulsNeededPerLevel.IndexInRange(playerSkillLevel)) {
-            return UpgradeStatResult.AtMaxLevel;
-        }
-        if (player.state.bankedSouls >= upgradePath.soulsNeededPerLevel[playerSkillLevel]) {
-            return UpgradeStatResult.Affordable;    
-        }
-        return UpgradeStatResult.CantAfford;
+    static void RefreshSkillRow(SkillLevelUpRow row, SkillUpgradePath path, int level, int xp) {
+        int xpNeeded = path.xpNeededPerLevel.IndexInRange(level) ? path.xpNeededPerLevel[level] : 0;
+        row.Refresh(level, path.MaxLevel, xp, xpNeeded);
     }
     
     public static string[] traderGreetings = new[] {

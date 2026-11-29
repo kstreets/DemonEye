@@ -22,7 +22,7 @@ public static partial class Game {
 
     static void InitUI() {
         ui.bleedingNotifier.gameObject.SetActive(false);
-        ui.bankedSoulsText.gameObject.SetActive(false);
+        ui.skillXpBarsGroup.gameObject.SetActive(false);
         Cursor.visible = ShowCursorInMenus;
         SetCursorTexture(config.styles.cursorTexture);
 
@@ -169,8 +169,8 @@ public static partial class Game {
         ui.menuBackButton.gameObject.SetActive(true);
         inputPrompts.hideoutParent.gameObject.SetActive(!InMapSelection);
         playerInfo.coinsCurrencyParent.gameObject.SetActive(true);
-        playerInfo.soulsCurrencyParent.gameObject.SetActive(true); // Shows the banked souls
-        SnapSoulsDisplay();
+        playerInfo.soulsCurrencyParent.gameObject.SetActive(false); // Souls don't leave the raid
+        playerInfo.raidLevelBarParent.SetActive(false);
         playerInfo.healthBarParent.gameObject.SetActive(false);
         playerInfo.weightBarParent.gameObject.SetActive(false);
         playerInfo.parent.gameObject.SetActive(true);
@@ -206,6 +206,7 @@ public static partial class Game {
         playerInfo.weightBarParent.gameObject.SetActive(true);
         playerInfo.coinsCurrencyParent.gameObject.SetActive(false);
         playerInfo.soulsCurrencyParent.gameObject.SetActive(true);
+        playerInfo.raidLevelBarParent.SetActive(true);
         SnapSoulsDisplay();
         playerInfo.parent.gameObject.SetActive(true);
         raidInfo.parent.SetActive(true);
@@ -443,8 +444,7 @@ public static partial class Game {
     static Sequence soulCurrencySequence;
     static Sequence coinCurrencySequence;
 
-    // The hideout shows the banked souls, a raid shows the souls carried in it
-    static int DisplayedSouls => InHideout ? player.state.bankedSouls : curRaid.data.souls;
+    static int DisplayedSouls => curRaid.data.souls;
 
     static void InitCurrencyNumbers() {
         SnapSoulsDisplay();
@@ -512,7 +512,12 @@ public static partial class Game {
         if (player.isHealingOverTime) playerInfo.healthBar.bgFillImage.fillAmount = HealingToHealthPercentage();
         playerInfo.bleedDebuffIcon.gameObject.SetActive(player.bleeding);
         SetBleedingNotifierVisible(player.bleeding);
-        
+
+        RaidLevelData raidLevel = curRaid.data.raidLevel;
+        List<int> soulsNeeded = config.gameplay.soulsNeededPerRaidLevel;
+        playerInfo.raidLevelText.text = $"Lv {raidLevel.level + 1}";
+        playerInfo.raidLevelFill.fillAmount = soulsNeeded.IndexInRange(raidLevel.level) ? raidLevel.souls / (float)soulsNeeded[raidLevel.level] : 1f;
+
         Enemy boss = entities.boss;
         if (boss != null && bossBar.parent.gameObject.activeInHierarchy && !bossBarFillSequence.isAlive) {
             bossBar.fillImage.fillAmount = Mathf.Clamp01(boss.health / (float)boss.data.health);
@@ -759,31 +764,65 @@ public static partial class Game {
         }
     }
 
-    // Time to read the banked souls text once it's finished, before leaving the raid
-    const float bankedSoulsReadTime = 0.65f;
+    // Time to read the xp bars once they're finished, before leaving the raid
+    const float skillXpReadTime = 1f;
 
-    // Returns how long until the text has finished animating, 0 when there are no souls to show
-    static float AnimateBankedSoulsText(int souls, float startDelay) {
-        if (souls <= 0) {
+    // Returns how long until the bars have finished animating, 0 when no xp was earned
+    static float AnimateSkillXpBars(float startDelay) {
+        ref SkillXpData skillXp = ref curRaid.data.skillXp;
+        bool earnedXp = Mathf.RoundToInt(skillXp.haste.earned) > 0 || Mathf.RoundToInt(skillXp.intellect.earned) > 0 ||
+                        Mathf.RoundToInt(skillXp.lifeBlood.earned) > 0 || Mathf.RoundToInt(skillXp.strength.earned) > 0;
+        if (!earnedXp) {
             return 0f;
         }
 
-        TextMeshProUGUI text = ui.bankedSoulsText;
-        text.gameObject.SetActive(true);
-        text.text = "+0 Souls";
-        text.alpha = 0f;
+        CanvasGroup group = ui.skillXpBarsGroup;
+        group.gameObject.SetActive(true);
+        group.alpha = 0f;
 
-        const float countDuration = 0.8f;
-        const float pauseBeforeBanked = 0.2f;
-        const float punchDuration = 0.3f;
-        Sequence.Create()
-            .Group(Tween.Alpha(text, 0f, 1f, 0.25f, startDelay: startDelay))
-            .Group(Tween.Custom(text, 0f, souls, countDuration, ease: Ease.OutQuad, startDelay: startDelay, onValueChange: static (text, val) => {
-                text.text = $"+{Mathf.RoundToInt(val):N0} Souls";
-            }))
-            .ChainDelay(pauseBeforeBanked)
-            .Chain(Tween.PunchScale(text.transform, Vector3.one * 0.15f, punchDuration));
-        return startDelay + countDuration + pauseBeforeBanked + punchDuration;
+        const float fadeDuration = 0.25f;
+        const float fillDuration = 1.2f;
+        Tween.Alpha(group, 0f, 1f, fadeDuration, startDelay: startDelay);
+
+        float fillDelay = startDelay + fadeDuration;
+        AnimateSkillXpBar(ui.hasteXpBar, skillUpgradePaths.haste, skillXp.haste, fillDelay, fillDuration);
+        AnimateSkillXpBar(ui.intellectXpBar, skillUpgradePaths.intellect, skillXp.intellect, fillDelay, fillDuration);
+        AnimateSkillXpBar(ui.lifeBloodXpBar, skillUpgradePaths.lifeBlood, skillXp.lifeBlood, fillDelay, fillDuration);
+        AnimateSkillXpBar(ui.strengthXpBar, skillUpgradePaths.strength, skillXp.strength, fillDelay, fillDuration);
+        return fillDelay + fillDuration;
+    }
+
+    static void AnimateSkillXpBar(SkillXpBar bar, SkillUpgradePath path, RaidSkillXp xp, float startDelay, float duration) {
+        // Progress counted in levels, 2.5 is halfway through level 2
+        float startProgress = SkillLevelProgress(path, xp.startLevel, xp.startXp);
+        float endProgress = SkillLevelProgress(path, xp.endLevel, xp.endXp);
+        SetSkillXpBar(bar, path, startProgress);
+
+        int gained = Mathf.RoundToInt(xp.earned);
+        bar.xpGainedText.text = gained > 0 ? $"+{gained:N0} XP" : "";
+        if (endProgress <= startProgress) return;
+
+        int shownLevel = xp.startLevel;
+        Tween.Custom(startProgress, endProgress, duration, ease: Ease.OutQuad, startDelay: startDelay, onValueChange: progress => {
+            SetSkillXpBar(bar, path, progress);
+            int level = Mathf.FloorToInt(progress);
+            if (level > shownLevel) {
+                shownLevel = level;
+                Tween.PunchScale(bar.levelText.transform, Vector3.one * 0.3f, 0.3f);
+            }
+        });
+    }
+
+    static float SkillLevelProgress(SkillUpgradePath path, int level, int xp) {
+        if (level >= path.MaxLevel) return path.MaxLevel;
+        return level + xp / (float)path.xpNeededPerLevel[level];
+    }
+
+    static void SetSkillXpBar(SkillXpBar bar, SkillUpgradePath path, float progress) {
+        int level = Mathf.Min(Mathf.FloorToInt(progress), path.MaxLevel);
+        bool atMax = level >= path.MaxLevel;
+        bar.fillImage.fillAmount = atMax ? 1f : progress - level;
+        bar.levelText.text = atMax ? $"Lv {level} (Max)" : $"Lv {level}";
     }
 
     static void AnimateLargeRaidText(string text, float typewriterSpeed) {
@@ -950,9 +989,78 @@ public static partial class Game {
     }
     
     // *******************************
-    // Pop Ups 
+    // Pop Ups
     // *******************************
-    
+
+    static void InitAugmentChoicePanel() {
+        AugmentChoicePanel panel = ui.augmentChoicePanel;
+        for (int i = 0; i < panel.cards.Length; i++) {
+            int index = i;
+            panel.cards[i].button.AddListener(() => OnAugmentChosen(index));
+        }
+        panel.gameObject.SetActive(false);
+    }
+
+    // Level up picks wait until nothing else is showing
+    static void CheckForAugmentChoice() {
+        bool canShow = curRaid.data.raidLevel.pendingPicks > 0 && !RaidFrozen && !ui.messagePopup.IsShowing &&
+                       !cutscene.playing && !raidEnterSequence.isAlive && player.health > 0;
+        if (canShow) {
+            ShowAugmentChoice();
+        }
+    }
+
+    static void ShowAugmentChoice() {
+        AugmentChoicePanel panel = ui.augmentChoicePanel;
+        RollAugmentChoices(panel.choices);
+        if (panel.choices.Count == 0) return; // Nothing on the eye to augment yet, so the pick waits
+
+        FreezeRaid(FreezeReason.AugmentChoice);
+
+        int pending = curRaid.data.raidLevel.pendingPicks;
+        panel.headerText.text = pending > 1 ? $"Level Up! ({pending} picks)" : "Level Up!";
+
+        for (int i = 0; i < panel.cards.Length; i++) {
+            AugmentChoiceCard card = panel.cards[i];
+            bool hasChoice = i < panel.choices.Count;
+            card.gameObject.SetActive(hasChoice);
+            if (!hasChoice) continue;
+
+            Augment augment = panel.choices[i];
+            card.iconImage.sprite = augment.InventorySprite;
+            card.rarityImage.color = config.styles.GetColorForRarity(augment.rarity);
+            card.nameText.text = augment.DisplayName;
+            card.descText.text = augment.GetDescription(GetEquipedAugmentStackCount(augment) + 1);
+
+            // Stops a click meant for shooting from picking straight away
+            card.button.Disable();
+            Tween.Delay(card.button, 0.4f, static button => button.Enable(), useUnscaledTime: true);
+        }
+
+        panel.gameObject.SetActive(true);
+        Tween.Scale(panel.rectTransform, Vector3.one * 0.8f, Vector3.one, 0.25f, Ease.OutBack, useUnscaledTime: true);
+        if (audio.raidLevelUpClip) {
+            PlayAudioClip(audio.raidLevelUpClip);
+        }
+        IgnoreHeldNavigationInput();
+        ClearControllerSelection();
+        Cursor.visible = ShowCursorInMenus;
+    }
+
+    static void OnAugmentChosen(int index) {
+        AugmentChoicePanel panel = ui.augmentChoicePanel;
+        if (PauseMenuOpen || !panel.choices.IndexInRange(index)) return; // The pause menu can be open over the pick
+
+        AddRaidAugmentToEquipedEye(panel.choices[index]);
+        curRaid.data.raidLevel.pendingPicks--;
+        CloseAugmentChoice(); // Another pending pick shows on the next update
+    }
+
+    static void CloseAugmentChoice() {
+        ui.augmentChoicePanel.gameObject.SetActive(false);
+        UnfreezeRaid(FreezeReason.AugmentChoice);
+    }
+
     public static void PushNotification(string text) {
         Entity notification = SpawnEntity(entityPools.notification, Vector3.zero, Quaternion.identity, ui.notificationParent, EntityLifetime.Global);
         notification.gameObject.GetComponent<NotificationUI>().text.text = text;

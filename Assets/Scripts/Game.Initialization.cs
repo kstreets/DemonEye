@@ -101,6 +101,7 @@ public static partial class Game {
         entityPools.muzzleFlash = CreateEntityPool<Entity>(prefabs.muzzleFlash, 10, null);
         entityPools.shockwave = CreateEntityPool<Entity>(prefabs.shockwave, 5, null);
         entityPools.shadow = CreateEntityPool<Entity>(prefabs.shadow, 40, null);
+        entityPools.soulDrop = CreateEntityPool<SoulDrop>(prefabs.soulDrop, 40, null);
     }
 
     static void InitGameStates() {
@@ -188,18 +189,6 @@ public static partial class Game {
             FadeInHideout(tabFadeRiseDistance, tabFadeTime, tabStartingAlpha);
         });
 
-        SkillLevelUpRow hasteRow = skillsPanel.panel.hasteSkillRow;
-        hasteRow.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(hasteRow, skillUpgradePaths.haste, player.state.hasteSkillLevel));
-        
-        SkillLevelUpRow intellectRow = skillsPanel.panel.intellectSkillRow;
-        intellectRow.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(intellectRow, skillUpgradePaths.intellect, player.state.intellectSkillLevel));
-        
-        SkillLevelUpRow lifeBloodRow = skillsPanel.panel.lifeBloodSkillRow;
-        lifeBloodRow.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(lifeBloodRow, skillUpgradePaths.lifeBlood, player.state.lifeBloodSkillLevel));
-        
-        SkillLevelUpRow strength = skillsPanel.panel.strengthSkillRow;
-        strength.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(strength, skillUpgradePaths.strength, player.state.strengthSkillLevel));
-        
         eyeForgePanel.forgeToggle.AddListener(OnPentagramForgeTogglePressed);
         eyeForgePanel.levelUpToggle.AddListener(OnPentagramLevelUpTogglePressed);
         eyeForgePanel.forgeButton.AddListener(OnForgeButtonPressed);

@@ -129,7 +129,7 @@ public static partial class Game {
         inputs.layerStack.Clear();
         AddInputLayer(Inputs.GlobalLayer);
 
-        bool popupOpen = pauseMenu.paused || ui.messagePopup.IsShowing;
+        bool popupOpen = RaidFrozen || ui.messagePopup.IsShowing;
         if (popupOpen) {
             AddInputLayer(Inputs.SelectionLayer);
             AddInputLayer(Inputs.MenuLayer);

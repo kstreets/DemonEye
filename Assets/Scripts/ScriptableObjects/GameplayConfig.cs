@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "GameplayConfig", menuName = "Scriptable Objects/GameplayConfig")]
@@ -82,6 +83,26 @@ public class GameplayConfig : ScriptableObject {
     public float lootingSpeedIncPerLevel;
     public float movementSpeedIncPerLevel;
     public float projectileCountIncPerLevel;
+
+    [Header("Skill Xp")]
+    public float hasteXpPerItemDiscovered = 5f;
+    public float hasteXpPerSlide = 1f;
+    public float intellectXpPerCrit = 3f;
+    public float lifeBloodXpPerDamageTaken = 0.5f;
+    public float lifeBloodXpPerHealing = 0.5f;
+    public float strengthXpPerDamageDealt = 0.1f;
+    public float strengthXpPerKill = 2f;
+    public float strengthXpPerOverweightDistance = 3f; // At fully overweight, scaled down by how overweight
+
+    [Header("Raid Leveling")]
+    public List<int> soulsNeededPerRaidLevel = new(); // Souls to go from each level to the next
+    public int augmentChoiceCount = 3;
+
+    [Header("Soul Drops")]
+    public int maxSoulsPerDrop = 5;
+    public float soulPickupRadius = 0.6f;
+    public float soulVacuumStartSpeed = 1f;
+    public float soulVacuumAcceleration = 12f;
 
     [Header("Stat Minimums")]
     // The lowest a stat can go after every item's adjustment is added up

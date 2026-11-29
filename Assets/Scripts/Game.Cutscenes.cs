@@ -24,7 +24,7 @@ public static partial class Game {
         tutorialExitCutscenePlayed = true;
         Tween.Delay(1.5f, static () => {
             // The raid can end or the player can find a portal on their own during the delay
-            if (!InRaid || player.health <= 0 || pauseMenu.paused || cutscene.playing) return;
+            if (!InRaid || player.health <= 0 || RaidFrozen || cutscene.playing) return;
             if (AnyExitPortalSummoned()) return; // They already know how to extract, and the portal would keep closing during the cutscene
 
             Portal closestPortal = ClosestInactiveExitPortal();

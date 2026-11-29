@@ -60,9 +60,33 @@ public static partial class Game {
         public int intellectSkillLevel;
         public int lifeBloodSkillLevel;
         public int strengthSkillLevel;
-        public int bankedSouls; // Souls carried out of raids, spent on skills
+        // Xp into the current level
+        public int hasteSkillXp;
+        public int intellectSkillXp;
+        public int lifeBloodSkillXp;
+        public int strengthSkillXp;
     }
-    
+
+    // Skill xp earned in the raid, only counts when the player extracts
+    public struct RaidSkillXp {
+        public float earned;
+        // Filled in on extraction for the xp bar animation
+        public int startLevel, startXp, endLevel, endXp;
+    }
+
+    public struct SkillXpData {
+        public RaidSkillXp haste;
+        public RaidSkillXp intellect;
+        public RaidSkillXp lifeBlood;
+        public RaidSkillXp strength;
+    }
+
+    public struct RaidLevelData {
+        public int level;
+        public int souls; // Towards the next level
+        public int pendingPicks;
+    }
+
     public enum PlayerStat {
         BleedResist, CarryCapacity, CritChance, CritMulti, DamageMulti, FireratePercentage, Health, 
         HealingOnRaidExit, HealingSpeed, LootingSpeed, MovementSpeedPercentage, ProjectileCount, RangePercentage,
@@ -160,8 +184,11 @@ public static partial class Game {
         if (trinkets.equiped is SoulSuckerTrinket soulSucker) {
             souls = Mathf.RoundToInt(souls * soulSucker.soulsPerKillMultiplier);
         }
-        curRaid.data.souls += souls;
-        
+        DropSouls(enemy.Center, souls);
+        AddRaidSkillXp(ref curRaid.data.skillXp.strength, config.gameplay.strengthXpPerKill);
+    }
+
+    static void AddSoulsTowardsSoulVolley(int souls) {
         if (demonEye.equiped.soulVolley.HasValue) {
             ref var soulVolley = ref demonEye.equiped.soulVolley.GetValue();
             soulVolley.curSoulsTowardsVolley += souls;
@@ -185,6 +212,28 @@ public static partial class Game {
                     }
                 }
             }
+        }
+    }
+
+    static void CollectSouls(int souls) {
+        curRaid.data.souls += souls;
+        if (audio.soulPickupClip) {
+            PlayAudioClip(audio.soulPickupClip, player.position);
+        }
+        AddRaidLevelSouls(souls);
+        AddSoulsTowardsSoulVolley(souls);
+    }
+
+    // Counts souls collected, so spending them at the altar or a portal doesn't lose levels
+    static void AddRaidLevelSouls(int souls) {
+        ref RaidLevelData raidLevel = ref curRaid.data.raidLevel;
+        List<int> soulsNeeded = config.gameplay.soulsNeededPerRaidLevel;
+
+        raidLevel.souls += souls;
+        while (soulsNeeded.IndexInRange(raidLevel.level) && raidLevel.souls >= soulsNeeded[raidLevel.level]) {
+            raidLevel.souls -= soulsNeeded[raidLevel.level];
+            raidLevel.level++;
+            raidLevel.pendingPicks++;
         }
     }
 
@@ -260,7 +309,11 @@ public static partial class Game {
         }
         
         player.position += player.velocity * Time.deltaTime;
-        player.curStepDistance += Vector2.Distance(prevPos, player.position);
+        float distanceMoved = Vector2.Distance(prevPos, player.position);
+        player.curStepDistance += distanceMoved;
+        if (distanceMoved > 0f) {
+            AddRaidSkillXp(ref curRaid.data.skillXp.strength, distanceMoved * GetOverweightCompletion() * config.gameplay.strengthXpPerOverweightDistance);
+        }
 
         // Update player's smooth velocity for velocity prediction
         {
@@ -440,6 +493,7 @@ public static partial class Game {
         if (MoveInputInTeleportDirection(inputs.move.ReadVector2())) {
             player.isSliding = true;
             player.slideStartTime = Time.time;
+            AddRaidSkillXp(ref curRaid.data.skillXp.haste, config.gameplay.hasteXpPerSlide);
         }
     }
 
@@ -769,7 +823,9 @@ public static partial class Game {
         if (duration <= 0f) {
             int healthBefore = player.health;
             player.health = Mathf.Clamp(player.health + healing, 0, FullPlayerHealth());
-            thisFrame.data.healing += player.health - healthBefore; // What was actually restored, healing past full doesn't count
+            int healthRestored = player.health - healthBefore; // Healing past full doesn't count
+            thisFrame.data.healing += healthRestored;
+            AddRaidSkillXp(ref curRaid.data.skillXp.lifeBlood, healthRestored * config.gameplay.lifeBloodXpPerHealing);
             return;
         }
         
@@ -834,7 +890,9 @@ public static partial class Game {
             }
         }
 
+        int healthBefore = player.health;
         player.health = Mathf.Clamp(player.health - damage, 0, int.MaxValue);
+        AddRaidSkillXp(ref curRaid.data.skillXp.lifeBlood, (healthBefore - player.health) * config.gameplay.lifeBloodXpPerDamageTaken);
 
         // Rolled after the damage is applied so a hit that takes the player under the auto stop threshold can't start a bleed
         chanceToBleed -= GetAbsoluteStat(PlayerStat.BleedResist); 
@@ -892,9 +950,48 @@ public static partial class Game {
             PlayerStat.BleedResist   => player.state.strengthSkillLevel,
             PlayerStat.DamageMulti   => player.state.strengthSkillLevel,
             PlayerStat.CarryCapacity => player.state.strengthSkillLevel,
-            
+
             _ => 0,
         };
+    }
+
+    static void AddRaidSkillXp(ref RaidSkillXp skillXp, float xp) {
+        if (!InRaid) return;
+        skillXp.earned += xp;
+    }
+
+    // Raid xp only counts when the player makes it out
+    static void ApplyRaidSkillXp() {
+        PlayerState state = player.state;
+        ref SkillXpData skillXp = ref curRaid.data.skillXp;
+        int prevFullPlayerHealth = FullPlayerHealth();
+
+        ApplySkillXp(ref skillXp.haste, skillUpgradePaths.haste, ref state.hasteSkillLevel, ref state.hasteSkillXp);
+        ApplySkillXp(ref skillXp.intellect, skillUpgradePaths.intellect, ref state.intellectSkillLevel, ref state.intellectSkillXp);
+        ApplySkillXp(ref skillXp.lifeBlood, skillUpgradePaths.lifeBlood, ref state.lifeBloodSkillLevel, ref state.lifeBloodSkillXp);
+        ApplySkillXp(ref skillXp.strength, skillUpgradePaths.strength, ref state.strengthSkillLevel, ref state.strengthSkillXp);
+
+        player.health += FullPlayerHealth() - prevFullPlayerHealth;
+    }
+
+    static void ApplySkillXp(ref RaidSkillXp raidXp, SkillUpgradePath path, ref int level, ref int xp) {
+        raidXp.startLevel = level;
+        raidXp.startXp = xp;
+
+        xp += Mathf.RoundToInt(raidXp.earned);
+        while (path.xpNeededPerLevel.IndexInRange(level) && xp >= path.xpNeededPerLevel[level]) {
+            xp -= path.xpNeededPerLevel[level];
+            level++;
+        }
+        if (level >= path.MaxLevel) {
+            xp = 0;
+        }
+
+        raidXp.endLevel = level;
+        raidXp.endXp = xp;
+        if (level > raidXp.startLevel) {
+            thisFrame.flags |= FrameFlags.SkillUpgraded;
+        }
     }
 
     static float GetAbsoluteStat(PlayerStat stat) {

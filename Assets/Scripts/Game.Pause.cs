@@ -1,23 +1,38 @@
+using System;
 using UnityEngine;
 
 public static partial class Game {
+
+    // Each screen that stops the raid adds its reason, the raid carries on once none are left
+    [Flags]
+    public enum FreezeReason {
+        None          = 0,
+        PauseMenu     = 1 << 0,
+        AugmentChoice = 1 << 1,
+    }
+
+    static bool RaidFrozen => raidFreeze.reasons != FreezeReason.None;
+    static bool PauseMenuOpen => raidFreeze.reasons.HasFlag(FreezeReason.PauseMenu);
+
     static void InitPauseMenu() {
         pauseMenu.resumeButton.AddListener(ResumeRaid);
         pauseMenu.settingsButton.AddListener(ShowPauseSettings);
         pauseMenu.suicideButton.AddListener(() => {
             ui.messagePopup.Show("Are you sure you want to suicide? All items will be lost.", yesText: "Yes", noText: "No", onYes: () => {
                 player.health = 0;
+                CloseAugmentChoice();
                 ResumeRaid();
             });
         });
         pauseMenu.panel.gameObject.SetActive(false);
+        InitAugmentChoicePanel();
     }
 
     static void OnPausePressed() {
         if (!InRaid) return;
         if (cutscene.playing) return; // Unpausing would resume the raid in the middle of the cutscene
 
-        if (pauseMenu.paused) {
+        if (PauseMenuOpen) {
             // Start skips back to the raid, so it asks about unapplied settings too
             if (pauseMenu.showingSettings) {
                 LeaveSettings(ResumeRaid);
@@ -32,9 +47,31 @@ public static partial class Game {
     }
 
     static void PauseRaid() {
-        if (pauseMenu.paused) return;
-        
-        pauseMenu.paused = true;
+        if (PauseMenuOpen) return;
+
+        FreezeRaid(FreezeReason.PauseMenu);
+        pauseMenu.panel.gameObject.SetActive(true);
+        IgnoreHeldNavigationInput();
+        ClearControllerSelection();
+        Cursor.visible = ShowCursorInMenus;
+    }
+
+    static void ResumeRaid() {
+        if (!PauseMenuOpen) return;
+
+        if (pauseMenu.showingSettings) {
+            // Goes through the pause settings close so the raid HUD it hid is shown again
+            ClosePauseSettings();
+        }
+        pauseMenu.panel.gameObject.SetActive(false);
+        UnfreezeRaid(FreezeReason.PauseMenu);
+    }
+
+    static void FreezeRaid(FreezeReason reason) {
+        bool alreadyFrozen = RaidFrozen;
+        raidFreeze.reasons |= reason;
+        if (alreadyFrozen) return;
+
         Time.timeScale = 0f;
 
         CancelItemDrag();
@@ -47,34 +84,24 @@ public static partial class Game {
         foreach (AudioSource source in audio.generationLookup.Keys) {
             if (!source.isPlaying) continue;
             source.Pause();
-            pauseMenu.pausedAudioSources.Add(source);
+            raidFreeze.pausedAudioSources.Add(source);
         }
         if (music.source.isPlaying) {
             music.source.Pause();
-            pauseMenu.pausedAudioSources.Add(music.source);
+            raidFreeze.pausedAudioSources.Add(music.source);
         }
-
-        pauseMenu.panel.gameObject.SetActive(true);
-        IgnoreHeldNavigationInput();
-        ClearControllerSelection();
-        Cursor.visible = ShowCursorInMenus;
     }
 
-    static void ResumeRaid() {
-        if (!pauseMenu.paused) return;
+    static void UnfreezeRaid(FreezeReason reason) {
+        if (!raidFreeze.reasons.HasFlag(reason)) return;
+        raidFreeze.reasons &= ~reason;
+        if (RaidFrozen) return;
 
-        if (pauseMenu.showingSettings) {
-            // Goes through the pause settings close so the raid HUD it hid is shown again
-            ClosePauseSettings();
-        }
-        pauseMenu.panel.gameObject.SetActive(false);
-
-        foreach (AudioSource source in pauseMenu.pausedAudioSources) {
+        foreach (AudioSource source in raidFreeze.pausedAudioSources) {
             source.UnPause();
         }
-        pauseMenu.pausedAudioSources.Clear();
+        raidFreeze.pausedAudioSources.Clear();
 
-        pauseMenu.paused = false;
         Time.timeScale = 1f;
         states.gameStateMachine.UnPause();
         tutorial.stateMachine?.UnPause();

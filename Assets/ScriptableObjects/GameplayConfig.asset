@@ -39,6 +39,9 @@ MonoBehaviour:
   separationStrength: 3
   maxSeparationSpeed: 0.6
   separationSmoothing: 12
+  laneMaxAngle: 25
+  laneFullStrengthDistance: 2
+  laneWallCheckDistance: 0.3
   portalSummonTime: 2.5
   portalPostSummonDelay: 8
   portalActiveDuration: 25
@@ -60,6 +63,20 @@ MonoBehaviour:
   lootingSpeedIncPerLevel: 0.05
   movementSpeedIncPerLevel: 0.01
   projectileCountIncPerLevel: 0.25
+  hasteXpPerItemDiscovered: 5
+  hasteXpPerSlide: 1
+  intellectXpPerCrit: 3
+  lifeBloodXpPerDamageTaken: 0.5
+  lifeBloodXpPerHealing: 0.5
+  strengthXpPerDamageDealt: 0.1
+  strengthXpPerKill: 2
+  strengthXpPerOverweightDistance: 3
+  soulsNeededPerRaidLevel: 0a0000000f000000140000001e00000028000000320000004100000050000000640000007d000000i
+  augmentChoiceCount: 3
+  maxSoulsPerDrop: 5
+  soulPickupRadius: 0.6
+  soulVacuumStartSpeed: 1
+  soulVacuumAcceleration: 12
   minCritChance: 0.01
   minCritMulti: 1
   minDamageMulti: 0.1

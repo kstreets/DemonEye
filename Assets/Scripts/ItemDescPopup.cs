@@ -67,25 +67,25 @@ public class ItemDescPopup : MonoBehaviour, ILayoutSelfController {
         typeTagGroup.gameObject.SetActive(true);
         typeTagGroup.image.color = itemRarityColor;
         
-        if (item.type == Game.itemTypes.demonEye) {
+        if (item.type == itemTypes.demonEye) {
             typeTagGroup.textMesh.text = "Demon Eye";
         } 
-        else if (item.type == Game.itemTypes.quickUse) {
+        else if (item.type == itemTypes.quickUse) {
             typeTagGroup.textMesh.text = "Quick Use";
         } 
-        else if (item.type == Game.itemTypes.eyeUpgrade) {
+        else if (item.type == itemTypes.eyeUpgrade) {
             typeTagGroup.textMesh.text = "Blood Rune";
         }
-        else if (item.type == Game.itemTypes.wearableModifier) {
+        else if (item.type == itemTypes.wearableModifier) {
             typeTagGroup.textMesh.text = "Trinket";
         }
-        else if (item.type == Game.itemTypes.backpack) {
+        else if (item.type == itemTypes.backpack) {
             typeTagGroup.textMesh.text = "Backpack";
         }
-        else if (item.type == Game.itemTypes.sellable) {
+        else if (item.type == itemTypes.sellable) {
             typeTagGroup.textMesh.text = "Sellable";
         }
-        else if (item.type == Game.itemTypes.resource || item.type == Game.itemTypes.eye) {
+        else if (item.type == itemTypes.resource || item.type == itemTypes.eye) {
             typeTagGroup.textMesh.text = "Resource";
         }
         else {
@@ -109,8 +109,8 @@ public class ItemDescPopup : MonoBehaviour, ILayoutSelfController {
         metaInfoParent.gameObject.SetActive(true);
         
         int sellOrBuyPrice = 0;
-        if (item.type == Game.itemTypes.demonEye) { 
-            sellOrBuyPrice = Game.GetDemonEyeSellPrice(itemInstance);
+        if (item.type == itemTypes.demonEye) { 
+            sellOrBuyPrice = GetDemonEyeSellPrice(itemInstance);
         }
         else {
             bool itemIsOwnedByTrader = itemInstance.traderOwned;
@@ -124,9 +124,9 @@ public class ItemDescPopup : MonoBehaviour, ILayoutSelfController {
         string tintedWeightSprite = $"<sprite=2 color=#{ColorUtility.ToHtmlStringRGBA(styles.underWeightColor)}>";
         weightText.text = tintedWeightSprite + ColorText((item.Weight * itemInstance.count).ToString(), styles.underWeightColor);
         
-        consumePromtParent.gameObject.SetActive(item.type == Game.itemTypes.quickUse);
+        consumePromtParent.gameObject.SetActive(item.type == itemTypes.quickUse);
         if (consumePromtParent.activeInHierarchy) {
-            consumeInputPrompt.Set(Game.inputs.useItem.GetCurrentDisplayGlyphs());
+            consumeInputPrompt.Set(inputs.useItem.GetCurrentDisplayGlyphs());
         }
     }
 
@@ -137,7 +137,7 @@ public class ItemDescPopup : MonoBehaviour, ILayoutSelfController {
         demonEyeDesc.gameObject.SetActive(itemInstance.isDemonEye);
         
         if (itemInstance.isDemonEye) {
-            demonEyeDesc.UpdateDisplay(Game.EyeUpgradeSetFromIds(itemInstance.nestedUuids), showCountsAsIncrease: false);
+            demonEyeDesc.UpdateDisplay(EyeUpgradeSetFromIds(itemInstance.nestedUuids, itemInstance.raidAugmentUuids), showCountsAsIncrease: false);
         }
         else {
             descText.text = item.GetDescription();
@@ -156,7 +156,7 @@ public class ItemDescPopup : MonoBehaviour, ILayoutSelfController {
         
         // Keep popup from going offscreen
         {
-            float screenPadding = ItemDescPopup.screenPadding * (Game.runner ? Game.CanvasScale : 1f);
+            float screenPadding = ItemDescPopup.screenPadding * (runner ? CanvasScale : 1f);
             Rect worldRect = rectTransform.WorldRectIgnoreScale();
             float minY = worldRect.yMin;
             float maxY = worldRect.yMax;
