@@ -25,7 +25,7 @@ public static partial class Game {
             
             if (item.HasAugmentedVariants) {
                 foreach (Augment augment in item.augmentedVariants) {
-                    if (!ItemCanSpawnOnMap(augment.augmentedEyeUpgrade, map)) continue;
+                    if (augment.IsSynergy || !ItemCanSpawnOnMap(augment.augmentedEyeUpgrade, map)) continue;
                     RegisterItemToDropPools(augment.augmentedEyeUpgrade, res.mapSpecificDropPools);
                 }
             }

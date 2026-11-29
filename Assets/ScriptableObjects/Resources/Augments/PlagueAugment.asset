@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18e0acdd0994329418b58d98562ade9f, type: 3}
+  m_Name: PlagueAugment
+  m_EditorClassIdentifier: Assembly-CSharp::PlagueAugment
+  uuid: -1697583854
+  derivedFrom: {fileID: 11400000, guid: 0f33211a66fc5f445945e18f3fbc6b77, type: 2}
+  rarity: 2
+  requiredUpgrades: []
+  additionalBuyPricePercentage: 1.69
+  mapSpawning:
+    spawnsOnAll: 0
+    firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
+    spawnsOnMaps: []
+  traderSpawning:
+    levelRequired: 3
+    stockRange: {x: 1, y: 2}
+    barterRequirements: []
+  damageMulti: 0.4
+  duration: 4
+  tickInterval: 0.5

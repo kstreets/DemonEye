@@ -42,6 +42,7 @@ public static partial class Game {
 
         public bool isSliding;
         public float slideStartTime;
+        public bool voidStepReady; // The next main shot gets the Void Step damage
 
         public ItemConsumption consumption;
         public bool isConsumingItem => consumption.tween.isAlive;
@@ -149,6 +150,7 @@ public static partial class Game {
         SetPlayerTeleportHidden(false);
         player.isTeleporting = false;
         player.isSliding = false;
+        player.voidStepReady = false;
         player.invulnerableUntil = 0f;
         player.teleportCooldown.Reset();
         playerPanel.previewImage.sprite = player.defaultPlayerPreviewSprite;
@@ -186,6 +188,20 @@ public static partial class Game {
         }
         DropSouls(enemy.Center, souls);
         AddRaidSkillXp(ref curRaid.data.skillXp.strength, config.gameplay.strengthXpPerKill);
+
+        DemonEyeInstance eye = demonEye.equiped;
+        const float explosionKillWindow = 0.3f; // Explosion damage lands 0.1s after the blast and deaths are picked up a little later
+        bool killedByExplosion = enemy.explosionHitTime > 0f && Time.time - enemy.explosionHitTime < explosionKillWindow;
+        if (killedByExplosion && eye.explosion.HasValue && eye.chainReactionAugment.TryGetValue(out var chainReaction) && RollProbability(chainReaction.probability)) {
+            Explode(eye, enemy.position);
+        }
+        if (eye.bloodthirstAugment.TryGetValue(out var bloodthirst)) {
+            HealPlayer(bloodthirst.healingPerKill);
+        }
+        if (enemy.poison.HasValue && eye.plagueAugment.TryGetValue(out var plague)) {
+            int plagueDamage = Mathf.RoundToInt(GetBaseDamage() * plague.damageMulti);
+            SpawnHazard(entityPools.poisonPool, enemy.position, plagueDamage, Masks.EnemyMask, plague.duration, plague.tickInterval);
+        }
     }
 
     static void AddSoulsTowardsSoulVolley(int souls) {
@@ -193,8 +209,12 @@ public static partial class Game {
             ref var soulVolley = ref demonEye.equiped.soulVolley.GetValue();
             soulVolley.curSoulsTowardsVolley += souls;
             
-            if (soulVolley.curSoulsTowardsVolley >= soulVolley.soulsNeededPerVolley) {
-                soulVolley.curSoulsTowardsVolley %= soulVolley.soulsNeededPerVolley; // Keep any overflow
+            int soulsNeeded = soulVolley.soulsNeededPerVolley;
+            if (demonEye.equiped.hungrySoulsAugment.TryGetValue(out var hungrySouls)) {
+                soulsNeeded = Mathf.Max(soulsNeeded - hungrySouls.soulsNeededReduction, 1);
+            }
+            if (soulVolley.curSoulsTowardsVolley >= soulsNeeded) {
+                soulVolley.curSoulsTowardsVolley %= soulsNeeded; // Keep any overflow
                 
                 List<Collider2D> targetEnemies = Physics.OverlapCircle(player.position, GetProjectileRangeDistance(), Masks.EnemyMask);
 
@@ -412,7 +432,12 @@ public static partial class Game {
         
         aimDir = AddInaccuracy(aimDir);
         PlayAudioClip(audio.shootClip, player.position);
-        ShootProjectile(aimDir, isMainProjectile: true);
+        float mainShotDamageMulti = 1f;
+        if (player.voidStepReady && demonEye.equiped.voidStepAugment.TryGetValue(out var voidStep)) {
+            mainShotDamageMulti = voidStep.damageMulti;
+        }
+        player.voidStepReady = false;
+        ShootProjectile(aimDir, isMainProjectile: true, damageMulti: mainShotDamageMulti);
         SpawnEntityOneShot(entityPools.muzzleFlash, GetPlayerEyePos(), LookRotation(aimDir), player.trans);
         EmitBarrelSmoke(GetPlayerEyePos(), aimDir);
 
@@ -484,6 +509,7 @@ public static partial class Game {
     static void FinishTeleport() {
         player.position = new(player.teleportDestination.x, player.teleportDestination.y, player.position.z);
         player.isTeleporting = false;
+        player.voidStepReady = true;
         SetPlayerTeleportHidden(false);
 
         Entity outTeleportFxEntity = SpawnEntityOneShot(entityPools.teleportOut, player.position, Quaternion.identity);
@@ -723,6 +749,19 @@ public static partial class Game {
             if (entities.lookup[col.gameObject] is not Enemy enemy) continue;
             int damage = Mathf.RoundToInt(GetBaseDamage() * cannonShot.blastDamageMulti);
             DamageEnemy(enemy, damage, isCriticalStrike: false); // DamageEnemy applies the enemy damage multiplier
+
+            DemonEyeInstance eye = demonEye.equiped;
+            if (eye.boneShatter.TryGetValue(out var boneShatter) && eye.shrapnelCannonAugment.TryGetValue(out var shrapnelCannon) && RollProbability(shrapnelCannon.probability)) {
+                Vector2 awayFromBlast = ((Vector2)enemy.position - pos).normalized * config.gameplay.projectileSpeed;
+                ShatterBones(enemy, awayFromBlast, boneShatter);
+            }
+            if (eye.heavyImpactAugment.TryGetValue(out var heavyImpact)) {
+                enemy.knockBack = new KnockBackAugment.InstanceData {
+                    knockBackDist = heavyImpact.knockBackDist,
+                    knockBackSpeed = heavyImpact.knockBackSpeed,
+                    dir = ((Vector2)enemy.position - pos).normalized,
+                };
+            }
         }
     }
     
@@ -1103,7 +1142,11 @@ public static partial class Game {
             return config.gameplay.attackDelay;
         }
 
-        float attackDelay = config.gameplay.attackDelay / GetAbsoluteStat(PlayerStat.FireratePercentage);
+        float firerate = GetAbsoluteStat(PlayerStat.FireratePercentage);
+        if (demonEye.equiped.overdriveAugment.TryGetValue(out var overdrive)) {
+            firerate *= 1f + Mathf.Min(player.consecutiveShotCount, overdrive.maxShots) * overdrive.firerateIncreasePerShot;
+        }
+        float attackDelay = config.gameplay.attackDelay / firerate;
         return Mathf.Max(attackDelay, config.gameplay.cappedMinAttackDelay);
     }
 

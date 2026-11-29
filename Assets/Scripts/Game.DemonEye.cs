@@ -46,6 +46,27 @@ public static partial class Game {
         public BrittleBonesAugment.InstanceData? brittleBonesAugment;
         public PiercingShardsAugment.InstanceData? piercingShardsAugment;
         public ReflectingDamageAugment.InstanceData? reflectingDamageAugment;
+        public ChainReactionAugment.InstanceData? chainReactionAugment;
+        public VolatileCritsAugment.InstanceData? volatileCritsAugment;
+        public PlagueAugment.InstanceData? plagueAugment;
+        public ToxicBlastAugment.InstanceData? toxicBlastAugment;
+        public HeavyImpactAugment.InstanceData? heavyImpactAugment;
+        public BloodthirstAugment.InstanceData? bloodthirstAugment;
+        public ExecutionerAugment.InstanceData? executionerAugment;
+        public SoulHarvestAugment.InstanceData? soulHarvestAugment;
+        public HungrySoulsAugment.InstanceData? hungrySoulsAugment;
+        public OverdriveAugment.InstanceData? overdriveAugment;
+        public VoidStepAugment.InstanceData? voidStepAugment;
+        public SplinterAugment.InstanceData? splinterAugment;
+        public SeekingBounceAugment.InstanceData? seekingBounceAugment;
+        public CriticalHemorrhageAugment.InstanceData? criticalHemorrhageAugment;
+        public BleedingEdgeAugment.InstanceData? bleedingEdgeAugment;
+        public SerratedShardsAugment.InstanceData? serratedShardsAugment;
+        public ParalyticAugment.InstanceData? paralyticAugment;
+        public InfectedWoundsAugment.InstanceData? infectedWoundsAugment;
+        public SoulBombAugment.InstanceData? soulBombAugment;
+        public ConcussiveBlastAugment.InstanceData? concussiveBlastAugment;
+        public ShrapnelCannonAugment.InstanceData? shrapnelCannonAugment;
         
         public EquipedUpgradeInstance GetUpgradeInstance<T>() where T : EyeUpgrade {
             foreach (EquipedUpgradeInstance upgradeInstance in upgradeInstances) {

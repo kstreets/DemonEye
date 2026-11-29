@@ -181,6 +181,11 @@ public static partial class Game {
         
         if (projectile.flatDamage.HasValue) {
             DamageEnemy(enemy, projectile.flatDamage.Value, isCriticalStrike: false, damageBlood: damageBloodParams);
+            DemonEyeInstance shardEye = projectile.eyeInstanceSpawnedFrom;
+            bool isBoneShard = projectile.typeFlags.HasFlag(ProjectileTypeFlags.BoneShard);
+            if (isBoneShard && shardEye.serratedShardsAugment.TryGetValue(out var serratedShards) && RollProbability(serratedShards.probability)) {
+                shardEye.GetUpgradeInstance<BleedEyeUpgrade>().ApplyToEnemy(enemy);
+            }
             return;
         }
         
@@ -207,18 +212,21 @@ public static partial class Game {
         foreach (EquipedAugmentInstance augmentInstance in eyeInstance.augmentInstances) {
             augmentInstance.ApplyToEnemy(enemy);
         }
-        
-        if (eyeInstance.explosion.TryGetValue(out var explosion) && RollProbability(explosion.probability)) {
-            Vector2 expSpawnPos = GetExplosionPosition(projectile, enemy);
-            SpawnEntityOneShot(entityPools.explosion, expSpawnPos, Quaternion.identity); 
-            PlayAudioClip(audio.explosionClip, expSpawnPos);
-            
-            List<Collider2D> cols = Physics.OverlapCircle(expSpawnPos, explosion.radius, Masks.EnemyMask);
-            foreach (Collider2D col in cols) {
-                if (entityLookup[col.gameObject] is Enemy explosionEnemy) {
-                    int explosionDamage = Mathf.RoundToInt(GetBaseDamage() * explosion.damageMulti);
-                    DamageEnemyAfterDelay(explosionEnemy, explosionDamage, false, 0.1f);
-                }
+
+        if (isCriticalStrike && enemy.bleed.HasValue && eyeInstance.criticalHemorrhageAugment.TryGetValue(out var criticalHemorrhage) && RollProbability(criticalHemorrhage.probability)) {
+            ref var bleed = ref enemy.bleed.GetValue();
+            bleed.stacks = bleed.maxStacks;
+        }
+
+        if (eyeInstance.explosion.TryGetValue(out var explosion)) {
+            bool explodes = RollProbability(explosion.probability);
+            float explosionDamageMulti = 1f;
+            if (isCriticalStrike && eyeInstance.volatileCritsAugment.TryGetValue(out var volatileCrits)) {
+                explodes = true;
+                explosionDamageMulti = volatileCrits.damageMulti;
+            }
+            if (explodes) {
+                Explode(eyeInstance, GetExplosionPosition(projectile, enemy), explosionDamageMulti);
             }
         }
         
@@ -227,32 +235,65 @@ public static partial class Game {
             List<Collider2D> cols = Physics.OverlapCircle(poisonGasCloudPos, poison.radius, Masks.EnemyMask);
             foreach (Collider2D col in cols) {
                 if (entityLookup[col.gameObject] is Enemy poisonEnemy) {
-                    poisonEnemy.poison = poison;
-                    AddPoisonedEffect(poisonEnemy);
+                    PoisonEnemy(poisonEnemy, poison, eyeInstance);
                 }
             }
         }
-        
+
         if (demonEye.equiped.boneShatter.TryGetValue(out var boneShatter)) {
             float boneShatterProb = boneShatter.probability;
             if (demonEye.equiped.brittleBonesAugment.TryGetValue(out var brittleBones) && enemy.poison.HasValue) {
                 boneShatterProb += brittleBones.probability;
             }
-            
+
             if (RollProbability(boneShatterProb)) {
-                PlayAudioClip(audio.boneShatterClip, enemy.position);
-                for (int i = 0; i < boneShatter.shardsCount; i++) {
-                    float randomDelay = Random.Range(0f, 0.06f);
-                    float randomSpeedScaler = Random.Range(0.4f, 0.6f);
-                    Vector2 boneShatterVelocity = RandomizeVectorAngle(projectile.velocity * randomSpeedScaler, 65f);
-                    int boneDamage = Mathf.RoundToInt(GetBaseDamage() * boneShatter.perShardDamageMulti);
-                    Projectile boneShatterProj = SpawnProjectile(
-                        entityPools.boneShatterProjectile, enemy.position, boneShatterVelocity, boneShatter.lifeTime, player,
-                        rotation: RandomRotation(), spawnDelay: randomDelay, flatDamage: boneDamage,
-                        typeFlags: ProjectileTypeFlags.BoneShard
-                    );
-                    ProjectileMarkEntityToIgnore(boneShatterProj, enemy);
-                }
+                ShatterBones(enemy, projectile.velocity, boneShatter);
+            }
+        }
+    }
+
+    static void PoisonEnemy(Enemy enemy, PoisonEyeUpgrade.InstanceData poison, DemonEyeInstance eye) {
+        enemy.poison = poison;
+        AddPoisonedEffect(enemy);
+        if (eye.paralyticAugment.TryGetValue(out var paralytic) && RollProbability(paralytic.probability)) {
+            eye.GetUpgradeInstance<SlowEyeUpgrade>().ApplyToEnemy(enemy);
+        }
+    }
+
+    // Shards fly off in roughly the direction of the hit
+    static void ShatterBones(Enemy enemy, Vector2 hitVelocity, BoneShatterEyeUpgrade.InstanceData boneShatter) {
+        PlayAudioClip(audio.boneShatterClip, enemy.position);
+        for (int i = 0; i < boneShatter.shardsCount; i++) {
+            float randomDelay = Random.Range(0f, 0.06f);
+            float randomSpeedScaler = Random.Range(0.4f, 0.6f);
+            Vector2 boneShatterVelocity = RandomizeVectorAngle(hitVelocity * randomSpeedScaler, 65f);
+            int boneDamage = Mathf.RoundToInt(GetBaseDamage() * boneShatter.perShardDamageMulti);
+            Projectile boneShatterProj = SpawnProjectile(
+                entityPools.boneShatterProjectile, enemy.position, boneShatterVelocity, boneShatter.lifeTime, player,
+                rotation: RandomRotation(), spawnDelay: randomDelay, flatDamage: boneDamage,
+                typeFlags: ProjectileTypeFlags.BoneShard
+            );
+            ProjectileMarkEntityToIgnore(boneShatterProj, enemy);
+        }
+    }
+
+    static void Explode(DemonEyeInstance eye, Vector2 position, float damageMulti = 1f) {
+        ExplosionEyeUpgrade.InstanceData explosion = eye.explosion.Value;
+        SpawnEntityOneShot(entityPools.explosion, position, Quaternion.identity);
+        PlayAudioClip(audio.explosionClip, position);
+
+        int explosionDamage = Mathf.RoundToInt(GetBaseDamage() * explosion.damageMulti * damageMulti);
+        List<Collider2D> cols = Physics.OverlapCircle(position, explosion.radius, Masks.EnemyMask);
+        foreach (Collider2D col in cols) {
+            if (entities.lookup[col.gameObject] is not Enemy explosionEnemy) continue;
+            explosionEnemy.explosionHitTime = Time.time;
+            DamageEnemyAfterDelay(explosionEnemy, explosionDamage, false, 0.1f);
+
+            if (eye.toxicBlastAugment.TryGetValue(out var toxicBlast) && eye.poison.TryGetValue(out var poison) && RollProbability(toxicBlast.probability)) {
+                PoisonEnemy(explosionEnemy, poison, eye);
+            }
+            if (eye.concussiveBlastAugment.TryGetValue(out var concussiveBlast) && RollProbability(concussiveBlast.probability)) {
+                eye.GetUpgradeInstance<SlowEyeUpgrade>().ApplyToEnemy(explosionEnemy);
             }
         }
     }
@@ -335,6 +376,10 @@ public static partial class Game {
         
         // Phase 2 - Additions to damage multiplier (Anything with a description of '+1.2x Damage' or '+0.25x Damage')
         {
+            if (demonEye.equiped.executionerAugment.TryGetValue(out var executioner) && enemy.health / (float)enemy.data.health < executioner.healthThreshold) {
+                damageMultiplier += executioner.damageMultiIncrease;
+            }
+
             if (demonEye.equiped.distanceDamage.TryGetValue(out var distDamage)) {
                 float convertedUnits = proj.distTraveled / config.gameplay.distancePerUnit;
                 int increasedDamageMultiFromDist = Mathf.FloorToInt(convertedUnits * distDamage.damageMultiIncreasePerUnitTraveled);

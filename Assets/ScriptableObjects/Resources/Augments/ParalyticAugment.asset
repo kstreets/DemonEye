@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfce8e7024c87a6408737447195d522f, type: 3}
+  m_Name: ParalyticAugment
+  m_EditorClassIdentifier: Assembly-CSharp::ParalyticAugment
+  uuid: -2125426348
+  derivedFrom: {fileID: 11400000, guid: 0f33211a66fc5f445945e18f3fbc6b77, type: 2}
+  rarity: 1
+  requiredUpgrades:
+  - {fileID: 11400000, guid: 9285ab41e291784449187596580ae02c, type: 2}
+  additionalBuyPricePercentage: 1.41
+  mapSpawning:
+    spawnsOnAll: 0
+    firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}
+    spawnsOnMaps: []
+  traderSpawning:
+    levelRequired: 3
+    stockRange: {x: 1, y: 1}
+    barterRequirements: []
+  probability: 0.75

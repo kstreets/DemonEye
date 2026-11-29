@@ -81,7 +81,8 @@ public static partial class Game {
         public OptionalRef<PoisonEyeUpgrade.InstanceData> poison;
         public OptionalRef<SlowEyeUpgrade.InstanceData> slow;
         public OptionalRef<KnockBackAugment.InstanceData> knockBack;
-        
+        public float explosionHitTime; // For chain reactions, an enemy that dies right after this was killed by the explosion
+
         public bool IsHitStopped => Time.time < hitStopEndTime;
     }
 
@@ -256,7 +257,10 @@ public static partial class Game {
                 ref var bleed = ref enemy.bleed.GetValue();
                 if (Time.time - bleed.lastBleedTime > bleed.bleedInterval) {
                 
-                    float bleedDamageMultiplier = bleed.damageMultiplier;
+                    float bleedDamageMultiplier = bleed.damageMultiplier * bleed.stacks;
+                    if (enemy.poison.HasValue && demonEye.equiped.infectedWoundsAugment.TryGetValue(out var infectedWounds)) {
+                        bleedDamageMultiplier *= infectedWounds.damageMulti;
+                    }
                     DamageColor bleedDamageColor = DamageColor.Blood;
                 
                     if (enemy.hemorrhage.HasValue) {

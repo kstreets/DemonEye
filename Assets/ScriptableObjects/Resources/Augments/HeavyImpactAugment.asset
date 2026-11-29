@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1bc1da04be9a6a4db3a7764ffced7d0, type: 3}
+  m_Name: HeavyImpactAugment
+  m_EditorClassIdentifier: Assembly-CSharp::HeavyImpactAugment
+  uuid: -565503387
+  derivedFrom: {fileID: 11400000, guid: 11829cd53eed2ae418b5d8175c4d4bb0, type: 2}
+  rarity: 1
+  requiredUpgrades: []
+  additionalBuyPricePercentage: 1.41
+  mapSpawning:
+    spawnsOnAll: 0
+    firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}
+    spawnsOnMaps: []
+  traderSpawning:
+    levelRequired: 3
+    stockRange: {x: 1, y: 1}
+    barterRequirements: []
+  knockBackDist: 0.7
+  knockBackSpeed: 2

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b11271b5b72dd4046b2a97b9c5138f6c, type: 3}
+  m_Name: ToxicBlastAugment
+  m_EditorClassIdentifier: Assembly-CSharp::ToxicBlastAugment
+  uuid: -1085693058
+  derivedFrom: {fileID: 11400000, guid: 3505426df7dc8164caf246c28362eb53, type: 2}
+  rarity: 2
+  requiredUpgrades:
+  - {fileID: 11400000, guid: 0f33211a66fc5f445945e18f3fbc6b77, type: 2}
+  additionalBuyPricePercentage: 1.69
+  mapSpawning:
+    spawnsOnAll: 0
+    firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
+    spawnsOnMaps: []
+  traderSpawning:
+    levelRequired: 3
+    stockRange: {x: 1, y: 2}
+    barterRequirements: []
+  probability: 0.6

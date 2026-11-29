@@ -13,6 +13,7 @@ public static partial class Game {
         None                        = 1 << 0, 
         ReflectedShot               = 1 << 1,
         BoneShard                   = 1 << 2,
+        Splinter                    = 1 << 3,
     }
     
     public class Projectile : Entity {
@@ -224,7 +225,8 @@ public static partial class Game {
 
             Entity entity = entities.lookup[col.gameObject];
                     
-            if (!ProjectileIsIgnoringEntity(proj, entity)) {
+            bool newHit = !ProjectileIsIgnoringEntity(proj, entity);
+            if (newHit) {
                 HandleDamage(proj, entity);
                 PlayAudioClip(audio.projectileImpact, proj.position);
                 
@@ -234,6 +236,23 @@ public static partial class Game {
                         proj.ignoreEntities?.Clear(); // Only ignore last reflected off enemy
                         ProjectileMarkEntityToIgnore(proj, entity);
                         Vector2 reflectedVelocity = Quaternion.AngleAxis(Random.Range(-45, 45), Vector3.forward) * -proj.velocity;
+                        
+                        if (proj.eyeInstanceSpawnedFrom.seekingBounceAugment.TryGetValue(out var seekingBounce)) {
+                            Enemy nearestEnemy = null;
+                            float nearestDist = float.MaxValue;
+                            foreach (Collider2D enemyCol in Physics.OverlapCircle(proj.position, seekingBounce.range, Masks.EnemyMask)) {
+                                if (entities.lookup[enemyCol.gameObject] is not Enemy enemy || enemy == entity || enemy.health <= 0) continue;
+                                float dist = Vector2.Distance(proj.position, enemy.Center);
+                                if (dist < nearestDist) {
+                                    nearestDist = dist;
+                                    nearestEnemy = enemy;
+                                }
+                            }
+                            if (nearestEnemy != null) {
+                                reflectedVelocity = ((Vector2)(nearestEnemy.Center - proj.position)).normalized * proj.velocity.magnitude;
+                            }
+                        }
+                        
                         proj.velocity = reflectedVelocity;
                         proj.rotation = LookRotation(reflectedVelocity);
                         proj.curTimeAlive = 0f;
@@ -244,7 +263,18 @@ public static partial class Game {
                 }
             }
             
-            if (entity is Enemy && ProjectileShouldPassThrough(proj, entity)) continue;
+            if (entity is Enemy && ProjectileShouldPassThrough(proj, entity)) {
+                bool canSplinter = newHit && !proj.typeFlags.HasFlag(ProjectileTypeFlags.Splinter) && !proj.typeFlags.HasFlag(ProjectileTypeFlags.BoneShard);
+                if (canSplinter && proj.eyeInstanceSpawnedFrom.splinterAugment.TryGetValue(out var splinter)) {
+                    SplinterProjectile(proj, entity, splinter);
+                }
+                bool passedThroughBleeding = newHit && !proj.typeFlags.HasFlag(ProjectileTypeFlags.BoneShard) && ((Enemy)entity).bleed.HasValue;
+                if (passedThroughBleeding && proj.eyeInstanceSpawnedFrom.bleedingEdgeAugment.TryGetValue(out var bleedingEdge)) {
+                    ref var bleed = ref ((Enemy)entity).bleed.GetValue();
+                    bleed.stacks = Mathf.Min(bleed.stacks + bleedingEdge.extraStacks, bleed.maxStacks);
+                }
+                continue;
+            }
 
             SpawnEntityOneShot(entityPools.projectileImpact, proj.position, RandomRotation());
             DestroyProjectileEntity(projectiles[i]);
@@ -281,6 +311,18 @@ public static partial class Game {
         DestroyProjectileEntity(projectile, despawnTime);
     }
 
+    static void SplinterProjectile(Projectile proj, Entity passedThroughEntity, SplinterAugment.InstanceData splinter) {
+        const float minLifetime = 0.15f;
+        float lifetime = Mathf.Max(proj.lifeTimeDuration - proj.curTimeAlive, minLifetime);
+        for (int side = -1; side <= 1; side += 2) {
+            Vector2 velocity = Quaternion.AngleAxis(side * splinter.spreadAngle, Vector3.forward) * proj.velocity;
+            float damageMulti = (proj.damageMultiplier ?? 1f) * splinter.damageMulti;
+            Projectile splinterProj = SpawnProjectile(entityPools.projectile, proj.position, velocity, lifetime, player,
+                damageMulti: damageMulti, typeFlags: ProjectileTypeFlags.Splinter);
+            ProjectileMarkEntityToIgnore(splinterProj, passedThroughEntity);
+        }
+    }
+
     static bool ProjectileShouldPassThrough(Projectile proj, Entity entity) {
         if (ProjectileIsIgnoringEntity(proj, entity)) {
             return true;
@@ -296,6 +338,9 @@ public static partial class Game {
         bool isBoneShard = proj.typeFlags.HasFlag(ProjectileTypeFlags.BoneShard);
         if (isBoneShard && eye.piercingShardsAugment.TryGetValue(out var piercingShards)) {
             goThroughCount += piercingShards.goThroughCount;
+        }
+        if (!isBoneShard && eye.penetration.TryGetValue(out var penetration)) {
+            goThroughCount += penetration.goThroughCount;
         }
 
         if (goThroughCount > 0) {
@@ -367,7 +412,16 @@ public static partial class Game {
                 DestroyProjectile(proj);
                 entities.soulTrackingProjectiles.RemoveAt(i);
                 DamageBloodParams bloodParams = new() { position = proj.position, velocity = proj.velocity };
-                DamageEnemy((Enemy)proj.targetEntity, proj.flatDamage.Value, isCriticalStrike: false, damageBlood: bloodParams);
+                Enemy target = (Enemy)proj.targetEntity;
+                bool wasAlive = target.health > 0;
+                DamageEnemy(target, proj.flatDamage.Value, isCriticalStrike: false, damageBlood: bloodParams);
+                if (wasAlive && target.health <= 0 && demonEye.equiped.soulHarvestAugment.TryGetValue(out var soulHarvest)) {
+                    DropSouls(target.Center, soulHarvest.extraSouls);
+                }
+                DemonEyeInstance eye = demonEye.equiped;
+                if (eye.explosion.HasValue && eye.soulBombAugment.TryGetValue(out var soulBomb) && RollProbability(soulBomb.probability)) {
+                    Explode(eye, proj.position, soulBomb.damageMulti);
+                }
                 continue;
             }
             

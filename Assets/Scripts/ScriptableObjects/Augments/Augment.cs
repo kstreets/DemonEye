@@ -11,6 +11,8 @@ public class Augment : UuidScriptableObject, IEyeUpgrade {
     public Item.Rarity rarity;
     // Other upgrades the eye needs before this can be picked on a raid level up
     public List<EyeUpgrade> requiredUpgrades = new();
+    // Synergies between upgrades are only offered on raid level ups, never dropped or sold
+    public bool IsSynergy => requiredUpgrades.Count > 0;
     
     [Range(0f, 3f)]
     public float additionalBuyPricePercentage;

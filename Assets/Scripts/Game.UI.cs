@@ -1030,6 +1030,12 @@ public static partial class Game {
             card.iconImage.sprite = augment.InventorySprite;
             card.rarityImage.color = config.styles.GetColorForRarity(augment.rarity);
             card.nameText.text = augment.DisplayName;
+            card.secondIconImage.gameObject.SetActive(augment.IsSynergy);
+            if (augment.IsSynergy) {
+                EyeUpgrade otherUpgrade = augment.requiredUpgrades[0];
+                card.secondIconImage.sprite = otherUpgrade.inventorySprite;
+                card.nameText.text = $"{augment.DisplayName} + {otherUpgrade.displayName}";
+            }
             card.descText.text = augment.GetDescription(GetEquipedAugmentStackCount(augment) + 1);
 
             // Stops a click meant for shooting from picking straight away
