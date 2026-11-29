@@ -1023,12 +1023,13 @@ public static partial class Game {
         for (int i = 0; i < panel.cards.Length; i++) {
             AugmentChoiceCard card = panel.cards[i];
             bool hasChoice = i < panel.choices.Count;
-            card.gameObject.SetActive(hasChoice);
+            card.rectTransform.parent.gameObject.SetActive(hasChoice); // The layout slot, so fewer cards stay centered
             if (!hasChoice) continue;
 
             Augment augment = panel.choices[i];
             card.iconImage.sprite = augment.InventorySprite;
-            card.rarityImage.color = config.styles.GetColorForRarity(augment.rarity);
+            card.rarityTag.image.color = config.styles.GetColorForRarity(augment.rarity);
+            card.rarityTag.textMesh.text = augment.rarity.ToString();
             card.nameText.text = augment.DisplayName;
             card.secondIconImage.gameObject.SetActive(augment.IsSynergy);
             if (augment.IsSynergy) {
@@ -1036,15 +1037,27 @@ public static partial class Game {
                 card.secondIconImage.sprite = otherUpgrade.inventorySprite;
                 card.nameText.text = $"{augment.DisplayName} + {otherUpgrade.displayName}";
             }
-            card.descText.text = augment.GetDescription(GetEquipedAugmentStackCount(augment) + 1);
+            int ownedStacks = GetEquipedAugmentStackCount(augment);
+            card.descText.text = augment.GetDescription(ownedStacks + 1);
+            card.stackText.text = ownedStacks == 0 ? "New" : $"x{ownedStacks}";
+
+            // Each card slides up one after another from under a white flash
+            const float cardStagger = 0.08f;
+            const float slideDuration = 0.3f;
+            const float slideDistance = 40f;
+            float delay = i * cardStagger;
+            card.rectTransform.anchoredPosition = new Vector2(0f, -slideDistance); // Start values only apply once a delay ends
+            card.whiteOverlay.color = Color.white;
+            Tween.UIAnchoredPositionY(card.rectTransform, -slideDistance, 0f, slideDuration, Ease.OutCubic, startDelay: delay, useUnscaledTime: true);
+            Tween.Alpha(card.whiteOverlay, 1f, 0f, slideDuration + 0.1f, Ease.InQuad, startDelay: delay, useUnscaledTime: true);
+            Tween.Delay(card, delay, static _ => PlayAudioClip(audio.slotRevealClip), useUnscaledTime: true);
 
             // Stops a click meant for shooting from picking straight away
             card.button.Disable();
-            Tween.Delay(card.button, 0.4f, static button => button.Enable(), useUnscaledTime: true);
+            Tween.Delay(card.button, delay + slideDuration, static button => button.Enable(), useUnscaledTime: true);
         }
 
         panel.gameObject.SetActive(true);
-        Tween.Scale(panel.rectTransform, Vector3.one * 0.8f, Vector3.one, 0.25f, Ease.OutBack, useUnscaledTime: true);
         if (audio.raidLevelUpClip) {
             PlayAudioClip(audio.raidLevelUpClip);
         }

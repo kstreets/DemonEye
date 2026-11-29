@@ -181,7 +181,8 @@ public static partial class Game {
     static void InitInventoryItems(List<ItemInstance> itemInstances, Inventory inventory) {
         if (itemInstances == null) return;
 
-        if (inventory == inventories.player && itemInstances.Count != inventory.slots.Length) {
+        bool resizable = inventory == inventories.player || inventory == inventories.trader;
+        if (resizable && itemInstances.Count != inventory.slots.Length) {
             ChangeInventorySize(inventory, itemInstances.Count);
         }
         
@@ -686,6 +687,10 @@ public static partial class Game {
         inventory.slots = new InventorySlot[newSlotCount];
         inventory.slots.InitalizeWithDefault();
 
+        int existingUiSlots = inventory.parent.GetComponentsInChildren<InventorySlotUI>(true).Length;
+        if (newSlotCount > existingUiSlots) {
+            SpawnUiSlots(inventory.parent, newSlotCount - existingUiSlots);
+        }
         LinkInventoryWithUiSlots(inventory);
         int copyLength = expanding ? oldSlots.Length : inventory.slots.Length;
         for (int i = 0; i < copyLength; i++) {

@@ -128,13 +128,21 @@ public static partial class Game {
             _ => 0.80f,
         };
         
+        // Everything the trader stocks at this level, the grid grows a whole row at a time to fit it
         using var _ = ListPool<Item>.Get(out var items);
-        GetUniqueItemsFromDropPool(dropPools.trader, traderInventoryColCount * traderInventoryRowCount, ref items, null);
+        foreach (List<Item> rarityItems in dropPools.trader.itemRarityTable) {
+            foreach (Item item in rarityItems) {
+                if (item.traderSpawning.levelRequired <= curTraderLevel) {
+                    items.Add(item);
+                }
+            }
+        }
         items = items.OrderBy(x => TraderTypeOrder(x.type)).ThenBy(x => x.type.name).ThenBy(x => x.GetRarity()).ThenBy(x => x.buyPrice).ToList();
-        
+
+        int rowCount = Mathf.Max(traderInventoryRowCount, Mathf.CeilToInt(items.Count / (float)traderInventoryColCount));
+        ChangeInventorySize(inventories.trader, rowCount * traderInventoryColCount);
+
         foreach (Item item in items) {
-            if (item.traderSpawning.levelRequired > curTraderLevel) continue;
-            
             int lowerRange = item.traderSpawning.stockRange.x;
             int maxUpperRange = item.traderSpawning.stockRange.y;
             int weightedUpperRange = lowerRange + ((maxUpperRange - lowerRange) / 2);
