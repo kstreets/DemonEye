@@ -44,7 +44,7 @@ public class MapSelection : MonoBehaviour {
         else {
             icon.sprite = lockedIcon;
             iconFrame.SetActive(false);
-            subNameTextMesh.text = map.unlockRequirement;
+            subNameTextMesh.text = map.comingSoon ? "Coming Soon" : map.unlockRequirement;
         }
 
         if (fadeIn) {

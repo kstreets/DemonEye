@@ -15,6 +15,16 @@ using Type = System.Type;
 using static VInspector.Libs.VUtils;
 
 
+#if UNITY_6000_3_OR_NEWER
+using ObjectID = UnityEngine.EntityId;
+#else
+using ObjectID = System.Int32;
+#endif
+
+
+
+
+
 namespace VInspector.Libs
 {
     public static class VUtils
@@ -805,7 +815,7 @@ namespace VInspector.Libs
                 else
                     bounds.Encapsulate(b);
             }
-
+#if TERRAIN_PACKAGE_ENABLED
             foreach (var r in go.GetComponentsInChildren<Terrain>())
             {
                 var b = local ? new Bounds(r.terrainData.size / 2, r.terrainData.size) : new Bounds(r.transform.position + r.terrainData.size / 2, r.terrainData.size);
@@ -816,7 +826,7 @@ namespace VInspector.Libs
                     bounds.Encapsulate(new Bounds(r.transform.position + r.terrainData.size / 2, r.terrainData.size));
 
             }
-
+#endif
             if (bounds == default)
                 bounds.center = go.transform.position;
 
@@ -1244,13 +1254,14 @@ namespace VInspector.Libs
         public struct GlobalID : System.IEquatable<GlobalID>
         {
             public Object GetObject() => GlobalObjectId.GlobalObjectIdentifierToObjectSlow(globalObjectId);
-            public int GetObjectInstanceId() => GlobalObjectId.GlobalObjectIdentifierToInstanceIDSlow(globalObjectId);
+            public ObjectID GetObjectId() => _GlobalObjectId_GlobalObjectIdentifierToInstanceIDSlow(globalObjectId);
 
 
             public int idType => globalObjectId.identifierType;
             public string guid => globalObjectId.assetGUID.ToString();
             public ulong fileId => globalObjectId.targetObjectId;
             public ulong prefabId => globalObjectId.targetPrefabId;
+
 
             public bool isNull => globalObjectId.identifierType == 0;
             public bool isAsset => globalObjectId.identifierType == 1;
@@ -1279,7 +1290,6 @@ namespace VInspector.Libs
 
 
 
-
             public GlobalID UnpackForPrefab()
             {
                 var unpackedFileId = (this.fileId ^ this.prefabId) & 0x7fffffffffffffff;
@@ -1293,11 +1303,11 @@ namespace VInspector.Libs
         }
 
         public static GlobalID GetGlobalID(this Object o) => new(o);
-        public static GlobalID[] GetGlobalIDs(this IEnumerable<int> instanceIds)
+        public static GlobalID[] GetGlobalIDs(this IEnumerable<ObjectID> instanceIds)
         {
             var unityGlobalIds = new GlobalObjectId[instanceIds.Count()];
 
-            GlobalObjectId.GetGlobalObjectIdsSlow(instanceIds.ToArray(), unityGlobalIds);
+            _GlobalObjectId_GetGlobalObjectIdsSlow(instanceIds.ToArray(), unityGlobalIds);
 
             var globalIds = unityGlobalIds.Select(r => new GlobalID(r.ToString()));
 
@@ -1316,13 +1326,13 @@ namespace VInspector.Libs
             return objects;
 
         }
-        public static int[] GetObjectInstanceIds(this IEnumerable<GlobalID> globalIDs)
+        public static ObjectID[] GetObjectInstanceIds(this IEnumerable<GlobalID> globalIDs)
         {
             var goids = globalIDs.Select(r => r.globalObjectId).ToArray();
 
-            var iids = new int[goids.Length];
+            var iids = new ObjectID[goids.Length];
 
-            GlobalObjectId.GlobalObjectIdentifiersToInstanceIDsSlow(goids, iids);
+            _GlobalObjectId_GlobalObjectIdentifiersToInstanceIDsSlow(goids, iids);
 
             return iids;
 
@@ -1353,7 +1363,7 @@ namespace VInspector.Libs
 
                 var m_ListAreaState = t.GetField("m_ListAreaState", maxBindingFlags).GetValue(w);
 
-                m_ListAreaState.GetType().GetField("m_SelectedInstanceIDs").SetValue(m_ListAreaState, new List<int> { folder.GetInstanceID() });
+                m_ListAreaState.GetType().GetField("m_SelectedInstanceIDs").SetValue(m_ListAreaState, new List<ObjectID> { folder.GetObjectID() }); // todo m_SelectedObjectIDs since 6.4?
 
                 t.GetMethod("OpenSelectedFolders", maxBindingFlags).Invoke(null, null);
 
@@ -1724,6 +1734,92 @@ namespace VInspector.Libs
 
         #endregion
 
+        #region Instance/Entity ID mess
+
+
+        static ObjectID _GlobalObjectId_GlobalObjectIdentifierToInstanceIDSlow(GlobalObjectId id)
+        {
+#if UNITY_6000_3_OR_NEWER
+            return GlobalObjectId.GlobalObjectIdentifierToEntityIdSlow(id);
+#else
+            return GlobalObjectId.GlobalObjectIdentifierToInstanceIDSlow(id);
+#endif
+
+        }
+
+        static void _GlobalObjectId_GlobalObjectIdentifiersToInstanceIDsSlow(GlobalObjectId[] identifiers, ObjectID[] outputIDs)
+        {
+#if UNITY_6000_3_OR_NEWER
+            GlobalObjectId.GlobalObjectIdentifiersToEntityIdsSlow(identifiers, outputIDs);
+#else
+
+            GlobalObjectId.GlobalObjectIdentifiersToInstanceIDsSlow(identifiers, outputIDs);
+
+#endif
+
+        }
+
+        static void _GlobalObjectId_GetGlobalObjectIdsSlow(ObjectID[] ids, GlobalObjectId[] outputIdentifiers)
+        {
+            GlobalObjectId.GetGlobalObjectIdsSlow(ids, outputIdentifiers);
+        }
+
+
+
+
+        public static Object _EditorUtility_ObjectIDToObject(ObjectID id)
+        {
+#if UNITY_6000_3_OR_NEWER
+            return EditorUtility.EntityIdToObject(id);
+#else
+            return EditorUtility.InstanceIDToObject(id);
+#endif
+        }
+
+        public static string _AssetDatabase_GetAssetPath(ObjectID id)
+        {
+            return AssetDatabase.GetAssetPath(id);
+        }
+
+        public static ObjectID[] _Selection_IDs
+        {
+            get
+            {
+#if UNITY_6000_3_OR_NEWER
+                return Selection.entityIds;//.Select(r => (int)r).ToArray();
+#else
+                return Selection.instanceIDs;
+#endif
+            }
+        }
+
+
+
+        public static ObjectID GetObjectID(this Object o)
+        {
+#if UNITY_6000_3_OR_NEWER
+            return o.GetEntityId();
+#else
+            return o.GetInstanceID();
+#endif
+        }
+
+
+
+        public static ObjectID GetObjectID(this UnityEngine.SceneManagement.Scene scene)
+        {
+#if UNITY_6000_3_OR_NEWER
+            return scene.handle.GetMemberValue<ObjectID>("m_Value");
+#else
+            return scene.handle;
+#endif
+        }
+
+
+
+
+        #endregion
+
     }
 
     public static partial class VGUI
@@ -2046,8 +2142,20 @@ namespace VInspector.Libs
 
         public static WrappedEvent Wrap(this Event e) => new(e);
 
-        public static WrappedEvent curEvent => _curEvent ??= typeof(Event).GetFieldValue<Event>("s_Current").Wrap();
+        public static WrappedEvent curEvent
+        {
+            get
+            {
+#if UNITY_6000_7_OR_NEWER
+                return _curEvent ??= t_EventIMGUIBindings.GetFieldValue<Event>("s_Current").Wrap();
+#else
+                return _curEvent ??= typeof(Event).GetFieldValue<Event>("s_Current").Wrap();
+#endif
+            }
+        }
         static WrappedEvent _curEvent;
+
+        static Type t_EventIMGUIBindings = typeof(GUIUtility).Assembly.GetType("UnityEngine.EventIMGUIBindings");
 
 
 

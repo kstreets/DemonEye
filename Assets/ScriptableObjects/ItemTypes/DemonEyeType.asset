@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: DemonEyeType
   m_EditorClassIdentifier: Assembly-CSharp::DemonEyeType
   displayName: Demon Eye
+  derivativeItemTypes: []

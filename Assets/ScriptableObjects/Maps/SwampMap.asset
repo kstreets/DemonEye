@@ -23,7 +23,9 @@ MonoBehaviour:
   previewImage: {fileID: 2800000, guid: f31c16a440e5c414fa0b2771fac280b9, type: 3}
   difficultyText: Hard
   unlockRequirement: Complete Sulfur Fields
+  comingSoon: 1
   altarSoulPrice: 125
+  exitPortalSoulPrice: 0
   exitPortalsCount: 2
   minExtractionDist: 8.5
   playerCantBleed: 0

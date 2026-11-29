@@ -648,11 +648,26 @@ public static partial class Game {
     static void AnimateInBossHealthBar() {
         Enemy boss = entities.boss;
         if (boss == null) return;
+        bossBarFillSequence.Stop();
         bossBar.parent.SetActive(true);
+        BossBarCanvasGroup().alpha = 1f; // Faded out by the last boss death
         bossBar.nameTextMesh.GetComponent<TypewriterComponent>().ShowText(boss.data.displayName);
         bossBarFillSequence = Sequence.Create();
         bossBarFillSequence.Chain(Tween.UIFillAmount(bossBar.fillImage, startValue: 0f, endValue: 1f, duration: 1.2f, ease: Ease.OutCubic));
         bossBarFillSequence.Group(Tween.Alpha(bossBar.backgroundImage, 0f, 1f, duration: 0.4f, Ease.OutCubic));
+    }
+
+    static void AnimateOutBossHealthBar() {
+        if (!bossBar.parent.activeInHierarchy) return;
+        bossBarFillSequence.Stop();
+        bossBarFillSequence = Sequence.Create()
+            .Chain(Tween.UIFillAmount(bossBar.fillImage, startValue: bossBar.fillImage.fillAmount, endValue: 0f, duration: 0.3f, ease: Ease.OutCubic))
+            .Chain(Tween.Alpha(BossBarCanvasGroup(), 0f, 0.6f, Ease.InQuad))
+            .ChainCallback(static () => bossBar.parent.SetActive(false));
+    }
+
+    static CanvasGroup BossBarCanvasGroup() {
+        return bossBar.parent.TryGetComponent(out CanvasGroup group) ? group : bossBar.parent.AddComponent<CanvasGroup>();
     }
 
     static void UpdatePlayerPanelUI() {

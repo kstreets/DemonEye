@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1550580897799236635}
   - component: {fileID: 7281755501067690498}
   - component: {fileID: 2136356181609967079}
-  m_Layer: 0
+  m_Layer: 20
   m_Name: PiercingProjectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}

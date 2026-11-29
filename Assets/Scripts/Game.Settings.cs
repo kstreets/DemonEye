@@ -24,8 +24,8 @@ public static partial class Game {
         public int autoShootIndex = -1;
     }
 
-    static string[] fullScreenNames = { "Exclusive Full Screen", "Full Screen Window", "Maximized", "Windowed" };
-    static int[] fpsLimits = { 60, 90, 120, 144, 165, -1 };
+    static string[] fullScreenNames = new[] { "Exclusive Full Screen", "Full Screen Window", "Maximized", "Windowed" };
+    static int[] fpsLimits = new[] { 60, 90, 120, 144, 165, -1 };
     static List<Vector2Int> allScreenResolutions = new();
     readonly static List<DisplayInfo> displayLayout = new();
     
@@ -339,7 +339,7 @@ public static partial class Game {
         public bool IsRebindingControls => activeRebindOperation != null;
     }
 
-    readonly static ControlBindingsState controlBindings = new();
+    static ControlBindingsState controlBindings = new();
 
     static void InitSettingsControlsPage() {
         settings.steamInputBindingsButton.AddListener(OpenSteamBindingPanel);

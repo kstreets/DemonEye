@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4991041927717015360}
   - component: {fileID: 5541089883545455346}
   - component: {fileID: 6910139748179703395}
-  m_Layer: 0
+  m_Layer: 20
   m_Name: EmberProjectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}

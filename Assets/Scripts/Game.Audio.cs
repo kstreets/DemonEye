@@ -201,7 +201,7 @@ public static partial class Game {
     // Uses unscaled time so UI sounds still throttle correctly while the game is paused
     static bool ClipShouldNotBePlayed(DynamicClip clip, Vector2 clipPos) {
         var clipRecords = audio.records;
-        bool recordsExits = clipRecords.TryGetValue(clip.GetInstanceID(), out List<DynamicClipRecord> records);
+        bool recordsExits = clipRecords.TryGetValue(clip.GetEntityId(), out List<DynamicClipRecord> records);
         
         if (recordsExits && clip.maxSimultaneous > 0) {
             int countPlayedThisFrame = 0;
@@ -224,7 +224,7 @@ public static partial class Game {
                 positionPlayed = clipPos, 
             });
             
-            clipRecords.Add(clip.GetInstanceID(), newRecords);
+            clipRecords.Add(clip.GetEntityId(), newRecords);
             return false;
         }
         

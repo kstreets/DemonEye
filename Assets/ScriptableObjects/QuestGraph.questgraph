@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 790b4d75d92f4b0984310a268dbd952f, type: 3}
+  m_Script: {fileID: 12501, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: QuestGraph
-  m_EditorClassIdentifier: Unity.GraphToolkit.Editor::Unity.GraphToolkit.Editor.Implementation.GraphObjectImp
+  m_EditorClassIdentifier: UnityEditor.dll::Unity.GraphToolkit.Editor.Implementation.GraphObjectImp
   m_GraphModel:
     rid: 4608095398752420154
   references:
@@ -20,7 +20,7 @@ MonoBehaviour:
     - rid: -2
       type: {class: , ns: , asm: }
     - rid: 4608095398752420154
-      type: {class: GraphModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: GraphModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 15599549622098064918
@@ -203,7 +203,7 @@ MonoBehaviour:
         m_Graph:
           rid: 4608095398752420156
     - rid: 4608095398752420155
-      type: {class: SectionModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: SectionModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 7933062358585109018
@@ -218,7 +218,7 @@ MonoBehaviour:
       type: {class: QuestGraph, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 4608095398752420157
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 11417732691955669920
@@ -257,11 +257,11 @@ MonoBehaviour:
       type: {class: QuestGraphNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 4608095398752420165
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: fb6ff8617c49d0e41ab0842a8e5346bb, type: 2}
     - rid: 4608095398752420170
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 4923344280751564454
@@ -298,7 +298,7 @@ MonoBehaviour:
       type: {class: QuestStartNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 4608095398752420187
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 16654723831146671675
@@ -334,14 +334,14 @@ MonoBehaviour:
         m_Node:
           rid: 4608095398752420190
     - rid: 4608095398752420189
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 20df4e2a774e27e49ac21a9ba4813fdf, type: 2}
     - rid: 4608095398752420190
       type: {class: QuestGraphNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 7622902171253866793
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 13506055868561910578
@@ -373,7 +373,7 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902171253866794
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 16286705974729587460
@@ -405,7 +405,7 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902171253866797
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 8122034285126248818
@@ -437,7 +437,7 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902171253866799
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 1947849909365335562
@@ -473,7 +473,7 @@ MonoBehaviour:
         m_Node:
           rid: 7622902171253866802
     - rid: 7622902171253866800
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 4047559012115104151
@@ -505,14 +505,14 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902171253866801
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 12156ff108cbc324781f62c7a796e778, type: 2}
     - rid: 7622902171253866802
       type: {class: QuestGraphNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 7622902171253866808
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 8103552025276240645
@@ -544,7 +544,7 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902195437699183
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 1138894692288844458
@@ -576,7 +576,7 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902195437699258
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 1871312157483796753
@@ -612,7 +612,7 @@ MonoBehaviour:
         m_Node:
           rid: 7622902195437699261
     - rid: 7622902195437699259
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 7907957316392075515
@@ -644,14 +644,14 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902195437699260
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: c1ce9be2c1348144b817feba1e3ca52e, type: 2}
     - rid: 7622902195437699261
       type: {class: QuestGraphNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 7622902558133059669
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 2427524173449932693
@@ -687,7 +687,7 @@ MonoBehaviour:
         m_Node:
           rid: 7622902558133059672
     - rid: 7622902558133059670
-      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: WireModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 16665297160232677837
@@ -719,14 +719,14 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Input
     - rid: 7622902558133059671
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: e057fa6c2a6fc5043bfdabf115bd2a0d, type: 2}
     - rid: 7622902558133059672
       type: {class: QuestGraphNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 8305993494113812621
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 14660736819461999662
@@ -762,14 +762,14 @@ MonoBehaviour:
         m_Node:
           rid: 8305993494113812624
     - rid: 8305993494113812623
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 1acfbada05db95140b26ca7e8593b6d6, type: 2}
     - rid: 8305993494113812624
       type: {class: QuestGraphNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 8305993494113812638
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 7050207564170466873
@@ -805,14 +805,14 @@ MonoBehaviour:
         m_Node:
           rid: 8305993494113812641
     - rid: 8305993494113812640
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 6af8107c87881f149bc343e9725fff9d, type: 2}
     - rid: 8305993494113812641
       type: {class: QuestGraphNode, ns: , asm: Assembly-CSharp-Editor}
       data: 
     - rid: 8305993494113812642
-      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: Unity.GraphToolkit.Editor}
+      type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Guid:
           m_Value0: 2897439362918543375
@@ -848,7 +848,7 @@ MonoBehaviour:
         m_Node:
           rid: 8305993494113812645
     - rid: 8305993494113812644
-      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: Unity.GraphToolkit.Internal.Editor}
+      type: {class: 'Constant`1[[Quest, Assembly-CSharp]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: fa83933a9d25b784fb4291c8731db7a5, type: 2}
     - rid: 8305993494113812645

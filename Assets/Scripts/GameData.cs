@@ -445,7 +445,7 @@ public class GameData {
         public DynamicClip fireBossSpawnClip;
         public DynamicClip fireBossEmberClip;
 
-        public Dictionary<int, List<DynamicClipRecord>> records = new(50);
+        public Dictionary<EntityId, List<DynamicClipRecord>> records = new(50);
         public Dictionary<AudioSource, int> generationLookup = new();
         public List<AudioClipHandle> loopingSources = new();
         // Sources playing a cannotInterrupt clip, held out of reservedSources until the clip finishes
@@ -852,6 +852,7 @@ public class GameData {
         public bool playing;
         public Transform cameraTarget;
         public bool restoreLookahead;
+        public readonly List<Animator> frozenAnimators = new();
     }
 
 }

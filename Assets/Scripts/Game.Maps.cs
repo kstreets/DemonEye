@@ -26,6 +26,10 @@ public static partial class Game {
                 bloodMushroomSpawns = new(),
             };
             map.state.mapUuid = map.uuid;
+            if (map.comingSoon) { // Saves from before the map was pulled could have it unlocked
+                map.state.isUnlocked = false;
+                map.state.unlockRevealPending = false;
+            }
         }
     }
 

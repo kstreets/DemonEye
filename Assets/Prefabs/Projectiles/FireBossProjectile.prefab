@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2136356181609967079}
   - component: {fileID: 6188353554323396985}
   - component: {fileID: 3683907338963330481}
-  m_Layer: 0
+  m_Layer: 20
   m_Name: FireBossProjectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}

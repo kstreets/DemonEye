@@ -31,6 +31,8 @@ public static partial class Game {
         // Attacks block movement through their attack phase instead
         public static readonly List<int> movementBlockingAnimations = new() { spawn, death };
     }
+    
+    static bool BossIsAlive => entities.boss != null && entities.boss.health > 0;
 
     public enum EnemyAttackPhase { None, Windup, Recovery }
     public enum AttackAnimTracking { None, AttackAnims, ShootAnims }
@@ -122,6 +124,7 @@ public static partial class Game {
         enemy.flowFieldAcc = Random.Range(2.5f, 3.5f);
         enemy.lane = Random.Range(-1f, 1f);
         enemy.rigidbody.mass = data.defaultMass;
+        enemy.rigidbody.simulated = true; // Turned off by the boss death cutscene
         enemy.collider.enabled = true;
         enemy.attackDelay = data.attack ? Tween.Delay(data.attack.cooldown) : default;
         enemy.attackPhase = EnemyAttackPhase.None;
@@ -175,6 +178,33 @@ public static partial class Game {
         if (deadEnemy.attackSpawnPoints != null) {
             ListPool<AttackSpawnPoint>.Release(deadEnemy.attackSpawnPoints);
             deadEnemy.attackSpawnPoints = null;
+        }
+    }
+
+    // Caller removes the enemy from entities.enemies
+    static void KillEnemy(Enemy deadEnemy) {
+        deadEnemy.collider.enabled = false;
+        deadEnemy.worldCollider.enabled = false;
+        deadEnemy.animator.speed = 1f; // Dead enemies leave the update loop, so the hit stop would never end
+
+        if (deadEnemy.data.isBoss) {
+            deadEnemy.rigidbody.linearVelocity = Vector2.zero;
+            deadEnemy.animator.Play(EnemyAnimations.death);
+            Delay(deadEnemy, deadEnemy.animator.CurrentClipLength(), static (deadEnemy) => DropBossChest(deadEnemy));
+            OnEnemyDeath(deadEnemy);
+        }
+        else {
+            // It looks better if the enemies keep some momentum when dying
+            deadEnemy.rigidbody.linearVelocity *= 0.3f;
+            DissolveAndDestroy(deadEnemy, 0.6f, config.enemyColors.enemyDissolveBloodColor);
+            StampBlood(deadEnemy.position.Offset(y: -0.01f), BloodSize.Medium, delay: 0.05f);
+
+            const float deathDelay = 0.03f;
+            Delay(deadEnemy, deathDelay, static (deadEnemy) => {
+                SpawnEntityOneShot(entityPools.largeBloodSplatter, deadEnemy.position, Quaternion.identity);
+                PlayAudioClip(audio.bloodBurstClip, deadEnemy.position);
+                OnEnemyDeath(deadEnemy);
+            });
         }
     }
 
@@ -250,39 +280,13 @@ public static partial class Game {
             }
 
             if (enemy.health <= 0) {
-                Enemy deadEnemy = enemies[i];
-                if (deadEnemy == entities.boss) {
-                    entities.boss = null;
-                    foreach (Enemy otherEnemy in enemies) {
-                        otherEnemy.health = 0;
-                    }
-                }
-            
-                deadEnemy.collider.enabled = false;
-                deadEnemy.worldCollider.enabled = false;
-                deadEnemy.animator.speed = 1f; // Dead enemies leave the update loop, so the hit stop would never end
-
-                if (deadEnemy.data.isBoss) {
-                    deadEnemy.rigidbody.linearVelocity = Vector2.zero;
-                    deadEnemy.animator.Play(EnemyAnimations.death);
-                    Delay(deadEnemy, deadEnemy.animator.CurrentClipLength(), static (deadEnemy) => DropBossChest(deadEnemy));
-                    OnEnemyDeath(deadEnemy);
-                }
-                else {
-                    // It looks better if the enemies keep some momentum when dying
-                    deadEnemy.rigidbody.linearVelocity *= 0.3f;
-                    DissolveAndDestroy(deadEnemy, 0.6f, config.enemyColors.enemyDissolveBloodColor);
-                    StampBlood(deadEnemy.position.Offset(y: -0.01f), BloodSize.Medium, delay: 0.05f);
-                    
-                    const float deathDelay = 0.03f;
-                    Delay(deadEnemy, deathDelay, static (deadEnemy) => {
-                        SpawnEntityOneShot(entityPools.largeBloodSplatter, deadEnemy.position, Quaternion.identity);
-                        PlayAudioClip(audio.bloodBurstClip, deadEnemy.position);
-                        OnEnemyDeath(deadEnemy);
-                    });
-                }
-                
                 enemies.RemoveAt(i);
+                if (enemy == entities.boss) {
+                    entities.boss = null;
+                    PlayBossDeathCutscene(enemy);
+                    return; // The raid is frozen now, the cutscene kills the rest
+                }
+                KillEnemy(enemy);
             }
         }
 
@@ -722,6 +726,7 @@ public static partial class Game {
                 Entity explosion = SpawnEntityOneShot(entityPools.meteorExplosion, targetPos, Quaternion.identity);
                 DealShapeDamage(explosion, FireBoss.meteorDamage, Masks.PlayerMeleeHurtMask);
                 PlayAudioClip(audio.meteorImpactClip, targetPos);
+                ShakeCamera(12f, 0.06f, 0.35f, targetPos, falloffStartRange: 0.6f, falloffDistance: 1.6f, CameraShake.Falloff.Sine);
                 DestroyEntity(attackCircleEntity);
                 DestroyEntity(meteorEntity);
             });
@@ -1428,7 +1433,7 @@ public static partial class Game {
 
         RollSwarm(spawnManager, pattern);
     }
-
+    
     // Picks the wave the swarm warning shows up in, and when during that wave's spawning it does
     static void RollSwarm(EnemySpawnManager sm, RaidSpawnPattern pattern) {
         RaidSpawnPattern.Swarm swarm = pattern.swarm;
@@ -1447,8 +1452,6 @@ public static partial class Game {
     static Limiter spawnLimiterForEnemyBatching;
 
     static void UpdateSpawnManager() {
-        if (curRaid.mapInstance.isBossMap) return;
-
         EnemySpawnManager sm = spawnManager;
         sm.waveStartedThisFrame = false;
 
@@ -1543,36 +1546,6 @@ public static partial class Game {
     }
 
     static void AddTimeToNextWaveDelay(EnemySpawnManager sm, bool timeLimitExceeded, bool justHitTimeLimit, int curEnemyCount) {
-        // Hitting the time limit with enemies still alive gives a buffer before the next wave, scaled by how much of the wave is left
-        // if (justHitTimeLimit && curEnemyCount > 0) {
-        //     int totalEnemiesThisWave = 0;
-        //     foreach (RaidSpawnPattern.EnemyBatch batch in sm.CurVariant.enemyBatches) {
-        //         totalEnemiesThisWave += batch.enemyCount;
-        //     }
-        //     const float totalEnemyPercentageForFullDelay = 0.5f;
-        //     float struggleComp = Mathf.Clamp01(curEnemyCount / (totalEnemiesThisWave * totalEnemyPercentageForFullDelay));
-        //     float addedTime = Mathf.Lerp(1f, 15f, struggleComp);
-        //     sm.startNextWaveDelay = addedTime; // Override delay because we did not finish the raid early
-        // }
-        
-        // if (justKilledLastEnemiesInWave) {
-        //     // If a wave's max duration is about the same time as the spawn duration, we can't assume the player struggled
-        //     // because they would of had none or very little time to kill the last spawned enemies
-        //     const float struggleEligiblePercentage = 1.2f;
-        //     bool waveIsStruggleEligible = sm.CurMaxDuration >= (sm.CurPhasePool.spawnDuration * struggleEligiblePercentage);
-        //     if (waveIsStruggleEligible) {
-        //         const float struggleThresholdPercentage = 0.8f;
-        //         float stuggleThreshold = sm.CurMaxDuration * struggleThresholdPercentage;
-        //         if (sm.timeInCurPhase >= stuggleThreshold) {
-        //             float exceededTime = sm.timeInCurPhase - stuggleThreshold;
-        //             float maxPossibleExceededTime = sm.CurMaxDuration * (1f - struggleThresholdPercentage);
-        //             float addedTime = Mathf.Lerp(1f, 6f, exceededTime / maxPossibleExceededTime);
-        //             sm.startNextWaveDelay += addedTime;
-        //             sm.struggledLastWave = true;
-        //         }
-        //     }
-        // }
-        
         if (!timeLimitExceeded && curEnemyCount > 0) {
             const int maxAccruedChecksPerWave = 10;
             float accruedCheckDelay = sm.CurMaxDuration / maxAccruedChecksPerWave;
@@ -1632,8 +1605,7 @@ public static partial class Game {
     }
 
     static void UpdateBossWave(EnemySpawnManager sm, RaidSpawnPattern.BossPhase bossPhase) {
-        bool bossAlive = entities.boss != null && entities.boss.health > 0;
-        if (!bossAlive || !sm.FinishedSpawningThisWave || sm.timeInCurPhase < sm.nextTrashRefillTime) return;
+        if (!BossIsAlive || !sm.FinishedSpawningThisWave || sm.timeInCurPhase < sm.nextTrashRefillTime) return;
 
         int totalTrash = 0;
         foreach (RaidSpawnPattern.EnemyBatch batch in sm.CurVariant.enemyBatches) {
@@ -1728,6 +1700,12 @@ public static partial class Game {
 
     static void SpawnDueEnemies(EnemySpawnManager sm) {
         if (sm.CurPhase == null) return;
+        
+        // Even though the boss is dead, some of their trash enemies could still be in the queue to spawn
+        if (sm.OnBossWave && !BossIsAlive) {
+            sm.spawnEvents.Clear();
+            return;
+        }
 
         const float batchTime = 1f;
         if (!spawnLimiterForEnemyBatching.TimeHasPassed(batchTime) || sm.spawnEvents.Count <= 0) return;

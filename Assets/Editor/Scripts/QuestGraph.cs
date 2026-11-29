@@ -26,7 +26,9 @@ public class QuestGraph : Graph {
                 startNodes.Add((QuestStartNode)node);
             }
             if (node is QuestGraphNode questNode) {
-                if (!questNode.GetNodeOption(0).TryGetValue(out Quest quest)) continue;
+                bool hasQuest = questNode.GetNodeOption(0).TryGetValue(out Quest quest);
+                questNode.Title = !quest ? "Quest" : string.IsNullOrEmpty(quest.title) ? quest.name : quest.title;
+                if (!hasQuest) continue;
                 if (!quest) {
                     graphLogger.LogWarning("Missing quest", node);
                     continue;
@@ -75,7 +77,7 @@ public class QuestGraphNode : Node {
 [ScriptedImporter(1, QuestGraph.assetExtension)]
 public class QuestGraphImporter : ScriptedImporter {
     
-    private Dictionary<INode, QuestGraphRuntime.Node> existingNodesDictionary = new();
+    Dictionary<INode, QuestGraphRuntime.Node> existingNodesDictionary = new();
     
     public override void OnImportAsset(AssetImportContext ctx) {
         QuestGraph graph = GraphDatabase.LoadGraphForImporter<QuestGraph>(ctx.assetPath);
@@ -95,7 +97,7 @@ public class QuestGraphImporter : ScriptedImporter {
         ctx.SetMainObject(runtimeAsset);
     }
 
-    private QuestGraphRuntime.Node TraverseGraph(INode curNode) {
+    QuestGraphRuntime.Node TraverseGraph(INode curNode) {
         if (existingNodesDictionary.TryGetValue(curNode, out QuestGraphRuntime.Node existingNode)) {
             return existingNode;
         }
@@ -119,9 +121,10 @@ public class QuestGraphImporter : ScriptedImporter {
         return runtimeNode;
     }
 
-    private bool TryGetOption<T>(INode iNode, out T type) {
+    bool TryGetOption<T>(INode iNode, out T type) {
         Node node = iNode as Node;
-        if (node.nodeOptionCount <= 0) {
+        
+        if (node.NodeOptionCount <= 0) {
             type = default;
             return false;
         }

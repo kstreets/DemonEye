@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8931859673387307370}
   - component: {fileID: 7884224258201979404}
   - component: {fileID: 7363639119056454446}
-  m_Layer: 0
+  m_Layer: 20
   m_Name: SoulParticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}

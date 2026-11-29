@@ -1145,7 +1145,7 @@ public static partial class Game {
         return UpgradeStatResult.CantAfford;
     }
     
-    public static string[] traderGreetings = {
+    public static string[] traderGreetings = new[] {
         "Can you actually buy something this time?",
         "Can I interest you in a pyramid scheme?",
         "Nice to see you haven't given up yet.",
@@ -1155,7 +1155,7 @@ public static partial class Game {
         "Chop chop! I got a nap scheduled in 10 minutes.",
     };
     
-    public static string[] postTutorialTraderGreetings = {
+    public static string[] postTutorialTraderGreetings = new[] {
         "If you need more money you can always load up on loot at the Starting Grounds and sell it all.",
         "Have you read my book yet? My other clients say they highly recommend it.",
     };

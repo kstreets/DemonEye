@@ -298,7 +298,7 @@ public static partial class Game {
         return sellPrice;
     } 
     
-    public static string[] randomDemonEyeNames = {
+    public static string[] randomDemonEyeNames = new[] {
         "The Weeping Iris",
         "The Unblinking",
         "The Watchful One",

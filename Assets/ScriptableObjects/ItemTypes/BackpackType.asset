@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: BackpackType
   m_EditorClassIdentifier: Assembly-CSharp::BackpackType
   displayName: Backpack
+  derivativeItemTypes: []

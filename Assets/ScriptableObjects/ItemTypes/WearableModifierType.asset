@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: WearableModifierType
   m_EditorClassIdentifier: Assembly-CSharp::TrinketType
   displayName: Wearable
+  derivativeItemTypes: []

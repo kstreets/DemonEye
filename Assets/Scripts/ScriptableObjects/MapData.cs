@@ -18,6 +18,8 @@ public class MapData : UuidScriptableObject {
     public Texture2D previewImage;
     public string difficultyText;
     public string unlockRequirement;
+    [Tooltip("Not in this build yet: can't be unlocked and shows as coming soon")]
+    public bool comingSoon;
 
     [Header("Variables")]
     public int altarSoulPrice;

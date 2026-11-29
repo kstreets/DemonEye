@@ -1,5 +1,6 @@
 using System;
 using PrimeTween;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static GameData;
@@ -7,6 +8,7 @@ using Random = UnityEngine.Random;
 using Vector3 = UnityEngine.Vector3;
 using EffectsIndicies = Game.Entity.EffectsIndicies;
 
+[AutoStaticsCleanup]
 public static partial class Game {
 
     public static GameRunner runner;
@@ -42,21 +44,21 @@ public static partial class Game {
     public static Music music;
     public static Settings settings;
     
-    public static readonly Inputs inputs = new();
-    public static readonly EntityPools entityPools = new();
-    public static readonly States states = new();
-    public static readonly Entities entities = new();
-    public static readonly GameData.Resources res = new();
-    public static readonly DemonEye demonEye = new();
-    public static readonly Trinkets trinkets = new();
-    public static readonly CurrentGamingSession curSession = new();
-    public static readonly CurrentRaid curRaid = new();
-    public static readonly Inventories inventories = new();
-    public static readonly HotBar hotBar = new();
-    public static readonly PerFrameData thisFrame = new();
-    public static readonly ControllerNavigation controllNav = new();
-    public static readonly Tutorial tutorial = new();
-    public static readonly Cutscene cutscene = new();
+    public static Inputs inputs = new();
+    public static EntityPools entityPools = new();
+    public static States states = new();
+    public static Entities entities = new();
+    public static GameData.Resources res = new();
+    public static DemonEye demonEye = new();
+    public static Trinkets trinkets = new();
+    public static CurrentGamingSession curSession = new();
+    public static CurrentRaid curRaid = new();
+    public static Inventories inventories = new();
+    public static HotBar hotBar = new();
+    public static PerFrameData thisFrame = new();
+    public static ControllerNavigation controllNav = new();
+    public static Tutorial tutorial = new();
+    public static Cutscene cutscene = new();
 
     public static HideoutState hideoutState;
     public static PersistentFlags persistentFlags;
@@ -276,7 +278,7 @@ public static partial class Game {
     static void OnWinExitEnter() {
         var maps = config.maps;
         int nextMapIndex = maps.IndexOf(curRaid.map) + 1;
-        bool unlockNextMap = maps.IndexInRange(nextMapIndex) && !maps[nextMapIndex].state.isUnlocked;
+        bool unlockNextMap = maps.IndexInRange(nextMapIndex) && !maps[nextMapIndex].state.isUnlocked && !maps[nextMapIndex].comingSoon;
         if (unlockNextMap) {
             maps[nextMapIndex].state.isUnlocked = true;
             maps[nextMapIndex].state.unlockRevealPending = true;
