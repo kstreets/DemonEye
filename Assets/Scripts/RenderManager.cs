@@ -71,6 +71,10 @@ public static class RenderManager {
         environmentFullscreenPass.passMaterial = mat;
         renderer.SetDirty();
     }
+    
+    public static void SetCharacterTint(Color tint) {
+        Shader.SetGlobalColor(ShaderIds.characterTint, tint);
+    }
 
     public static void SetDamageVignettePassActive(bool active) {
         damageVignettePass ??= GetRenderFeature<FullScreenPassRendererFeature>("DamageVignette");
@@ -101,6 +105,7 @@ public static class RenderManager {
         damageVignettePass = null;
         deathWipePass = null;
         SetFullscreenEnvironmentMaterial(null);
+        SetCharacterTint(Color.clear);
         SetDamageVignettePassActive(false);
         SetDeathWipePassActive(false);
         RenderPipelineManager.beginCameraRendering -= OnBeginRendering;

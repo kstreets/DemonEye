@@ -84,6 +84,7 @@ public static partial class Game {
         UpdateDialogue();
         DemonEyeTween.Update();
         UpdateCameraShake();
+        UpdateCharacterTint();
         UpdatePositionalVolumes();
         UpdateMenuMusic();
         UpdateQuests(); // !

@@ -80,6 +80,11 @@ public static partial class Game {
         }
     }
     
+    // Every frame so the tint can be tuned on the map asset during play
+    static void UpdateCharacterTint() {
+        RenderManager.SetCharacterTint(curRaid.map ? curRaid.map.characterTint : Color.clear);
+    }
+    
     public static void UnloadCurrentMapAsync() {
         bool alreadyUnloading = curRaid.mapLoadingState == MapLoadingState.Unloading;
         if (alreadyUnloading) return;

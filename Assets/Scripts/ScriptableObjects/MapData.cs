@@ -12,6 +12,8 @@ public class MapData : UuidScriptableObject {
     public MapWaterSettings waterSettings;
     public Texture2D minimapTexture;
     public Material environmentMaterial;
+    [Tooltip("Pulls characters toward the map's light. Alpha is the strength")]
+    public Color characterTint = Color.clear;
     
     [Header("Additional Info")]
     public Sprite icon;
