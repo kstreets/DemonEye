@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6328988071347073449, guid: 5d78d078bbe54084eaa203b88f40d52c, type: 3}
       propertyPath: m_Name
-      value: DebrisParticles Variant
+      value: RockBreakDebris
       objectReference: {fileID: 0}
     - target: {fileID: 9116282285301478128, guid: 5d78d078bbe54084eaa203b88f40d52c, type: 3}
       propertyPath: ColorModule.gradient.maxGradient.key0.b

@@ -37,7 +37,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7010526030902589278
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -61,7 +61,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -876546973899608171, guid: 3df949d920086fc49b513ade5f51b49f, type: 3}
+  - {fileID: 2100000, guid: 6e9c1f3787d17874ba5c20110f6b1e9e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -94,6 +94,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!58 &1758194713277359251
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -160,3 +161,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParticleBatch
   prefab: {fileID: 8129754543125927204, guid: 9f38e2aa4fabe1f4b9e0abfbde272e16, type: 3}
   countRange: {x: 12, y: 18}
+  playOnEnable: 0
+  playOnEnableDelay: 0
