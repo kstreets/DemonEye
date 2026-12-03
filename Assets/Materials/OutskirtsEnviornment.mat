@@ -60,7 +60,7 @@ Material:
     - _ParallaxStrength: 0.2
     - _ZWrite: 0
     m_Colors:
-    - _Color: {r: 0.7924528, g: 0.438608, b: 0.31149867, a: 1}
+    - _Color: {r: 0.7921569, g: 0.38587353, b: 0.30980396, a: 1}
     - _NoiseColor: {r: 0.33960277, g: 0.3442873, b: 0.48427665, a: 1}
     - _NoiseSpeed: {r: 0.05, g: 0.02, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}

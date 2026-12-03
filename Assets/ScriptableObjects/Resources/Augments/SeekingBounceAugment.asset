@@ -15,7 +15,6 @@ MonoBehaviour:
   uuid: 1299876797
   derivedFrom: {fileID: 11400000, guid: f7c724c49aae4c04c96cab2b1076d025, type: 2}
   rarity: 1
-  requiredUpgrades: []
   additionalBuyPricePercentage: 1.41
   mapSpawning:
     spawnsOnAll: 0

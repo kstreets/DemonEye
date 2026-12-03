@@ -17,7 +17,6 @@ public static partial class Game {
         public bool isDemonEye;
         public string demonEyeName;
         
-        [NonSerialized] public List<int> raidAugmentUuids; // Augments picked on raid level ups, cleared when the raid ends
         [NonSerialized] public bool notDiscovered;
         [NonSerialized] public bool traderOwned;
         [NonSerialized] public int traderSlotIndex;
@@ -80,9 +79,6 @@ public static partial class Game {
                     clonedItemInstance.nestedUuids ??= new();     
                     clonedItemInstance.nestedUuids.Add(uuid);
                 }
-            }
-            if (raidAugmentUuids != null) {
-                clonedItemInstance.raidAugmentUuids = new(raidAugmentUuids);
             }
 
             return clonedItemInstance;

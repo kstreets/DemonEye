@@ -15,8 +15,8 @@ MonoBehaviour:
   displayName: Lesser Spawn
   type: 0
   isBoss: 0
-  enemyPrefab: {fileID: 7814119993517076521, guid: 833b76e47459c3f42b84396473e92372, type: 3}
-  animatorOverride: {fileID: 22100000, guid: 67ba03f72d5d50749bdc6dc339915615, type: 2}
+  enemyPrefab: {fileID: 7814119993517076521, guid: 9318a5d54371046428e47ee1a70cb4f4, type: 3}
+  animatorOverride: {fileID: 22100000, guid: f57cc997e791a434992747517e8f2a71, type: 2}
   dropPool: {fileID: 11400000, guid: 9eeed80dc208fd04986551102c8859ff, type: 2}
   chanceToDropItem: 0.07
   usesFlowField: 1
@@ -31,4 +31,4 @@ MonoBehaviour:
   collisionDamage: 2
   soulWorthPerKill: 1
   xpWorthPerKill: 5
-  defaultMass: 1
+  defaultMass: 3.7500014

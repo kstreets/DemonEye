@@ -40,7 +40,6 @@ public class GameData {
         public DropPool trader;
         public DropPool bushes;
         public DropPool chests;
-        public DropPool raidAugments; // Filled with the equiped eye's augments for raid level up picks
     }
     
     [Serializable]
@@ -195,7 +194,6 @@ public class GameData {
         public Image animatedBgImage;
         public ButtonFeel menuBackButton;
         public MessagePopup messagePopup;
-        public AugmentChoicePanel augmentChoicePanel;
         public TextMeshProUGUI smallRaidText;
         public TypewriterComponent smallRaidTextTypewriter;
         public TextMeshProUGUI largeRaidText;
@@ -253,9 +251,6 @@ public class GameData {
         public IconBar weightBar;
         public TextMeshProUGUI soulsCurrencyText;
         public TextMeshProUGUI coinCurrencyText;
-        public GameObject raidLevelBarParent;
-        public Image raidLevelFill; // Filled image type
-        public TextMeshProUGUI raidLevelText;
         public RectTransform damageNumberSpawnPos;
     }
     
@@ -442,7 +437,6 @@ public class GameData {
         public DynamicClip boneShatterClip;
         public DynamicClip soulVolleyClip;
         public DynamicClip soulPickupClip;
-        public DynamicClip raidLevelUpClip;
         public DynamicClip explosionClip;
         public DynamicClip drinkClip;
         public DynamicClip bandageClip;
@@ -765,7 +759,6 @@ public class GameData {
             public RaidCutsceneData raidCutscene;
             public Limiter reteleportLimitter;
             public int souls;
-            public RaidLevelData raidLevel;
             public SkillXpData skillXp;
         }
         public Data data;

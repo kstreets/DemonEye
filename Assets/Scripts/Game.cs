@@ -211,8 +211,6 @@ public static partial class Game {
 
     static void OnRaidStateExit() {
         ResumeRaid();
-        CloseAugmentChoice();
-        RemoveRaidAugments();
         DeinitPlayer();
         ClosePlayerInventory();
         CloseLootInventory();
@@ -240,7 +238,6 @@ public static partial class Game {
         UpdateSpawnManager();
         UpdateEnemies();
         UpdateSoulDrops();
-        CheckForAugmentChoice();
         RefreshAllInventoryDisplays();
         UpdateGameplayMusic();
         CheckForExitPortalCutscene();
@@ -371,7 +368,7 @@ public static partial class Game {
         if (spawnManager.BeforeLastWave) {
             curRaid.state = RaidState.InitialWaves;
         }
-        else if (!spawnManager.FinishedSpawningThisWave || entities.enemies.Count > 0 || spawnManager.SwarmPending) {
+        else if (!spawnManager.FinishedSpawningThisWave || entities.enemies.Count > 0 || spawnManager.SwarmPending || spawnManager.portalSummonSpawning) {
             curRaid.state = RaidState.FinalWave;
         }
         else {

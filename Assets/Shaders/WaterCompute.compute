@@ -14,12 +14,31 @@ int _reflectionOffsetInPixels;
 float _sinOffsetInRadians;
 float _waveStride;
 float _waveHeightInPixels;
+float _secondSinOffsetInRadians;
+float _secondWaveStride;
+float _secondWaveHeightInPixels;
+float _noiseTime;
+float _noiseScale;
+float _noiseHeightInPixels;
 float _camWorldXInPixels;
 float _pixelsPerUnit;
 float _startReflectionFade;
 float _endReflectionFade;
 
 float4 _waterFillColor;
+
+float Hash(float x, float t) {
+    return frac(sin(x * 127.1 + t * 311.7) * 43758.5453);
+}
+
+// Linear (not smoothed) value noise along x, cross-faded between random sets over time so it shifts in place
+float ChoppyNoise(float x, float t) {
+    float cell = floor(x);
+    float step = floor(t);
+    float now = lerp(Hash(cell, step), Hash(cell + 1, step), frac(x));
+    float next = lerp(Hash(cell, step + 1), Hash(cell + 1, step + 1), frac(x));
+    return lerp(now, next, frac(t));
+}
 
 // TODO: Make a reflect function because we have 2 similar reflect samples, one for waves and one for reflections
 [numthreads(8, 8, 1)]
@@ -31,7 +50,10 @@ void CSMain (uint3 id : SV_DispatchThreadID) {
 
     if (_waterLineLengthInPixels > 0) {
         float fragWorldSpace = (_camWorldXInPixels + id.x) / _pixelsPerUnit;
-        uint offset = abs(sin((fragWorldSpace + _sinOffsetInRadians) * _waveStride) * _waveHeightInPixels);
+        float wave = abs(sin((fragWorldSpace + _sinOffsetInRadians) * _waveStride)) * _waveHeightInPixels;
+        float secondWave = abs(sin((fragWorldSpace + _secondSinOffsetInRadians) * _secondWaveStride)) * _secondWaveHeightInPixels;
+        float noise = ChoppyNoise(fragWorldSpace * _noiseScale, _noiseTime) * _noiseHeightInPixels;
+        uint offset = wave + secondWave + noise;
         
         for (int i = 0; i <= offset + _waterLineLengthInPixels; i++) {
             int searchY = id.y - i;

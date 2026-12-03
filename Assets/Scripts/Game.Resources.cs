@@ -39,7 +39,6 @@ public static partial class Game {
             RegisterItemToDropPools(item, res.globalDropPools);
             if (item.HasAugmentedVariants) {
                 foreach (Augment augment in item.augmentedVariants) {
-                    if (augment.IsSynergy) continue;
                     RegisterItemToDropPools(augment.augmentedEyeUpgrade, res.globalDropPools);
                 }
             }

@@ -53,6 +53,12 @@ public static class ShaderIds {
     public static readonly int waterFillColor = Shader.PropertyToID("_waterFillColor");
     public static readonly int sinOffsetInRadians = Shader.PropertyToID("_sinOffsetInRadians");
     public static readonly int waveHeightInPixels = Shader.PropertyToID("_waveHeightInPixels");
+    public static int secondSinOffsetInRadians = Shader.PropertyToID("_secondSinOffsetInRadians");
+    public static int secondWaveStride = Shader.PropertyToID("_secondWaveStride");
+    public static int secondWaveHeightInPixels = Shader.PropertyToID("_secondWaveHeightInPixels");
+    public static int noiseTime = Shader.PropertyToID("_noiseTime");
+    public static int noiseScale = Shader.PropertyToID("_noiseScale");
+    public static int noiseHeightInPixels = Shader.PropertyToID("_noiseHeightInPixels");
     public static readonly int reflectionOffsetInPixels = Shader.PropertyToID("_reflectionOffsetInPixels");
     public static readonly int reflectionLengthInPixels = Shader.PropertyToID("_reflectionLengthInPixels");
     public static readonly int waterLineLengthInPixels = Shader.PropertyToID("_waterLineLengthInPixels");

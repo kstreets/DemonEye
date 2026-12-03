@@ -258,9 +258,6 @@ public static partial class Game {
                 if (Time.time - bleed.lastBleedTime > bleed.bleedInterval) {
                 
                     float bleedDamageMultiplier = bleed.damageMultiplier * bleed.stacks;
-                    if (enemy.poison.HasValue && demonEye.equiped.infectedWoundsAugment.TryGetValue(out var infectedWounds)) {
-                        bleedDamageMultiplier *= infectedWounds.damageMulti;
-                    }
                     DamageColor bleedDamageColor = DamageColor.Blood;
                 
                     if (enemy.hemorrhage.HasValue) {
@@ -1363,6 +1360,13 @@ public static partial class Game {
         public int swarmSpawnTimeIndex;
         public bool SwarmPending => swarmState != SwarmState.None;
 
+        // Summoning an exit portal spawns its own track too
+        public bool portalSummonSpawning;
+        public float timeInPortalSummon;
+        public readonly List<(float time, EnemyData enemy)> portalSummonSpawnEvents = new();
+        public int portalSummonSpawnTimeIndex;
+        public Limiter portalSummonSpawnLimiter;
+
         // The pattern's phase pools, followed by its boss phase when it has a raid boss
         public readonly List<RaidSpawnPattern.Phase> phases = new();
         public bool OnBossWave => CurPhase is RaidSpawnPattern.BossPhase;
@@ -1395,6 +1399,7 @@ public static partial class Game {
         spawnManager.swarmState = SwarmState.None;
         spawnManager.swarmStartedThisFrame = false;
         spawnManager.swarmWarningStartedThisFrame = false;
+        spawnManager.portalSummonSpawning = false;
         if (curRaid.mapInstance.isBossMap) return;
 
         spawnManager.spawnEvents.Clear();
@@ -1471,6 +1476,33 @@ public static partial class Game {
 
         SpawnDueEnemies(sm);
         UpdateSwarm(sm);
+        UpdatePortalSummonSpawns(sm);
+    }
+
+    static void StartPortalSummonSpawns() {
+        EnemySpawnManager sm = spawnManager;
+        RaidSpawnPattern.PhasePool pool = sm.spawnPattern.portalSummon;
+        if (sm.portalSummonSpawning || pool.variants.Count <= 0) return;
+
+        LayOutSpawnEvents(sm, pool, pool.variants.GetRandom(), sm.portalSummonSpawnEvents);
+        sm.portalSummonSpawnTimeIndex = 0;
+        sm.timeInPortalSummon = 0f;
+        sm.portalSummonSpawnLimiter.MakeCurrent();
+        sm.portalSummonSpawning = true;
+        AnimateSmallRaidText(ColorText("Demons sense the portal!", config.styles.inRaidRedColor));
+    }
+
+    static void UpdatePortalSummonSpawns(EnemySpawnManager sm) {
+        if (!sm.portalSummonSpawning) return;
+
+        sm.timeInPortalSummon += Time.deltaTime;
+        const float batchTime = 1f;
+        if (sm.portalSummonSpawnLimiter.TimeHasPassed(batchTime)) {
+            SpawnDueEvents(sm.portalSummonSpawnEvents, ref sm.portalSummonSpawnTimeIndex, sm.timeInPortalSummon, sm.spawnPattern.portalSummon.spawnCellRange, false);
+        }
+        if (!sm.portalSummonSpawnEvents.IndexInRange(sm.portalSummonSpawnTimeIndex)) {
+            sm.portalSummonSpawning = false;
+        }
     }
 
     static Limiter swarmSpawnLimiter;

@@ -43,7 +43,7 @@ MonoBehaviour:
   laneFullStrengthDistance: 2
   laneWallCheckDistance: 0.3
   portalSummonTime: 2.5
-  portalPostSummonDelay: 8
+  portalPostSummonDelay: 20
   portalActiveDuration: 25
   distancePerUnit: 0.32
   raidsPerTraderRestock: 3
@@ -71,8 +71,6 @@ MonoBehaviour:
   strengthXpPerDamageDealt: 0.1
   strengthXpPerKill: 2
   strengthXpPerOverweightDistance: 3
-  soulsNeededPerRaidLevel: 0a0000000f000000140000001e00000028000000320000004100000050000000640000007d000000i
-  augmentChoiceCount: 3
   maxSoulsPerDrop: 5
   soulPickupRadius: 0.6
   soulVacuumStartSpeed: 1

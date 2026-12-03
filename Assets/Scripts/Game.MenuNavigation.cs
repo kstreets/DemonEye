@@ -40,7 +40,6 @@ public static partial class Game {
             // Popups sit over everything else. Defaults to no so a stray press doesn't confirm.
             const int selectionPriority = 2;
             AddNavPanel(ui.messagePopup.rectTransform, selectionPriority, () => ui.messagePopup.noButton.rectTransform);
-            AddNavPanel(ui.augmentChoicePanel.rectTransform, selectionPriority, () => ui.augmentChoicePanel.cards[0].button.rectTransform);
         }
         {
             const int selectionPriority = 1;

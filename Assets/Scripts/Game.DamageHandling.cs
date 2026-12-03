@@ -181,11 +181,6 @@ public static partial class Game {
         
         if (projectile.flatDamage.HasValue) {
             DamageEnemy(enemy, projectile.flatDamage.Value, isCriticalStrike: false, damageBlood: damageBloodParams);
-            DemonEyeInstance shardEye = projectile.eyeInstanceSpawnedFrom;
-            bool isBoneShard = projectile.typeFlags.HasFlag(ProjectileTypeFlags.BoneShard);
-            if (isBoneShard && shardEye.serratedShardsAugment.TryGetValue(out var serratedShards) && RollProbability(serratedShards.probability)) {
-                shardEye.GetUpgradeInstance<BleedEyeUpgrade>().ApplyToEnemy(enemy);
-            }
             return;
         }
         
@@ -213,11 +208,6 @@ public static partial class Game {
             augmentInstance.ApplyToEnemy(enemy);
         }
 
-        if (isCriticalStrike && enemy.bleed.HasValue && eyeInstance.criticalHemorrhageAugment.TryGetValue(out var criticalHemorrhage) && RollProbability(criticalHemorrhage.probability)) {
-            ref var bleed = ref enemy.bleed.GetValue();
-            bleed.stacks = bleed.maxStacks;
-        }
-
         if (eyeInstance.explosion.TryGetValue(out var explosion)) {
             bool explodes = RollProbability(explosion.probability);
             float explosionDamageMulti = 1f;
@@ -235,7 +225,7 @@ public static partial class Game {
             List<Collider2D> cols = Physics.OverlapCircle(poisonGasCloudPos, poison.radius, Masks.EnemyMask);
             foreach (Collider2D col in cols) {
                 if (entityLookup[col.gameObject] is Enemy poisonEnemy) {
-                    PoisonEnemy(poisonEnemy, poison, eyeInstance);
+                    PoisonEnemy(poisonEnemy, poison);
                 }
             }
         }
@@ -252,12 +242,9 @@ public static partial class Game {
         }
     }
 
-    static void PoisonEnemy(Enemy enemy, PoisonEyeUpgrade.InstanceData poison, DemonEyeInstance eye) {
+    static void PoisonEnemy(Enemy enemy, PoisonEyeUpgrade.InstanceData poison) {
         enemy.poison = poison;
         AddPoisonedEffect(enemy);
-        if (eye.paralyticAugment.TryGetValue(out var paralytic) && RollProbability(paralytic.probability)) {
-            eye.GetUpgradeInstance<SlowEyeUpgrade>().ApplyToEnemy(enemy);
-        }
     }
 
     // Shards fly off in roughly the direction of the hit
@@ -290,10 +277,7 @@ public static partial class Game {
             DamageEnemyAfterDelay(explosionEnemy, explosionDamage, false, 0.1f);
 
             if (eye.toxicBlastAugment.TryGetValue(out var toxicBlast) && eye.poison.TryGetValue(out var poison) && RollProbability(toxicBlast.probability)) {
-                PoisonEnemy(explosionEnemy, poison, eye);
-            }
-            if (eye.concussiveBlastAugment.TryGetValue(out var concussiveBlast) && RollProbability(concussiveBlast.probability)) {
-                eye.GetUpgradeInstance<SlowEyeUpgrade>().ApplyToEnemy(explosionEnemy);
+                PoisonEnemy(explosionEnemy, poison);
             }
         }
     }

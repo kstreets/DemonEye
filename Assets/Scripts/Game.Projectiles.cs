@@ -268,11 +268,6 @@ public static partial class Game {
                 if (canSplinter && proj.eyeInstanceSpawnedFrom.splinterAugment.TryGetValue(out var splinter)) {
                     SplinterProjectile(proj, entity, splinter);
                 }
-                bool passedThroughBleeding = newHit && !proj.typeFlags.HasFlag(ProjectileTypeFlags.BoneShard) && ((Enemy)entity).bleed.HasValue;
-                if (passedThroughBleeding && proj.eyeInstanceSpawnedFrom.bleedingEdgeAugment.TryGetValue(out var bleedingEdge)) {
-                    ref var bleed = ref ((Enemy)entity).bleed.GetValue();
-                    bleed.stacks = Mathf.Min(bleed.stacks + bleedingEdge.extraStacks, bleed.maxStacks);
-                }
                 continue;
             }
 
@@ -417,10 +412,6 @@ public static partial class Game {
                 DamageEnemy(target, proj.flatDamage.Value, isCriticalStrike: false, damageBlood: bloodParams);
                 if (wasAlive && target.health <= 0 && demonEye.equiped.soulHarvestAugment.TryGetValue(out var soulHarvest)) {
                     DropSouls(target.Center, soulHarvest.extraSouls);
-                }
-                DemonEyeInstance eye = demonEye.equiped;
-                if (eye.explosion.HasValue && eye.soulBombAugment.TryGetValue(out var soulBomb) && RollProbability(soulBomb.probability)) {
-                    Explode(eye, proj.position, soulBomb.damageMulti);
                 }
                 continue;
             }

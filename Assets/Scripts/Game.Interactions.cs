@@ -87,6 +87,7 @@ public static partial class Game {
                     SpawnEntityOneShot(entityPools.altarSoulSwirl, portal.crystalSpriteRenderer.bounds.center, Quaternion.identity);
                     PlayAudioClip(audio.altarSoulsClip, portal.crystalTrans.position);
                     curRaid.data.souls -= portalSoulsPrice;
+                    StartPortalSummonSpawns();
                 }
             }
             

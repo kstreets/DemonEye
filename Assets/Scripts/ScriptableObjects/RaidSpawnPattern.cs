@@ -71,6 +71,8 @@ public class RaidSpawnPattern : ScriptableObject {
     public List<PhasePool> phasePools;
     public BossPhase bossPhase;
     public Swarm swarm;
+    // Spawns while an exit portal is being summoned, on top of the waves
+    public PhasePool portalSummon;
 
 
 #if UNITY_EDITOR
@@ -98,6 +100,13 @@ public class RaidSpawnPattern : ScriptableObject {
         }
         
         
+        if (portalSummon != null) {
+            portalSummon.name = "Portal Summon";
+            for (int j = 0; j < portalSummon.variants.Count; j++) {
+                portalSummon.variants[j].name = $"Variant {j}";
+            }
+        }
+
         bossPhase.name = "Boss Wave";
         for (int j = 0; j < bossPhase.variants.Count; j++) {
             bossPhase.variants[j].name = $"Variant {j}";

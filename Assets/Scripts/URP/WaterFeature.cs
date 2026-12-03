@@ -85,6 +85,15 @@ public class WaterFeature : ScriptableRendererFeature {
                 float sinOffsetInRadians = Time.time * waterSettings.waveSpeed * Mathf.Deg2Rad;
                 cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.sinOffsetInRadians, sinOffsetInRadians);
                 
+                float secondSinOffsetInRadians = Time.time * waterSettings.secondWaveSpeed * Mathf.Deg2Rad;
+                cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.secondSinOffsetInRadians, secondSinOffsetInRadians);
+                cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.secondWaveStride, waterSettings.secondWaveStride);
+                cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.secondWaveHeightInPixels, waterSettings.secondWaveHeight * RenderManager.pixelsPerTexel);
+                
+                cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.noiseTime, Time.time * waterSettings.noiseSpeed);
+                cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.noiseScale, waterSettings.noiseScale);
+                cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.noiseHeightInPixels, waterSettings.noiseHeight * RenderManager.pixelsPerTexel);
+                
                 float camWorldXInPixels = RenderManager.cameraPosition.x * RenderManager.screenPixelsPerUnit;
                 cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.camWorldXInPixels, camWorldXInPixels);
                 cmdBuffer.SetComputeFloatParam(data.computeShader, ShaderIds.pixelsPerUnit, RenderManager.screenPixelsPerUnit);

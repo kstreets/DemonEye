@@ -170,7 +170,6 @@ public static partial class Game {
         inputPrompts.hideoutParent.gameObject.SetActive(!InMapSelection);
         playerInfo.coinsCurrencyParent.gameObject.SetActive(true);
         playerInfo.soulsCurrencyParent.gameObject.SetActive(false); // Souls don't leave the raid
-        playerInfo.raidLevelBarParent.SetActive(false);
         playerInfo.healthBarParent.gameObject.SetActive(false);
         playerInfo.weightBarParent.gameObject.SetActive(false);
         playerInfo.parent.gameObject.SetActive(true);
@@ -206,7 +205,6 @@ public static partial class Game {
         playerInfo.weightBarParent.gameObject.SetActive(true);
         playerInfo.coinsCurrencyParent.gameObject.SetActive(false);
         playerInfo.soulsCurrencyParent.gameObject.SetActive(true);
-        playerInfo.raidLevelBarParent.SetActive(true);
         SnapSoulsDisplay();
         playerInfo.parent.gameObject.SetActive(true);
         raidInfo.parent.SetActive(true);
@@ -512,11 +510,6 @@ public static partial class Game {
         if (player.isHealingOverTime) playerInfo.healthBar.bgFillImage.fillAmount = HealingToHealthPercentage();
         playerInfo.bleedDebuffIcon.gameObject.SetActive(player.bleeding);
         SetBleedingNotifierVisible(player.bleeding);
-
-        RaidLevelData raidLevel = curRaid.data.raidLevel;
-        List<int> soulsNeeded = config.gameplay.soulsNeededPerRaidLevel;
-        playerInfo.raidLevelText.text = $"Lv {raidLevel.level + 1}";
-        playerInfo.raidLevelFill.fillAmount = soulsNeeded.IndexInRange(raidLevel.level) ? raidLevel.souls / (float)soulsNeeded[raidLevel.level] : 1f;
 
         Enemy boss = entities.boss;
         if (boss != null && bossBar.parent.gameObject.activeInHierarchy && !bossBarFillSequence.isAlive) {
@@ -991,94 +984,6 @@ public static partial class Game {
     // *******************************
     // Pop Ups
     // *******************************
-
-    static void InitAugmentChoicePanel() {
-        AugmentChoicePanel panel = ui.augmentChoicePanel;
-        for (int i = 0; i < panel.cards.Length; i++) {
-            int index = i;
-            panel.cards[i].button.AddListener(() => OnAugmentChosen(index));
-        }
-        panel.gameObject.SetActive(false);
-    }
-
-    // Level up picks wait until nothing else is showing
-    static void CheckForAugmentChoice() {
-        bool canShow = curRaid.data.raidLevel.pendingPicks > 0 && !RaidFrozen && !ui.messagePopup.IsShowing &&
-                       !cutscene.playing && !raidEnterSequence.isAlive && player.health > 0;
-        if (canShow) {
-            ShowAugmentChoice();
-        }
-    }
-
-    static void ShowAugmentChoice() {
-        AugmentChoicePanel panel = ui.augmentChoicePanel;
-        RollAugmentChoices(panel.choices);
-        if (panel.choices.Count == 0) return; // Nothing on the eye to augment yet, so the pick waits
-
-        FreezeRaid(FreezeReason.AugmentChoice);
-
-        int pending = curRaid.data.raidLevel.pendingPicks;
-        panel.headerText.text = pending > 1 ? $"Level Up! ({pending} picks)" : "Level Up!";
-
-        for (int i = 0; i < panel.cards.Length; i++) {
-            AugmentChoiceCard card = panel.cards[i];
-            bool hasChoice = i < panel.choices.Count;
-            card.rectTransform.parent.gameObject.SetActive(hasChoice); // The layout slot, so fewer cards stay centered
-            if (!hasChoice) continue;
-
-            Augment augment = panel.choices[i];
-            card.iconImage.sprite = augment.InventorySprite;
-            card.rarityTag.image.color = config.styles.GetColorForRarity(augment.rarity);
-            card.rarityTag.textMesh.text = augment.rarity.ToString();
-            card.nameText.text = augment.DisplayName;
-            card.secondIconImage.gameObject.SetActive(augment.IsSynergy);
-            if (augment.IsSynergy) {
-                EyeUpgrade otherUpgrade = augment.requiredUpgrades[0];
-                card.secondIconImage.sprite = otherUpgrade.inventorySprite;
-                card.nameText.text = $"{augment.DisplayName} + {otherUpgrade.displayName}";
-            }
-            int ownedStacks = GetEquipedAugmentStackCount(augment);
-            card.descText.text = augment.GetDescription(ownedStacks + 1);
-            card.stackText.text = ownedStacks == 0 ? "New" : $"x{ownedStacks}";
-
-            // Each card slides up one after another from under a white flash
-            const float cardStagger = 0.08f;
-            const float slideDuration = 0.3f;
-            const float slideDistance = 40f;
-            float delay = i * cardStagger;
-            card.rectTransform.anchoredPosition = new Vector2(0f, -slideDistance); // Start values only apply once a delay ends
-            card.whiteOverlay.color = Color.white;
-            Tween.UIAnchoredPositionY(card.rectTransform, -slideDistance, 0f, slideDuration, Ease.OutCubic, startDelay: delay, useUnscaledTime: true);
-            Tween.Alpha(card.whiteOverlay, 1f, 0f, slideDuration + 0.1f, Ease.InQuad, startDelay: delay, useUnscaledTime: true);
-            Tween.Delay(card, delay, static _ => PlayAudioClip(audio.slotRevealClip), useUnscaledTime: true);
-
-            // Stops a click meant for shooting from picking straight away
-            card.button.Disable();
-            Tween.Delay(card.button, delay + slideDuration, static button => button.Enable(), useUnscaledTime: true);
-        }
-
-        panel.gameObject.SetActive(true);
-        if (audio.raidLevelUpClip) {
-            PlayAudioClip(audio.raidLevelUpClip);
-        }
-        IgnoreHeldNavigationInput();
-        ClearControllerSelection();
-        Cursor.visible = ShowCursorInMenus;
-    }
-
-    static void OnAugmentChosen(int index) {
-        AugmentChoicePanel panel = ui.augmentChoicePanel;
-        if (PauseMenuOpen || !panel.choices.IndexInRange(index)) return; // The pause menu can be open over the pick
-
-        AddRaidAugmentToEquipedEye(panel.choices[index]);
-        curRaid.data.raidLevel.pendingPicks--;
-        CloseAugmentChoice(); // Another pending pick shows on the next update
-    }
-
-    static void CloseAugmentChoice() {
-        ui.augmentChoicePanel.gameObject.SetActive(false);
-        UnfreezeRaid(FreezeReason.AugmentChoice);
-    }
 
     public static void PushNotification(string text) {
         Entity notification = SpawnEntity(entityPools.notification, Vector3.zero, Quaternion.identity, ui.notificationParent, EntityLifetime.Global);

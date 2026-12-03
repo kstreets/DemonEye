@@ -94,10 +94,6 @@ public class GameplayConfig : ScriptableObject {
     public float strengthXpPerKill = 2f;
     public float strengthXpPerOverweightDistance = 3f; // At fully overweight, scaled down by how overweight
 
-    [Header("Raid Leveling")]
-    public List<int> soulsNeededPerRaidLevel = new(); // Souls to go from each level to the next
-    public int augmentChoiceCount = 3;
-
     [Header("Soul Drops")]
     public int maxSoulsPerDrop = 5;
     public float soulPickupRadius = 0.6f;

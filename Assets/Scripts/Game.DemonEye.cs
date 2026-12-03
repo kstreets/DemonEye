@@ -59,14 +59,6 @@ public static partial class Game {
         public VoidStepAugment.InstanceData? voidStepAugment;
         public SplinterAugment.InstanceData? splinterAugment;
         public SeekingBounceAugment.InstanceData? seekingBounceAugment;
-        public CriticalHemorrhageAugment.InstanceData? criticalHemorrhageAugment;
-        public BleedingEdgeAugment.InstanceData? bleedingEdgeAugment;
-        public SerratedShardsAugment.InstanceData? serratedShardsAugment;
-        public ParalyticAugment.InstanceData? paralyticAugment;
-        public InfectedWoundsAugment.InstanceData? infectedWoundsAugment;
-        public SoulBombAugment.InstanceData? soulBombAugment;
-        public ConcussiveBlastAugment.InstanceData? concussiveBlastAugment;
-        public ShrapnelCannonAugment.InstanceData? shrapnelCannonAugment;
         
         public EquipedUpgradeInstance GetUpgradeInstance<T>() where T : EyeUpgrade {
             foreach (EquipedUpgradeInstance upgradeInstance in upgradeInstances) {
@@ -132,7 +124,7 @@ public static partial class Game {
     static DemonEyeInstance CreateDemonEyeInstance(ItemInstance demonEyeItem) {
         List<EquipedUpgradeInstance> equipedUpgrades = new();
         List<EquipedAugmentInstance> equipedAugments = new();
-        EyeUpgradeSet eyeUpgradeSet = EyeUpgradeSetFromIds(demonEyeItem.nestedUuids, demonEyeItem.raidAugmentUuids);
+        EyeUpgradeSet eyeUpgradeSet = EyeUpgradeSetFromIds(demonEyeItem.nestedUuids);
         
         foreach (EyeUpgradeSet.Element upgradeSetElm in eyeUpgradeSet.elements) {
             equipedUpgrades.Add(new() {
@@ -190,8 +182,7 @@ public static partial class Game {
 
     static EyeUpgradeSet _eyeUpgradeSet = new();
     
-    // Raid augments only add the augment, the upgrade it's derived from is already on the eye
-    public static EyeUpgradeSet EyeUpgradeSetFromIds(List<int> uuids, List<int> raidAugmentUuids = null) {
+    public static EyeUpgradeSet EyeUpgradeSetFromIds(List<int> uuids) {
         foreach (EyeUpgradeSet.Element element in _eyeUpgradeSet.elements) { 
             ListPool<(Augment, int)>.Release(element.augmentsAndCount);
             GenericPool<EyeUpgradeSet.Element>.Release(element);
@@ -215,14 +206,6 @@ public static partial class Game {
                 if (!upgradeCountFromItem.TryAdd(upgrade, 1)) {
                     upgradeCountFromItem[upgrade]++;
                 }
-            }
-        }
-
-        if (raidAugmentUuids != null) {
-            foreach (int uuid in raidAugmentUuids) {
-                if (res.lookup[uuid] is not Augment augment) continue;
-                if (!upgradeCountFromItem.ContainsKey(augment.derivedFrom)) continue;
-                AddAugmentCount(augment);
             }
         }
 
@@ -321,76 +304,6 @@ public static partial class Game {
         return null;
     }
     
-    // Raid level up choices are the augments of the upgrades on the equiped eye
-    static void RollAugmentChoices(List<Augment> choices) {
-        choices.Clear();
-
-        DropPool pool = dropPools.raidAugments;
-        pool.Reset();
-        foreach (EquipedUpgradeInstance upgradeInstance in demonEye.equiped.upgradeInstances) {
-            if (!upgradeInstance.EyeUpgrade.HasAugmentedVariants) continue;
-            foreach (Augment augment in upgradeInstance.EyeUpgrade.augmentedVariants) {
-                bool hasRequiredUpgrades = augment.requiredUpgrades.TrueForAll(required => demonEye.equiped.upgradeInstances.Exists(x => x.uuid == required.uuid));
-                if (!hasRequiredUpgrades) continue;
-                pool.AddItem(augment.augmentedEyeUpgrade);
-            }
-        }
-        if (!pool.HasItems) return;
-
-        List<Item> items = ListPool<Item>.Get();
-        GetUniqueItemsFromDropPool(pool, config.gameplay.augmentChoiceCount, ref items);
-        foreach (Item item in items) {
-            choices.Add(item.augmentCreatedFrom);
-        }
-        ListPool<Item>.Release(items);
-    }
-
-    static void AddRaidAugmentToEquipedEye(Augment augment) {
-        ItemInstance eyeItem = demonEye.equipedItem;
-        eyeItem.raidAugmentUuids ??= new(); // Kept on the item for its description and for removing at the end of the raid
-        eyeItem.raidAugmentUuids.Add(augment.uuid);
-
-        DemonEyeInstance eye = demonEye.equiped;
-        int index = eye.augmentInstances.FindIndex(x => x.uuid == augment.uuid);
-        if (index == -1) {
-            eye.augmentInstances.Add(new() { uuid = augment.uuid });
-            index = eye.augmentInstances.Count - 1;
-        }
-
-        EquipedAugmentInstance augmentInstance = eye.augmentInstances[index];
-        augmentInstance.stackCount++;
-        eye.augmentInstances[index] = augmentInstance;
-        augmentInstance.ApplyToEye(eye);
-    }
-
-    static int GetEquipedAugmentStackCount(Augment augment) {
-        foreach (EquipedAugmentInstance augmentInstance in demonEye.equiped.augmentInstances) {
-            if (augmentInstance.uuid == augment.uuid) return augmentInstance.stackCount;
-        }
-        return 0;
-    }
-
-    // Applying an augment only sets its data, so taking them off needs the eye rebuilt.
-    // Eyes left in the raid are gone anyway, so only the ones carried out need it.
-    static void RemoveRaidAugments() {
-        RemoveRaidAugments(inventories.player);
-        RemoveRaidAugments(inventories.stash);
-    }
-
-    static void RemoveRaidAugments(Inventory inventory) {
-        foreach (InventorySlot slot in inventory.slots) {
-            ItemInstance item = slot.itemInstance;
-            if (item == null || item.raidAugmentUuids == null || item.raidAugmentUuids.Count == 0) continue;
-            item.raidAugmentUuids.Clear();
-
-            DemonEyeInstance eye = CreateDemonEyeInstance(item);
-            RegisterDemonEyeInstance(item, eye);
-            if (demonEye.equipedItem == item) {
-                demonEye.equiped = eye;
-            }
-        }
-    }
-
     public static int GetDemonEyeSellPrice(ItemInstance demonEyeItemInstance) {
         // We need to use the InventoryItem's ID because the Item's ID is the demon eye Scriptable Object
         DemonEyeInstance demonEyeInst = demonEye.instanceFromItemId[demonEyeItemInstance.itemOrInstanceUuid]; 

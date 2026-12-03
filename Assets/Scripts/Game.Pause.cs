@@ -8,7 +8,6 @@ public static partial class Game {
     public enum FreezeReason {
         None          = 0,
         PauseMenu     = 1 << 0,
-        AugmentChoice = 1 << 1,
     }
 
     static bool RaidFrozen => raidFreeze.reasons != FreezeReason.None;
@@ -20,12 +19,10 @@ public static partial class Game {
         pauseMenu.suicideButton.AddListener(() => {
             ui.messagePopup.Show("Are you sure you want to suicide? All items will be lost.", yesText: "Yes", noText: "No", onYes: () => {
                 player.health = 0;
-                CloseAugmentChoice();
                 ResumeRaid();
             });
         });
         pauseMenu.panel.gameObject.SetActive(false);
-        InitAugmentChoicePanel();
     }
 
     static void OnPausePressed() {

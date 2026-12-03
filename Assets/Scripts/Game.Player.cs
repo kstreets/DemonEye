@@ -82,12 +82,6 @@ public static partial class Game {
         public RaidSkillXp strength;
     }
 
-    public struct RaidLevelData {
-        public int level;
-        public int souls; // Towards the next level
-        public int pendingPicks;
-    }
-
     public enum PlayerStat {
         BleedResist, CarryCapacity, CritChance, CritMulti, DamageMulti, FireratePercentage, Health, 
         HealingOnRaidExit, HealingSpeed, LootingSpeed, MovementSpeedPercentage, ProjectileCount, RangePercentage,
@@ -240,21 +234,7 @@ public static partial class Game {
         if (audio.soulPickupClip) {
             PlayAudioClip(audio.soulPickupClip, player.position);
         }
-        AddRaidLevelSouls(souls);
         AddSoulsTowardsSoulVolley(souls);
-    }
-
-    // Counts souls collected, so spending them at the altar or a portal doesn't lose levels
-    static void AddRaidLevelSouls(int souls) {
-        ref RaidLevelData raidLevel = ref curRaid.data.raidLevel;
-        List<int> soulsNeeded = config.gameplay.soulsNeededPerRaidLevel;
-
-        raidLevel.souls += souls;
-        while (soulsNeeded.IndexInRange(raidLevel.level) && raidLevel.souls >= soulsNeeded[raidLevel.level]) {
-            raidLevel.souls -= soulsNeeded[raidLevel.level];
-            raidLevel.level++;
-            raidLevel.pendingPicks++;
-        }
     }
 
     static void UpdatePlayer() {
@@ -751,10 +731,6 @@ public static partial class Game {
             DamageEnemy(enemy, damage, isCriticalStrike: false); // DamageEnemy applies the enemy damage multiplier
 
             DemonEyeInstance eye = demonEye.equiped;
-            if (eye.boneShatter.TryGetValue(out var boneShatter) && eye.shrapnelCannonAugment.TryGetValue(out var shrapnelCannon) && RollProbability(shrapnelCannon.probability)) {
-                Vector2 awayFromBlast = ((Vector2)enemy.position - pos).normalized * config.gameplay.projectileSpeed;
-                ShatterBones(enemy, awayFromBlast, boneShatter);
-            }
             if (eye.heavyImpactAugment.TryGetValue(out var heavyImpact)) {
                 enemy.knockBack = new KnockBackAugment.InstanceData {
                     knockBackDist = heavyImpact.knockBackDist,
