@@ -18,14 +18,18 @@ public static partial class Game {
         public int vsyncEnabled = -1;
 
         public int masterVolumeIndex = -1;
-        public int musicVolumeIndex = -1;
+        public int menuMusicVolumeIndex = -1;
+        public int gameplayMusicVolumeIndex = -1;
         public int gameVolumeIndex = -1;
 
         public int autoShootIndex = -1;
+        public int cameraShakeIndex = -1;
     }
 
     static string[] fullScreenNames = new[] { "Exclusive Full Screen", "Full Screen Window", "Maximized", "Windowed" };
     static int[] fpsLimits = new[] { 60, 90, 120, 144, 165, -1 };
+    static string[] cameraShakeNames = new[] { "Normal", "Low", "Off" };
+    static float[] cameraShakeStrengths = new[] { 1f, 0.5f, 0f };
     static List<Vector2Int> allScreenResolutions = new();
     readonly static List<DisplayInfo> displayLayout = new();
     
@@ -122,13 +126,22 @@ public static partial class Game {
                 settings.curSettingsState.masterVolumeIndex = i;
             });
         
-            settings.musicVolume.Init(numVolumeOptions, loadedSettings?.musicVolumeIndex)
+            settings.menuMusicVolume.Init(numVolumeOptions, loadedSettings?.menuMusicVolumeIndex)
             .OnDefault(() => 5)
             .OnChange(i => {
                 float linearVolume = i / maxVolumeIndex;
-                settings.musicAudioMixer.SetFloat("Volume", linearVolume.LinearToDecibel());
-                settings.musicVolume.Display(linearVolume.ToString("0%"));
-                settings.curSettingsState.musicVolumeIndex = i;
+                settings.musicAudioMixer.SetFloat("MenuVolume", linearVolume.LinearToDecibel());
+                settings.menuMusicVolume.Display(linearVolume.ToString("0%"));
+                settings.curSettingsState.menuMusicVolumeIndex = i;
+            });
+
+            settings.gameplayMusicVolume.Init(numVolumeOptions, loadedSettings?.gameplayMusicVolumeIndex)
+            .OnDefault(() => 5)
+            .OnChange(i => {
+                float linearVolume = i / maxVolumeIndex;
+                settings.musicAudioMixer.SetFloat("GameplayVolume", linearVolume.LinearToDecibel());
+                settings.gameplayMusicVolume.Display(linearVolume.ToString("0%"));
+                settings.curSettingsState.gameplayMusicVolumeIndex = i;
             });
         
             settings.gameVolume.Init(numVolumeOptions, loadedSettings?.gameVolumeIndex)
@@ -149,7 +162,12 @@ public static partial class Game {
                 settings.autoShoot.Display(i == 0 ? "Off" : "On");
                 settings.curSettingsState.autoShootIndex = i;
             });
-            // settings.cameraShake.Init(2).OnDefault(() => 1).OnChange(i => settings.cameraShake.Display(i == 0 ? "Off" : "On"));
+            settings.cameraShake.Init(cameraShakeNames.Length, loadedSettings?.cameraShakeIndex)
+            .OnDefault(() => 0)
+            .OnChange(i => {
+                settings.cameraShake.Display(cameraShakeNames[i]);
+                settings.curSettingsState.cameraShakeIndex = i;
+            });
             // settings.cameraDistance.Init(3).OnDefault(() => 0).OnChange(i => settings.cameraDistance.Display("Normal"));
             // settings.showHoverHints.Init(2).OnDefault(() => 1).OnChange(i => settings.showHoverHints.Display(i == 0 ? "Off" : "On"));
             // settings.itemPopupDelay.Init(3).OnDefault(() => 0).OnChange(i => settings.itemPopupDelay.Display("Normal"));

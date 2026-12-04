@@ -369,7 +369,7 @@ public static partial class Game {
         if (spawnManager.BeforeLastWave) {
             curRaid.state = RaidState.InitialWaves;
         }
-        else if (!spawnManager.FinishedSpawningThisWave || entities.enemies.Count > 0 || spawnManager.SwarmPending || spawnManager.portalSummonSpawning) {
+        else if (!spawnManager.FinishedSpawningThisWave || entities.enemies.Count > 0 || spawnManager.SwarmPending) {
             curRaid.state = RaidState.FinalWave;
         }
         else {

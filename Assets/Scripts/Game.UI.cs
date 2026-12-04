@@ -63,7 +63,7 @@ public static partial class Game {
         const float controllerCrosshairDistance = 0.6f;
         RawImage controllerCrosshair = ui.controllerCrosshair;
         Vector2 aimDir = Vector2.zero;
-        bool showControllerCrosshair = inRaidGameplay && UsingController && TryGetAimDirection(out aimDir);
+        bool showControllerCrosshair = inRaidGameplay && UsingController && TryGetAimDirection(GetPlayerEyePos(), out aimDir);
         if (controllerCrosshair.gameObject.activeSelf != showControllerCrosshair) {
             controllerCrosshair.gameObject.SetActive(showControllerCrosshair);
         }

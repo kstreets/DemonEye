@@ -54,6 +54,8 @@ public class GameplayConfig : ScriptableObject {
     public float laneFullStrengthDistance = 2f;
     // How far ahead the bent direction is checked for walls, if it's blocked the enemy goes back to the flow field direction
     public float laneWallCheckDistance = 0.3f;
+    // Debug: tints enemies by ring, red chase, yellow mid, cyan for the rest
+    public bool showEnemyRingTint;
 
     [Header("Portal")]
     public float portalSummonTime;

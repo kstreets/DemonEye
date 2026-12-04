@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using VInspector;
 
 [Serializable]
@@ -56,6 +57,14 @@ public class RaidSpawnPattern : ScriptableObject {
         public PhasePool pool;
     }
 
+    [Serializable]
+    public class EnemyRing {
+        // Ignored on the last ring, which takes every enemy left over
+        [FormerlySerializedAs("slotCount")]
+        public int maxCount;
+        public float speedMultiplier = 1f;
+    }
+
     public float timeBeforeFirstPhase;
     public float enemySeparationMultiplier = 1f;
     
@@ -67,15 +76,24 @@ public class RaidSpawnPattern : ScriptableObject {
     [Header("Ranged Attacks")]
     public float minTimeBetweenRangedAttacks = 1.5f;
     public float maxTimeBetweenRangedAttacks = 3f;
-    
+
+    [Header("Enemy Rings")]
+    // The closest enemies fill the first ring and the rest spill outward, each ring sets their speed. Empty means every enemy moves at full speed
+    public List<EnemyRing> rings = new();
+
     public List<PhasePool> phasePools;
     public BossPhase bossPhase;
     public Swarm swarm;
-    // Spawns while an exit portal is being summoned, on top of the waves
-    public PhasePool portalSummon;
 
 
 #if UNITY_EDITOR
+
+    // The window lives in the editor assembly, so it's opened through its menu item and reads this pattern from its pref
+    [Button]
+    void OpenPlot() {
+        UnityEditor.EditorPrefs.SetString("SpawnPatternPlot.Pattern", UnityEditor.AssetDatabase.GetAssetPath(this));
+        UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Spawn Pattern Plot");
+    }
 
     void OnValidate() {
         if (phasePools == null || phasePools.Count <= 0) return;
@@ -99,13 +117,6 @@ public class RaidSpawnPattern : ScriptableObject {
             }
         }
         
-        
-        if (portalSummon != null) {
-            portalSummon.name = "Portal Summon";
-            for (int j = 0; j < portalSummon.variants.Count; j++) {
-                portalSummon.variants[j].name = $"Variant {j}";
-            }
-        }
 
         bossPhase.name = "Boss Wave";
         for (int j = 0; j < bossPhase.variants.Count; j++) {

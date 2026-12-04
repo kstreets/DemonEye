@@ -19,6 +19,15 @@ MonoBehaviour:
   maxTimeFromActions: 10
   minTimeBetweenRangedAttacks: 0.75
   maxTimeBetweenRangedAttacks: 1.8
+  rings:
+  - maxCount: 15
+    speedMultiplier: 1
+  - maxCount: 30
+    speedMultiplier: 0.88
+  - maxCount: 30
+    speedMultiplier: 0.7
+  - maxCount: 0
+    speedMultiplier: 0.6
   phasePools:
   - name: Wave 1
     musicIntensity: 0
@@ -68,7 +77,7 @@ MonoBehaviour:
   - name: Wave 2
     musicIntensity: 1
     maxDuration: 50
-    spawnDuration: 30
+    spawnDuration: 26.4
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 17, y: 28}
     reteleportCount: 4
@@ -264,9 +273,9 @@ MonoBehaviour:
       enemyBatches:
       - enemyCount: 100
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 72
+      - enemyCount: 88
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 41
+      - enemyCount: 53
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
   - name: Wave 7
     musicIntensity: 2
@@ -305,14 +314,14 @@ MonoBehaviour:
       enemyBatches:
       - enemyCount: 50
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 72
+      - enemyCount: 93
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 27
+      - enemyCount: 38
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
   - name: Wave 8
     musicIntensity: 2
     maxDuration: 60
-    spawnDuration: 45
+    spawnDuration: 48
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 8
@@ -344,13 +353,13 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 75
+      - enemyCount: 107
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 95
+      - enemyCount: 129
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 45
+      - enemyCount: 64
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 105
+      - enemyCount: 144
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
   bossPhase:
     name: Boss Wave
@@ -434,55 +443,3 @@ MonoBehaviour:
         enemyBatches:
         - enemyCount: 200
           enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-  portalSummon:
-    name: Portal Summon
-    musicIntensity: 2
-    maxDuration: 0
-    spawnDuration: 18
-    startNextPhaseEarlyDelay: 0
-    spawnCellRange: {x: 12, y: 22}
-    reteleportCount: 6
-    reteleportInterval: 1
-    spawnRateCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0.4
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    variants:
-    - name: Variant 0
-      enemyBatches:
-      - enemyCount: 40
-        enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 25
-        enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-    - name: Variant 1
-      enemyBatches:
-      - enemyCount: 45
-        enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 12
-        enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-    - name: Variant 2
-      enemyBatches:
-      - enemyCount: 30
-        enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 20
-        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}

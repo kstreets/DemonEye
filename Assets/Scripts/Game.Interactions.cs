@@ -30,7 +30,7 @@ public static partial class Game {
         }
 
         if (col.CompareTag(Tags.DeadBody)) {
-            EnableInteractionPrompt(OffsetY(col.transform.position, 0.1f), "Search");
+            EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.1f), "Search");
             if (inputs.interact.WasPressedThisFrame()) {
                 thisFrame.flags |= GameData.FrameFlags.SearchingBody;
                 inventories.lootPtr.slots = curRaid.deadBodySlotsLookup[col.gameObject];
@@ -40,7 +40,7 @@ public static partial class Game {
         }
         
         if (col.CompareTag(Tags.Bush)) {
-            EnableInteractionPrompt(OffsetY(col.transform.position, 0.1f), "Search");
+            EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.1f), "Search");
             if (inputs.interact.WasPressedThisFrame()) {
                 thisFrame.flags |= GameData.FrameFlags.SearchingBush;
                 inventories.lootPtr.slots = curRaid.bushSlotsLookup[col.gameObject];
@@ -58,7 +58,7 @@ public static partial class Game {
             }
             
             int soulsPrice = curRaid.map.altarSoulPrice;
-            EnableInteractionPrompt(OffsetY(col.transform.position, 0.1f), "Summon", soulsPrice);
+            EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.1f), "Summon", soulsPrice);
             if (inputs.interact.WasPressedThisFrame() && curRaid.data.souls >= soulsPrice) {
                 thisFrame.flags |= GameData.FrameFlags.SummonedUpgrade;
                 SummonEyeUpgradeFromAltar(col);
@@ -68,7 +68,7 @@ public static partial class Game {
         }
         
         if (col.CompareTag(Tags.Chest)) {
-            EnableInteractionPrompt(OffsetY(col.transform.position, 0.1f), "Search");
+            EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.1f), "Search");
             if (inputs.interact.WasPressedThisFrame()) {
                 inventories.lootPtr.slots = curRaid.chestSlotsLookup[col.gameObject];
                 OpenPlayerInventory();
@@ -81,18 +81,17 @@ public static partial class Game {
             
             if (portal.state == Portal.State.Inactive) {
                 int portalSoulsPrice = curRaid.map.exitPortalSoulPrice;
-                EnableInteractionPrompt(OffsetY(col.transform.position, 0.15f), "Summon Portal", portalSoulsPrice);
+                EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Summon Portal", portalSoulsPrice);
                 if (inputs.interact.IsPressed() && curRaid.data.souls >= portalSoulsPrice) {
                     portal.StartOpenCloseSequence(config.gameplay.portalPostSummonDelay, config.gameplay.portalActiveDuration, player.position);
                     SpawnEntityOneShot(entityPools.altarSoulSwirl, portal.crystalSpriteRenderer.bounds.center, Quaternion.identity);
                     PlayAudioClip(audio.altarSoulsClip, portal.crystalTrans.position);
                     curRaid.data.souls -= portalSoulsPrice;
-                    StartPortalSummonSpawns();
                 }
             }
             
             if (portal.state == Portal.State.Open) {
-                EnableInteractionPrompt(OffsetY(col.transform.position, 0.15f), "Use Portal");
+                EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Use Portal");
                 if (inputs.interact.WasPressedThisFrame()) {
                     portal.OnPlayerTook();
                     bool winExit = curRaid.state == RaidState.PostFinalWave;
@@ -103,7 +102,7 @@ public static partial class Game {
         }
         
         if (col.CompareTag(Tags.ExpressExitPortal)) {
-            EnableInteractionPrompt(OffsetY(col.transform.position, 0.15f), "Use Portal");
+            EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Use Portal");
             if (inputs.interact.WasPressedThisFrame()) {
                 col.transform.GetComponent<SummonedPortal>().Close(activeStateOnComplete: false);
                 bool winExit = curRaid.state == RaidState.PostFinalWave;
@@ -145,12 +144,22 @@ public static partial class Game {
         return false;
     }
 
+    // An anchor shows the prompt on the side away from the player, so it isn't covered. Otherwise just above the thing.
+    static Vector3 GetInteractionPromptPosition(Transform trans, float offsetY) {
+        InteractPromptAnchor anchor = trans.GetComponentInParent<InteractPromptAnchor>();
+        if (anchor == null) return OffsetY(trans.position, offsetY);
+        if (anchor.low == null) return anchor.high.position;
+        if (anchor.high == null) return anchor.low.position;
+        return player.position.y > anchor.transform.position.y ? anchor.low.position : anchor.high.position;
+    }
+
     static void CheckForItemDropInteraction(ItemDrop itemDrop) {
         ui.itemDescPopupPickup.Show(itemDrop.ItemInstance);
         
         Item dropItemRef = itemDrop.ItemInstance.ItemRef;
-        string interactionText = $"{dropItemRef.displayName} x{itemDrop.ItemInstance.count}";
-        EnableInteractionPrompt(OffsetY(itemDrop.transform.position, 0.1f), interactionText);
+        Color itemColor = config.styles.GetTextColorForRarity(itemDrop.ItemInstance.GetRarity());
+        string interactionText = ColorText($"{dropItemRef.displayName} x{itemDrop.ItemInstance.count}", itemColor);
+        EnableInteractionPrompt(GetInteractionPromptPosition(itemDrop.transform, 0.1f), interactionText);
         
         if (!inputs.interact.WasPressedThisFrame()) return;
         

@@ -19,6 +19,15 @@ MonoBehaviour:
   maxTimeFromActions: 8
   minTimeBetweenRangedAttacks: 1.5
   maxTimeBetweenRangedAttacks: 2.5
+  rings:
+  - maxCount: 8
+    speedMultiplier: 1
+  - maxCount: 10
+    speedMultiplier: 0.5
+  - maxCount: 15
+    speedMultiplier: 0.25
+  - maxCount: 0
+    speedMultiplier: 0.1
   phasePools:
   - name: Wave 1
     musicIntensity: 0
@@ -302,3 +311,19 @@ MonoBehaviour:
         m_PostInfinity: 2
         m_RotationOrder: 4
       variants: []
+  portalSummon:
+    name: Portal Summon
+    musicIntensity: 0
+    maxDuration: 0
+    spawnDuration: 0
+    startNextPhaseEarlyDelay: 0
+    spawnCellRange: {x: 0, y: 0}
+    reteleportCount: 2
+    reteleportInterval: 1
+    spawnRateCurve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    variants: []

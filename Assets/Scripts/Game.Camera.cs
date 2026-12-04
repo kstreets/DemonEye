@@ -26,7 +26,7 @@ public static partial class Game {
         
         bool inventoryOpen = PlayerInventoryIsOpen || LootInventoryIsOpen;
         Vector2 target = Vector2.zero;
-        if (!inventoryOpen && TryGetAimVector(out Vector2 aim)) {
+        if (!inventoryOpen && TryGetAimVector(GetPlayerEyePos(), out Vector2 aim)) {
             Vector2 mouseDistance = aim - camera.aimOffset.offset;
             float mouseRange = (Screen.height / 4f) / 100f;
             float strength = UsingController ? Mathf.InverseLerp(ControllerNavigation.stickDeadzone, 1f, aim.magnitude) : Mathf.Clamp01(mouseDistance.magnitude / mouseRange);
@@ -60,6 +60,7 @@ public static partial class Game {
             public float curJitter;
             public Vector2 randomSeed;
             public float falloffScale;
+            public Vector2 axis; // Zero shakes in every direction
         }
 
         public readonly List<Instance> active = new(5);
@@ -74,10 +75,33 @@ public static partial class Game {
         AddCameraShake(jitter, magnitude, duration, CalculateShakeFalloffScale(distance, falloffStartRange, falloffDistance, falloff));
     }
 
+    // Swings back and forth along the direction, starting away from it like recoil. Replaces the last directional shake.
+    public static void ShakeCameraDirectional(Vector2 direction, float frequency, float magnitude, float duration) {
+        if (CameraShakeStrength == 0f) return;
+
+        List<CameraShake.Instance> shakes = camera.shake.active;
+        for (int i = shakes.Count - 1; i >= 0; i--) {
+            if (shakes[i].axis != Vector2.zero) {
+                shakes.RemoveAt(i);
+            }
+        }
+        shakes.Add(new() {
+            jitter = frequency,
+            magnitude = magnitude * CameraShakeStrength,
+            duration = duration,
+            falloffScale = 1f,
+            axis = direction.normalized,
+        });
+    }
+
+    static float CameraShakeStrength => cameraShakeStrengths[settings.curSettingsState.cameraShakeIndex];
+
     static void AddCameraShake(float jitter, float magnitude, float duration, float falloffScale) {
+        if (CameraShakeStrength == 0f) return;
+
         camera.shake.active.Add(new() {
             jitter = jitter,
-            magnitude = magnitude,
+            magnitude = magnitude * CameraShakeStrength,
             duration = duration,
             randomSeed = new(Random.Range(0f, 10000f), Random.Range(0f, 10000f)),
             falloffScale = falloffScale,
@@ -97,12 +121,19 @@ public static partial class Game {
                 continue;
             }
 
-            shake.curJitter = (shake.curJitter + shake.jitter * Time.deltaTime) % 1f;
-            float x = (Mathf.PerlinNoise(shake.randomSeed.x, shake.curJitter) - 0.5f) * 2f;
-            float y = (Mathf.PerlinNoise(shake.randomSeed.y, shake.curJitter + 100f) - 0.5f) * 2f;
+            Vector2 direction;
+            if (shake.axis != Vector2.zero) {
+                direction = -shake.axis * Mathf.Sin(2f * Mathf.PI * shake.jitter * shake.elapsed);
+            }
+            else {
+                shake.curJitter = (shake.curJitter + shake.jitter * Time.deltaTime) % 1f;
+                float x = (Mathf.PerlinNoise(shake.randomSeed.x, shake.curJitter) - 0.5f) * 2f;
+                float y = (Mathf.PerlinNoise(shake.randomSeed.y, shake.curJitter + 100f) - 0.5f) * 2f;
+                direction = new Vector2(x, y);
+            }
 
             float remaining = 1f - Mathf.Clamp01(shake.elapsed / shake.duration);
-            combinedOffset += new Vector2(x, y) * (shake.magnitude * remaining * remaining * shake.falloffScale);
+            combinedOffset += direction * (shake.magnitude * remaining * remaining * shake.falloffScale);
 
             shake.elapsed += Time.deltaTime;
             shakes[i] = shake;

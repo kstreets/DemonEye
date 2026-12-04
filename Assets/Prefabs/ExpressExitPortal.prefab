@@ -1,5 +1,67 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &997504686277848167
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1074789421871212210}
+  m_Layer: 0
+  m_Name: PromptHigh
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1074789421871212210
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 997504686277848167}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.30968073, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8933841085459285284}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5896951197653655639
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3213429428145952925}
+  m_Layer: 0
+  m_Name: PromptLow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3213429428145952925
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5896951197653655639}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.060319275, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8933841085459285284}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &4495251047461005551
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62,11 +124,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5015099175391129035, guid: 97d21d79cce46a64283dd22dc1802fe2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1074789421871212210}
+    - targetCorrespondingSourceObject: {fileID: 5015099175391129035, guid: 97d21d79cce46a64283dd22dc1802fe2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3213429428145952925}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2244307332277950414, guid: 97d21d79cce46a64283dd22dc1802fe2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1553817805014764955}
+    - targetCorrespondingSourceObject: {fileID: 2244307332277950414, guid: 97d21d79cce46a64283dd22dc1802fe2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3233787271097684230}
   m_SourcePrefab: {fileID: 100100000, guid: 97d21d79cce46a64283dd22dc1802fe2, type: 3}
 --- !u!1 &2397945398143942433 stripped
 GameObject:
@@ -109,3 +180,22 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.12468073}
   m_Radius: 0.155
+--- !u!114 &3233787271097684230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2397945398143942433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76447fded4fea474ab697b4826ecc627, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractPromptAnchor
+  high: {fileID: 1074789421871212210}
+  low: {fileID: 3213429428145952925}
+--- !u!4 &8933841085459285284 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5015099175391129035, guid: 97d21d79cce46a64283dd22dc1802fe2, type: 3}
+  m_PrefabInstance: {fileID: 4495251047461005551}
+  m_PrefabAsset: {fileID: 0}

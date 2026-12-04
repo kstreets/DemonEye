@@ -529,7 +529,8 @@ public class GameData {
         public SingleSetting vsync;
         
         public SingleSetting masterVolume;
-        public SingleSetting musicVolume;
+        public SingleSetting menuMusicVolume;
+        public SingleSetting gameplayMusicVolume;
         public SingleSetting gameVolume;
         
         public SingleSetting autoShoot;
@@ -758,6 +759,7 @@ public class GameData {
             public TrinketData trinkets;
             public RaidCutsceneData raidCutscene;
             public Limiter reteleportLimitter;
+            public Limiter enemyRingLimiter;
             public int souls;
             public SkillXpData skillXp;
         }

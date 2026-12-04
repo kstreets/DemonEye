@@ -384,16 +384,18 @@ public static partial class Game {
             }
         }
         
-        bool hasAimDir = TryGetAimDirection(out Vector2 aimDir);
+        bool hasAimDir = TryGetAimDirection(GetPlayerEyePos(), out Vector2 aimDir);
         bool wantsToShoot = UsingController ? hasAimDir : hasAimDir && (inputs.attack.IsPressed() || ShouldAutoShoot(aimDir));
-        
+
         bool setNextIdleToFaceAimingDirection = !hasVelocity;
         if (setNextIdleToFaceAimingDirection) {
-            switch (CardinalDirFromVector(aimDir)) {
+            // From the center, because the eye moves with the facing and would flip it back and forth on a boundary
+            TryGetAimDirection(player.Center, out Vector2 facingDir);
+            switch (CardinalDirFromVector(facingDir)) {
                 case CardinalDir.Right:
                 case CardinalDir.Left:
                     player.nextIdleAnimHash = PlayerAnimations.idleSide;
-                    player.nextIdleDir = aimDir.x < 0f ? -1 : 1;
+                    player.nextIdleDir = facingDir.x < 0f ? -1 : 1;
                     break;
                 case CardinalDir.Up:
                     player.nextIdleAnimHash = PlayerAnimations.idleUp;
@@ -420,6 +422,7 @@ public static partial class Game {
         ShootProjectile(aimDir, isMainProjectile: true, damageMulti: mainShotDamageMulti);
         SpawnEntityOneShot(entityPools.muzzleFlash, GetPlayerEyePos(), LookRotation(aimDir), player.trans);
         EmitBarrelSmoke(GetPlayerEyePos(), aimDir);
+        ShakeCameraDirectional(aimDir, frequency: 20f, magnitude: 0.01f, duration: 0.12f);
 
         if (demonEye.equiped.cannonShot.TryGetValue(out var cannonShot)) {
             TriggerCannonShockwave(GetPlayerEyePos(), cannonShot);
@@ -575,13 +578,14 @@ public static partial class Game {
         return Physics2D.CircleCast(GetPlayerEyePos(), defaultProjectileRadius, aimDir, range, Masks.TargetableMask);
     }
 
-    static bool TryGetAimDirection(out Vector2 aim) {
-        bool hasAim = TryGetAimVector(out aim);
+    // The mouse aim is measured from origin. The controller aim is the stick, so origin doesn't matter.
+    static bool TryGetAimDirection(Vector2 origin, out Vector2 aim) {
+        bool hasAim = TryGetAimVector(origin, out aim);
         aim = aim.normalized;
         return hasAim;
     }
 
-    static bool TryGetAimVector(out Vector2 aim) {
+    static bool TryGetAimVector(Vector2 origin, out Vector2 aim) {
         aim = Vector2.zero;
 
         if (UsingController) {
@@ -600,7 +604,7 @@ public static partial class Game {
         }
 
         Vector2 mouseWorldPos = camera.main.ScreenToWorldPoint(mouse.position.ReadValue());
-        Vector2 toMouse = mouseWorldPos - (Vector2)GetPlayerEyePos();
+        Vector2 toMouse = mouseWorldPos - origin;
         if (toMouse.sqrMagnitude <= Mathf.Epsilon) {
             return false;
         }

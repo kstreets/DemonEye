@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Portal
+  m_Name: PortalExtraction
   m_Shader: {fileID: -6465566751694194690, guid: 9e837089f39f32e4caa20ae6b2efacab, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -63,7 +63,7 @@ Material:
     - _PixelDensity: 32
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Rotation: 0.30926737
+    - _Rotation: 1.5138769
     - _TwirlStrength: 13
     - _ZWrite: 0
     m_Colors:

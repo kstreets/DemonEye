@@ -201,6 +201,37 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
   m_BlendShapeWeights: []
+--- !u!1 &563690786855413044
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6600403005262041052}
+  m_Layer: 0
+  m_Name: PromptLow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6600403005262041052
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563690786855413044}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.15799999, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 766609565721497506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &629617465726770913
 GameObject:
   m_ObjectHideFlags: 0
@@ -488,6 +519,7 @@ GameObject:
   - component: {fileID: 766609565721497506}
   - component: {fileID: 5802281369800271862}
   - component: {fileID: 8519966230469489039}
+  - component: {fileID: 9152589786163975876}
   m_Layer: 8
   m_Name: Portal
   m_TagString: ExitPortal
@@ -517,6 +549,8 @@ Transform:
   - {fileID: 6555496014741000196}
   - {fileID: 3687913788152810713}
   - {fileID: 84482284085240566}
+  - {fileID: 994701106761457193}
+  - {fileID: 6600403005262041052}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!58 &5802281369800271862
@@ -645,6 +679,20 @@ MonoBehaviour:
   crystalKnockbackReturnDuration: 0.3
   crystalHitClip: {fileID: 11400000, guid: 7025644be98922940835e42e4837cfdd, type: 2}
   portalSummoningClip: {fileID: 11400000, guid: c35d6ed19f235d34fbeae09008fbcd28, type: 2}
+--- !u!114 &9152589786163975876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1399572920690650554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76447fded4fea474ab697b4826ecc627, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractPromptAnchor
+  high: {fileID: 994701106761457193}
+  low: {fileID: 6600403005262041052}
 --- !u!1 &1488773957016754888
 GameObject:
   m_ObjectHideFlags: 0
@@ -3172,6 +3220,37 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &4640182380557831571
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 994701106761457193}
+  m_Layer: 0
+  m_Name: PromptHigh
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &994701106761457193
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4640182380557831571}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.38690087, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 766609565721497506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4889743818959671255
 GameObject:
   m_ObjectHideFlags: 0

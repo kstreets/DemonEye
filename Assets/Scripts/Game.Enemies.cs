@@ -46,9 +46,10 @@ public static partial class Game {
         public List<AttackSpawnPoint> attackSpawnPoints;
         
         public float flowFieldAcc;
-        public float lane; // -1 to 1, which side of the flow field direction this enemy walks
         public float lastTeleportTime;
         public float curDistFromPlayer;
+        public int ring;
+        public float walkAnimSpeed;
         public float hitStopEndTime;
         
         public Vector2 separationOffset;
@@ -109,6 +110,8 @@ public static partial class Game {
         enemy.data = data;
         enemy.health = data.health;
         enemy.isBossTrash = false;
+        enemy.ring = 0;
+        enemy.walkAnimSpeed = 1f;
         enemy.hitStopEndTime = 0f;
         enemy.animator.speed = 1f;
 
@@ -123,7 +126,6 @@ public static partial class Game {
         enemy.separationVel = Vector2.zero;
         
         enemy.flowFieldAcc = Random.Range(2.5f, 3.5f);
-        enemy.lane = Random.Range(-1f, 1f);
         enemy.rigidbody.mass = data.defaultMass;
         enemy.rigidbody.simulated = true; // Turned off by the boss death cutscene
         enemy.collider.enabled = true;
@@ -252,7 +254,12 @@ public static partial class Game {
             else {
                 UpdateEnemyAttackPhase(enemy);
             }
-            
+
+            // Walk clips play at the enemy's speed so slow enemies don't slide, everything else at full speed
+            if (!enemy.IsHitStopped) {
+                enemy.animator.speed = EnemyCanMove(enemy) ? enemy.walkAnimSpeed : 1f;
+            }
+
             if (enemy.bleed.HasValue) {
                 ref var bleed = ref enemy.bleed.GetValue();
                 if (Time.time - bleed.lastBleedTime > bleed.bleedInterval) {
@@ -292,6 +299,7 @@ public static partial class Game {
         }
 
         UpdateRangedAttackManager();
+        UpdateEnemyRings();
 
         Vector2 hurtColliderCenter = (Vector2)player.position + player.hurtCollider.offset;
         List<Collider2D> overlapedEnemiesWithPlayer = Physics.OverlapCapsule(hurtColliderCenter, player.hurtCollider, Masks.EnemyWorldColliderMask);
@@ -344,7 +352,7 @@ public static partial class Game {
 
     static void UpdateRangedAttackManager() {
         RangedAttackManager rm = rangedAttackManager;
-        rm.queuedEnemies.RemoveAll(static enemy => enemy.health <= 0);
+        rm.queuedEnemies.RemoveAll(static enemy => !EntityIsValid(enemy) || enemy.health <= 0);
 
         if (Time.time < rm.nextAttackAllowedTime) return;
 
@@ -358,7 +366,7 @@ public static partial class Game {
             EnemyAttack attack = enemy.data.attack;
 
             // Teleporting enemies stay queued until they're back
-            if (!enemy.gameObject.activeInHierarchy) continue;
+            if (EntityIsValid(enemy) && !enemy.gameObject.activeInHierarchy) continue;
             if (!CanStartEnemyAttack(enemy, attack) || !TryStartEnemyAttack(enemy, attack)) continue;
 
             enemy.queuedForRangedAttack = false;
@@ -377,6 +385,47 @@ public static partial class Game {
         float closeness = 1f - Mathf.Clamp01(enemy.curDistFromPlayer / RangedAttackManager.distanceScoreRange);
         float timeWaiting = Time.time - enemy.lastRangedAttackTime;
         return enemy.data.attack.rangedPriority + closeness * RangedAttackManager.distanceScoreWeight + timeWaiting * RangedAttackManager.scorePerSecondWaiting;
+    }
+
+    // Ranks enemies by distance so the closest fill the first ring, and whoever is next closest moves up when one dies
+    static void UpdateEnemyRings() {
+        RaidSpawnPattern pattern = curRaid.map.spawning;
+        if (!pattern || pattern.rings.Count == 0) return;
+
+        const float ringUpdateInterval = 0.25f;
+        if (!curRaid.data.enemyRingLimiter.TimeHasPassed(ringUpdateInterval)) return;
+
+        using var _ = ListPool<Enemy>.Get(out List<Enemy> ranked);
+        foreach (Enemy enemy in entities.enemies) {
+            // Teleporting enemies have a stale distance, they keep their ring until they're back
+            if (enemy.data.isBoss || !enemy.gameObject.activeInHierarchy) continue;
+            ranked.Add(enemy);
+        }
+        ranked.Sort(static (a, b) => a.curDistFromPlayer.CompareTo(b.curDistFromPlayer));
+
+        // The last ring takes everyone left over
+        int ring = 0;
+        int countInRing = 0;
+        foreach (Enemy enemy in ranked) {
+            while (ring < pattern.rings.Count - 1 && countInRing >= pattern.rings[ring].maxCount) {
+                ring++;
+                countInRing = 0;
+            }
+            enemy.ring = ring;
+            countInRing++;
+
+            enemy.spriteRenderer.color = !config.gameplay.showEnemyRingTint ? Color.white : ring switch {
+                0 => Color.red,
+                1 => Color.yellow,
+                _ => Color.cyan,
+            };
+        }
+    }
+
+    static float EnemyRingSpeedMultiplier(Enemy enemy) {
+        RaidSpawnPattern pattern = curRaid.map.spawning;
+        if (!pattern || enemy.data.isBoss || !pattern.rings.IndexInRange(enemy.ring)) return 1f;
+        return pattern.rings[enemy.ring].speedMultiplier;
     }
 
     static void UpdateEnemyAttack(Enemy enemy) {
@@ -436,6 +485,10 @@ public static partial class Game {
 
     // Plays the attack clip and calls onRelease on its release frame, which comes from the prefab's AttackSpawnPoint or DamageShape
     static void StartEnemyAttack(Enemy enemy, int animHash, Action<Enemy, Vector2> onRelease, AttackAnimTracking animTracking = AttackAnimTracking.None, float leadSpeed = 0f) {
+        // The walk clip may have been slowed to the ring's speed
+        if (!enemy.IsHitStopped) {
+            enemy.animator.speed = 1f;
+        }
         enemy.animator.Play(animHash, 0, 0f);
         // Applies the Play so the timings below come from the attack clip
         enemy.animator.Update(0f);
@@ -928,17 +981,6 @@ public static partial class Game {
     static SeparationAgent[] separationAgents = new SeparationAgent[500];
     static readonly Dictionary<long, int> firstAgentIndexInSeparationCell = new();
 
-    // Bends the direction to the enemy's lane side, less the closer it is to the player, and not at all when that would walk into a wall
-    static Vector3 ApplyEnemyLane(Enemy enemy, CoolerGrid grid, Vector3 dir) {
-        GameplayConfig gameplay = config.gameplay;
-        float strength = Mathf.Clamp01(enemy.curDistFromPlayer / gameplay.laneFullStrengthDistance);
-        Vector3 bentDir = Quaternion.AngleAxis(enemy.lane * gameplay.laneMaxAngle * strength, Vector3.forward) * dir;
-        if (!grid.IsWalkable((Vector2)enemy.position + (Vector2)bentDir * gameplay.laneWallCheckDistance)) {
-            return dir;
-        }
-        return bentDir;
-    }
-
     static void UpdateEnemySeparation(List<Enemy> enemies) {
         GameplayConfig gameplay = config.gameplay;
 
@@ -1052,7 +1094,7 @@ public static partial class Game {
     }
 
     static void MoveEnemy(Enemy enemy, bool canMove) {
-        float speed = enemy.data.speed;
+        float speed = enemy.data.speed * EnemyRingSpeedMultiplier(enemy);
         
         if (enemy.knockBack.HasValue) {
             ref var knockBack = ref enemy.knockBack.GetValue();
@@ -1082,11 +1124,7 @@ public static partial class Game {
                 enemy.slow.ClearValue();
             }
         }
-        speed = Mathf.Clamp(speed * Mathf.Clamp01(1f - totalSlowPercentage), 0.05f, enemy.data.speed);
-
-        if (!canMove) {
-            speed = 0f;
-        }
+        speed = Mathf.Clamp(speed * Mathf.Clamp01(1f - totalSlowPercentage), 0.05f, speed);
 
         Vector3 targetDir = Vector3.zero;
         if (enemy.data.usesFlowField) {
@@ -1102,13 +1140,17 @@ public static partial class Game {
                     targetDir = dirToPlayer;
                 }
             }
-
-            if (targetDir != Vector3.zero) {
-                targetDir = ApplyEnemyLane(enemy, grid, targetDir);
-            }
         }
+        
         if (targetDir == Vector3.zero) {
             targetDir = (player.position - enemy.position).normalized;
+        }
+
+        const float minWalkAnimSpeed = 0.3f;
+        enemy.walkAnimSpeed = Mathf.Clamp(speed / Mathf.Max(enemy.data.speed, 0.01f), minWalkAnimSpeed, 1f);
+
+        if (!canMove) {
+            speed = 0f;
         }
             
         enemy.moveDir = Vector3.Lerp(enemy.moveDir, targetDir, enemy.flowFieldAcc * Time.fixedDeltaTime);
@@ -1360,13 +1402,6 @@ public static partial class Game {
         public int swarmSpawnTimeIndex;
         public bool SwarmPending => swarmState != SwarmState.None;
 
-        // Summoning an exit portal spawns its own track too
-        public bool portalSummonSpawning;
-        public float timeInPortalSummon;
-        public readonly List<(float time, EnemyData enemy)> portalSummonSpawnEvents = new();
-        public int portalSummonSpawnTimeIndex;
-        public Limiter portalSummonSpawnLimiter;
-
         // The pattern's phase pools, followed by its boss phase when it has a raid boss
         public readonly List<RaidSpawnPattern.Phase> phases = new();
         public bool OnBossWave => CurPhase is RaidSpawnPattern.BossPhase;
@@ -1399,7 +1434,6 @@ public static partial class Game {
         spawnManager.swarmState = SwarmState.None;
         spawnManager.swarmStartedThisFrame = false;
         spawnManager.swarmWarningStartedThisFrame = false;
-        spawnManager.portalSummonSpawning = false;
         if (curRaid.mapInstance.isBossMap) return;
 
         spawnManager.spawnEvents.Clear();
@@ -1476,33 +1510,6 @@ public static partial class Game {
 
         SpawnDueEnemies(sm);
         UpdateSwarm(sm);
-        UpdatePortalSummonSpawns(sm);
-    }
-
-    static void StartPortalSummonSpawns() {
-        EnemySpawnManager sm = spawnManager;
-        RaidSpawnPattern.PhasePool pool = sm.spawnPattern.portalSummon;
-        if (sm.portalSummonSpawning || pool.variants.Count <= 0) return;
-
-        LayOutSpawnEvents(sm, pool, pool.variants.GetRandom(), sm.portalSummonSpawnEvents);
-        sm.portalSummonSpawnTimeIndex = 0;
-        sm.timeInPortalSummon = 0f;
-        sm.portalSummonSpawnLimiter.MakeCurrent();
-        sm.portalSummonSpawning = true;
-        AnimateSmallRaidText(ColorText("Demons sense the portal!", config.styles.inRaidRedColor));
-    }
-
-    static void UpdatePortalSummonSpawns(EnemySpawnManager sm) {
-        if (!sm.portalSummonSpawning) return;
-
-        sm.timeInPortalSummon += Time.deltaTime;
-        const float batchTime = 1f;
-        if (sm.portalSummonSpawnLimiter.TimeHasPassed(batchTime)) {
-            SpawnDueEvents(sm.portalSummonSpawnEvents, ref sm.portalSummonSpawnTimeIndex, sm.timeInPortalSummon, sm.spawnPattern.portalSummon.spawnCellRange, false);
-        }
-        if (!sm.portalSummonSpawnEvents.IndexInRange(sm.portalSummonSpawnTimeIndex)) {
-            sm.portalSummonSpawning = false;
-        }
     }
 
     static Limiter swarmSpawnLimiter;

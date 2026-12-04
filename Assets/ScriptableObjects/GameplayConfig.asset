@@ -42,8 +42,9 @@ MonoBehaviour:
   laneMaxAngle: 25
   laneFullStrengthDistance: 2
   laneWallCheckDistance: 0.3
+  showEnemyRingTint: 0
   portalSummonTime: 2.5
-  portalPostSummonDelay: 20
+  portalPostSummonDelay: 8
   portalActiveDuration: 25
   distancePerUnit: 0.32
   raidsPerTraderRestock: 3
