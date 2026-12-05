@@ -12,6 +12,8 @@ public static partial class Game {
         public Tween fadeOutTween;
         public float curRampBackUpSpeed;
     }
+    
+    static float CameraShakeStrength => cameraShakeStrengths[settings.curSettingsState.cameraShakeIndex];
 
     static void UpdateAimLookAhead() {
         return;
@@ -93,8 +95,6 @@ public static partial class Game {
             axis = direction.normalized,
         });
     }
-
-    static float CameraShakeStrength => cameraShakeStrengths[settings.curSettingsState.cameraShakeIndex];
 
     static void AddCameraShake(float jitter, float magnitude, float duration, float falloffScale) {
         if (CameraShakeStrength == 0f) return;

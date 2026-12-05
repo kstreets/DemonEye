@@ -24,10 +24,6 @@ public static partial class Game {
     }
 
     static void UpdateGameplayMusic() {
-        if (curRaid.mapInstance.isBossMap) {
-            return;
-        }
-        
         if (curRaid.state == RaidState.PostFinalWave) {
             if (curRaid.stateSwitchedThisFrame) {
                 StopMusic(MusicOption.Smooth);
@@ -76,7 +72,9 @@ public static partial class Game {
             }
         }
 
-        if (spawnManager.waveStartedThisFrame && !PlayingMusic) {
+        // The boss fight starts outside wave progression, so it's picked up by the raid going back to its final wave
+        bool bossFightStarted = curRaid.stateSwitchedThisFrame && curRaid.state == RaidState.FinalWave && spawnManager.OnBossWave;
+        if ((spawnManager.waveStartedThisFrame || bossFightStarted) && !PlayingMusic) {
             PlayMusic(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Smooth);
         }
         

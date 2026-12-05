@@ -50,34 +50,44 @@ public static partial class Game {
         AsyncOperation loadOperation = SceneManager.LoadSceneAsync(mapData.sceneReference, LoadSceneMode.Additive);
         if (loadOperation == null) return;
 
+        // Loaded with the raid map so teleporting to the boss doesn't hitch
+        BossFight bossFight = mapData.bossFight;
+        AsyncOperation bossLoadOperation = bossFight ? SceneManager.LoadSceneAsync(bossFight.sceneReference, LoadSceneMode.Additive) : null;
+
         curRaid.mapLoadingState = MapLoadingState.Loading;
         runner.StartCoroutine(WaitForSceneToLoad());
 
         IEnumerator WaitForSceneToLoad() {
-            while (!loadOperation.isDone) {
+            while (!loadOperation.isDone || (bossLoadOperation != null && !bossLoadOperation.isDone)) {
                 yield return null;
             }
             
             curRaid.mapLoadingState = MapLoadingState.Loaded;
             curRaid.map = mapData;
-
-            using var _ = ListPool<GameObject>.Get(out var loadedMapRoots);
-            
-            Scene loadedMapScene = SceneManager.GetSceneByName(mapData.sceneReference);
-            loadedMapScene.GetRootGameObjects(loadedMapRoots);
-            
-            foreach (GameObject root in loadedMapRoots) {
-                if (!root.TryGetComponent(out MapInstance map)) continue;
-                curRaid.mapInstance = map;
-                map.gameObject.SetActive(false);
-                break;
-            }
+            curRaid.mapInstance = FindMapInstance(mapData.sceneReference);
+            curRaid.bossMapInstance = bossFight ? FindMapInstance(bossFight.sceneReference) : null;
             
             WaterFeature.waterSettings = curRaid.map.waterSettings;
             RenderManager.SetFullscreenEnvironmentMaterial(mapData.environmentMaterial);
             
             states.gameStateMachine.SetStateIfNotCurrent(states.raid);
         }
+    }
+
+    // Deactivated until the raid (or the boss fight) starts on it
+    static MapInstance FindMapInstance(string sceneName) {
+        using var _ = ListPool<GameObject>.Get(out var roots);
+        SceneManager.GetSceneByName(sceneName).GetRootGameObjects(roots);
+        MapInstance map = null;
+        foreach (GameObject root in roots) {
+            if (root.TryGetComponent(out map)) break;
+        }
+        // The rest of the scene goes under the map instance, so toggling it shows or hides the whole map
+        foreach (GameObject root in roots) {
+            if (root != map.gameObject) root.transform.SetParent(map.transform, worldPositionStays: true);
+        }
+        map.gameObject.SetActive(false);
+        return map;
     }
     
     // Every frame so the tint can be tuned on the map asset during play
@@ -96,13 +106,17 @@ public static partial class Game {
 
         if (unloadOperation == null) return;
         
+        BossFight bossFight = curRaid.map.bossFight;
+        AsyncOperation bossUnloadOperation = bossFight ? SceneManager.UnloadSceneAsync(bossFight.sceneReference) : null;
+
         curRaid.mapLoadingState = MapLoadingState.Unloading;
         curRaid.map = null;
+        curRaid.bossMapInstance = null;
         
         runner.StartCoroutine(WaitForSceneToLoad());
 
         IEnumerator WaitForSceneToLoad() {
-            while (!unloadOperation.isDone) {
+            while (!unloadOperation.isDone || (bossUnloadOperation != null && !bossUnloadOperation.isDone)) {
                 yield return null;
             }
             curRaid.mapLoadingState = MapLoadingState.Unloaded;

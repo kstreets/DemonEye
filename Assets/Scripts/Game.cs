@@ -339,14 +339,7 @@ public static partial class Game {
         
         player.position = randomSpawnPos;
         player.gameObject.SetActive(false);
-        
-        Vector3 cameraWarpTarget = new(player.position.x, player.position.y, camera.cinemachine.transform.position.z);
-        camera.cinemachine.ForceCameraPosition(cameraWarpTarget, Quaternion.identity);
-        // Cinemachine only moves the main camera in its LateUpdate, until then on screen checks would use where it was before the raid
-        Transform mainCameraTrans = camera.main.transform;
-        mainCameraTrans.position = new(player.position.x, player.position.y, mainCameraTrans.position.z);
-        camera.cinemachine.Follow = player.trans;
-        ResetAimLookAhead();
+        WarpCameraToPlayer();
         
         ShowRaidUI();
         InitMapGrid();
@@ -361,9 +354,37 @@ public static partial class Game {
         thisFrame.flags |= FrameFlags.PostInitRaid;
     }
 
+    static void WarpCameraToPlayer() {
+        Vector3 cameraWarpTarget = new(player.position.x, player.position.y, camera.cinemachine.transform.position.z);
+        camera.cinemachine.ForceCameraPosition(cameraWarpTarget, Quaternion.identity);
+        // Cinemachine only moves the main camera in its LateUpdate, until then on screen checks would use where it was before
+        Transform mainCameraTrans = camera.main.transform;
+        mainCameraTrans.position = new(player.position.x, player.position.y, mainCameraTrans.position.z);
+        camera.cinemachine.Follow = player.trans;
+        ResetAimLookAhead();
+    }
+
+    // Swaps the raid map for the boss map. Whatever was left on the raid map is destroyed, so the boss map can sit anywhere
+    static void EnterBossMap() {
+        DeinitMapGrid();
+        curRaid.mapInstance.gameObject.SetActive(false);
+        curRaid.activeExitPortals.Clear();
+        entities.projectiles.Clear();
+        entities.soulTrackingProjectiles.Clear();
+        entities.hazards.Clear();
+        entities.soulDrops.Clear();
+        DestroyEntities(EntityLifetime.Level);
+
+        curRaid.mapInstance = curRaid.bossMapInstance;
+        curRaid.mapInstance.gameObject.SetActive(true);
+        player.position = curRaid.mapInstance.playerSpawn.position;
+        WarpCameraToPlayer();
+        InitMapGrid();
+        InitRaidBlood();
+        HideRaidMapUI();
+    }
+
     static void UpdateRaidState() {
-        if (curRaid.mapInstance.isBossMap) return;
-        
         RaidState prevState = curRaid.state;
         
         if (spawnManager.BeforeLastWave) {
@@ -385,7 +406,11 @@ public static partial class Game {
             PlayAudioClip(audio.nextWaveStingerClip, player.position, cannotInterrupt: true);
         }
 
-        if (curRaid.stateSwitchedThisFrame && curRaid.state == RaidState.PostFinalWave) {
+        bool bossFightNext = curRaid.map.bossFight && !curRaid.mapInstance.isBossMap;
+        if (curRaid.stateSwitchedThisFrame && curRaid.state == RaidState.PostFinalWave && bossFightNext) {
+            Tween.Delay(2f, AnimateBossMapTeleportSequence);
+        }
+        else if (curRaid.stateSwitchedThisFrame && curRaid.state == RaidState.PostFinalWave) {
             Tween.Delay(0.25f, static () => {
                 AnimateLargeRaidText(ColorText("Map Cleared!", config.styles.increaseDescColor), 1.8f);
                 bool spawnedOk = SpawnFinalExitPortal();
@@ -443,6 +468,35 @@ public static partial class Game {
         raidEnterSequence.Chain(Tween.Custom(camera.pixelPerfect.assetsPPU, camera.defaultPPU, 0.25f, ease: Ease.OutQuad, onValueChange: val => {
             camera.pixelPerfect.assetsPPU = (int)val;
         }));
+    }
+
+    static void AnimateBossMapTeleportSequence() {
+        ShakeCamera(10f, 0.05f, 0.9f);
+
+        Sequence sequence = Sequence.Create();
+        sequence.ChainDelay(0.9f);
+        sequence.ChainCallback(static () => {
+            Entity outTeleportFxEntity = SpawnEntityOneShot(entityPools.teleportOut, player.position, Quaternion.identity);
+            PlayAudioClip(audio.teleportOutClip, outTeleportFxEntity.position);
+            player.gameObject.SetActive(false);
+        });
+        sequence.ChainDelay(0.25f);
+
+        SetDeathWipe(1f, 0f);
+        sequence.Chain(TweenDeathWipeAlpha(0f, 1f, 0.5f, Ease.InCubic));
+        sequence.ChainCallback(EnterBossMap);
+        sequence.Chain(TweenDeathWipeAlpha(1f, 0f, 0.5f, Ease.OutCubic));
+
+        sequence.ChainCallback(static () => {
+            Entity inTeleportEntity = SpawnEntityOneShot(entityPools.teleportIn, OffsetY(player.position, -0.05f), Quaternion.identity);
+            PlayAudioClip(audio.teleportInClip, inTeleportEntity.position);
+        });
+        sequence.ChainDelay(0.35f);
+        sequence.ChainCallback(static () => player.gameObject.SetActive(true));
+        sequence.Chain(Tween.Scale(player.trans, 0f, 1f, 0.2f, Ease.InOutBack));
+
+        sequence.ChainDelay(0.5f);
+        sequence.ChainCallback(static () => BeginBossFight(curRaid.map.bossFight));
     }
 
     static void AnimateGameOverSequence(Action onCompleteCallback) {

@@ -82,7 +82,6 @@ public class RaidSpawnPattern : ScriptableObject {
     public List<EnemyRing> rings = new();
 
     public List<PhasePool> phasePools;
-    public BossPhase bossPhase;
     public Swarm swarm;
 
 
@@ -108,7 +107,7 @@ public class RaidSpawnPattern : ScriptableObject {
         
         if (swarm.pool != null) {
             swarm.pool.name = "Swarm";
-            int maxSwarmWave = bossPhase.raidBoss != null ? phasePools.Count - 1 : phasePools.Count;
+            int maxSwarmWave = phasePools.Count;
             if (swarm.waveRange.y > maxSwarmWave) {
                 swarm.waveRange.Clamp(Vector2Int.one, new(maxSwarmWave, maxSwarmWave));
             }
@@ -116,17 +115,9 @@ public class RaidSpawnPattern : ScriptableObject {
                 swarm.pool.variants[j].name = $"Variant {j}";
             }
         }
-        
-
-        bossPhase.name = "Boss Wave";
-        for (int j = 0; j < bossPhase.variants.Count; j++) {
-            bossPhase.variants[j].name = $"Variant {j}";
-        }
 
         // Nothing comes after the final wave so its max duration is unused
-        if (bossPhase.raidBoss == null) {
-            phasePools[^1].maxDuration = phasePools[^1].spawnDuration;
-        }
+        phasePools[^1].maxDuration = phasePools[^1].spawnDuration;
     }
 
 #endif

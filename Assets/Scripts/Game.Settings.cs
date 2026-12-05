@@ -28,10 +28,10 @@ public static partial class Game {
 
     static string[] fullScreenNames = new[] { "Exclusive Full Screen", "Full Screen Window", "Maximized", "Windowed" };
     static int[] fpsLimits = new[] { 60, 90, 120, 144, 165, -1 };
-    static string[] cameraShakeNames = new[] { "Normal", "Low", "Off" };
-    static float[] cameraShakeStrengths = new[] { 1f, 0.5f, 0f };
+    static string[] cameraShakeNames = new[] { "Off", "Low", "Normal", };
+    static float[] cameraShakeStrengths = new[] { 0f, 0.5f, 1f, };
     static List<Vector2Int> allScreenResolutions = new();
-    readonly static List<DisplayInfo> displayLayout = new();
+    static List<DisplayInfo> displayLayout = new();
     
     public static void OnAnySettingsChanged() {
         UpdateApplySettingsButtonState();
@@ -162,16 +162,13 @@ public static partial class Game {
                 settings.autoShoot.Display(i == 0 ? "Off" : "On");
                 settings.curSettingsState.autoShootIndex = i;
             });
+            
             settings.cameraShake.Init(cameraShakeNames.Length, loadedSettings?.cameraShakeIndex)
-            .OnDefault(() => 0)
+            .OnDefault(() => cameraShakeNames.Length - 1)
             .OnChange(i => {
                 settings.cameraShake.Display(cameraShakeNames[i]);
                 settings.curSettingsState.cameraShakeIndex = i;
             });
-            // settings.cameraDistance.Init(3).OnDefault(() => 0).OnChange(i => settings.cameraDistance.Display("Normal"));
-            // settings.showHoverHints.Init(2).OnDefault(() => 1).OnChange(i => settings.showHoverHints.Display(i == 0 ? "Off" : "On"));
-            // settings.itemPopupDelay.Init(3).OnDefault(() => 0).OnChange(i => settings.itemPopupDelay.Display("Normal"));
-            // settings.uncMode.Init(2).OnDefault(() => 0).OnChange(i => settings.uncMode.Display(i == 0 ? "Off" : "On"));
         }
         
         ApplySettings();

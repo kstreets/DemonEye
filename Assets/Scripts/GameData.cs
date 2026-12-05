@@ -740,7 +740,8 @@ public class GameData {
         public bool stateSwitchedThisFrame;
         
         public MapData map;
-        public MapInstance mapInstance;
+        public MapInstance mapInstance; // Swapped to the boss map instance once the player teleports there
+        public MapInstance bossMapInstance;
         public MapLoadingState mapLoadingState;
         
         public Vector2 lastPlayerGridPos;

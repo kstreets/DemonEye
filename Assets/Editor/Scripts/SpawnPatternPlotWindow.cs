@@ -33,7 +33,6 @@ public class SpawnPatternPlotWindow : EditorWindow {
     private struct Dot {
         public int column;
         public int variantIndex;
-        public bool isBoss;
         public int basePower;
         public float spawnDuration;
         public float multiplier;
@@ -106,28 +105,21 @@ public class SpawnPatternPlotWindow : EditorWindow {
         }
     }
 
-    // One column per wave, with the boss wave last
+    // One column per wave
     private int GatherDots() {
         dots.Clear();
-        EnemyData raidBoss = pattern.bossPhase.raidBoss;
 
-        // Waves with no spawn duration set (like a boss wave that only has the boss) are left out of the average
+        // Waves with no spawn duration set are left out of the average
         float totalDuration = 0f;
         int durationCount = 0;
         foreach (RaidSpawnPattern.PhasePool pool in pattern.phasePools) {
             AddDuration(pool);
-        }
-        if (raidBoss != null) {
-            AddDuration(pattern.bossPhase);
         }
         averageSpawnDuration = durationCount > 0 ? totalDuration / durationCount : 0f;
 
         maxVariantCount = 0;
         foreach (RaidSpawnPattern.PhasePool pool in pattern.phasePools) {
             maxVariantCount = Mathf.Max(maxVariantCount, pool.variants.Count);
-        }
-        if (raidBoss != null) {
-            maxVariantCount = Mathf.Max(maxVariantCount, pattern.bossPhase.variants.Count, 1);
         }
         // A pattern with fewer variants than the last one shown starts back at 0
         if (shownVariant >= maxVariantCount) {
@@ -142,36 +134,24 @@ public class SpawnPatternPlotWindow : EditorWindow {
 
         int column = 0;
         foreach (RaidSpawnPattern.PhasePool pool in pattern.phasePools) {
-            AddVariantDots(pool, column++, isBoss: false, extraPower: 0);
-        }
-        if (raidBoss != null) {
-            AddVariantDots(pattern.bossPhase, column++, isBoss: true, extraPower: raidBoss.health);
+            AddVariantDots(pool, column++);
         }
         return column;
     }
 
-    private void AddVariantDots(RaidSpawnPattern.PhasePool pool, int column, bool isBoss, int extraPower) {
+    private void AddVariantDots(RaidSpawnPattern.PhasePool pool, int column) {
         // A wave with no spawn duration set can't be compared, so it stays at its base
         float multiplier = pool.spawnDuration > 0f ? averageSpawnDuration / pool.spawnDuration : 1f;
-
-        // A boss wave with no trash variants still gets the boss on its own, whichever variant is shown
-        if (isBoss && pool.variants.Count == 0) {
-            dots.Add(new() {
-                column = column, variantIndex = -1, isBoss = true,
-                basePower = extraPower, spawnDuration = pool.spawnDuration, multiplier = multiplier,
-            });
-            return;
-        }
         if (shownVariant >= pool.variants.Count) return;
 
-        int power = extraPower;
+        int power = 0;
         foreach (RaidSpawnPattern.EnemyBatch batch in pool.variants[shownVariant].enemyBatches) {
             if (batch.enemyData != null) {
                 power += batch.enemyCount * batch.enemyData.health;
             }
         }
         dots.Add(new() {
-            column = column, variantIndex = shownVariant, isBoss = isBoss,
+            column = column, variantIndex = shownVariant,
             basePower = power, spawnDuration = pool.spawnDuration, multiplier = multiplier,
         });
     }
@@ -224,12 +204,9 @@ public class SpawnPatternPlotWindow : EditorWindow {
             GUI.Label(new Rect(area.x, y - 9f, left - 8f, 18f), (yMax * i / lineCount).ToString("N0"), rightLabel);
         }
 
-        bool hasBoss = pattern.bossPhase.raidBoss != null;
         float columnWidth = plot.width / columnCount;
         for (int c = 0; c < columnCount; c++) {
-            bool bossColumn = hasBoss && c == columnCount - 1;
-            string label = bossColumn ? $"{c + 1} (Boss)" : (c + 1).ToString();
-            GUI.Label(new Rect(plot.x + columnWidth * c, plot.yMax + 4f, columnWidth, 16f), label, centerLabel);
+            GUI.Label(new Rect(plot.x + columnWidth * c, plot.yMax + 4f, columnWidth, 16f), (c + 1).ToString(), centerLabel);
         }
         GUI.Label(new Rect(plot.x, plot.yMax + 20f, plot.width, 16f), "Wave", centerLabel);
         GUI.Label(new Rect(area.x, area.y, left, 12f), "Total health", EditorStyles.miniLabel);
@@ -268,9 +245,7 @@ public class SpawnPatternPlotWindow : EditorWindow {
         }
 
         if (hovered is Dot h) {
-            string wave = h.isBoss ? "Boss wave" : $"Wave {h.column + 1}";
-            string variant = h.variantIndex >= 0 ? $", variant {h.variantIndex}" : "";
-            GUIContent content = new($"{wave}{variant}\nBase {h.basePower:N0} health\n" +
+            GUIContent content = new($"Wave {h.column + 1}, variant {h.variantIndex}\nBase {h.basePower:N0} health\n" +
                                      $"Spawns over {h.spawnDuration:0.#}s, ×{h.multiplier:0.00}\nFinal {h.FinalPower:N0}");
             Vector2 size = EditorStyles.helpBox.CalcSize(content);
             float tooltipX = Mathf.Min(hoveredPos.x + 10f, area.xMax - size.x);
@@ -294,30 +269,24 @@ public class SpawnPatternPlotWindow : EditorWindow {
         serialized ??= new(pattern);
 
         SerializedProperty pools = serialized.FindProperty(nameof(RaidSpawnPattern.phasePools));
-        SerializedProperty bossPhase = serialized.FindProperty(nameof(RaidSpawnPattern.bossPhase));
 
-        pools.isExpanded = !dot.isBoss;
+        pools.isExpanded = true;
         for (int i = 0; i < pools.arraySize; i++) {
-            pools.GetArrayElementAtIndex(i).isExpanded = !dot.isBoss && i == dot.column;
+            pools.GetArrayElementAtIndex(i).isExpanded = i == dot.column;
         }
-        bossPhase.isExpanded = dot.isBoss;
-        SerializedProperty variants = (dot.isBoss ? bossPhase : pools.GetArrayElementAtIndex(dot.column)).FindPropertyRelative("variants");
+        SerializedProperty variants = pools.GetArrayElementAtIndex(dot.column).FindPropertyRelative("variants");
         variants.isExpanded = true;
-        if (dot.variantIndex >= 0) {
-            variants.GetArrayElementAtIndex(dot.variantIndex).isExpanded = true;
-        }
+        variants.GetArrayElementAtIndex(dot.variantIndex).isExpanded = true;
 
         // Everything above the wave: the fields before it, then the list header and the folded waves before it
         float spacing = EditorGUIUtility.standardVerticalSpacing;
         float offset = 0f;
         SerializedProperty property = serialized.GetIterator();
         property.NextVisible(true); // The script field
-        while (property.NextVisible(false) && property.name != (dot.isBoss ? bossPhase.name : pools.name)) {
+        while (property.NextVisible(false) && property.name != pools.name) {
             offset += EditorGUI.GetPropertyHeight(property, true) + spacing;
         }
-        if (!dot.isBoss) {
-            offset += (EditorGUIUtility.singleLineHeight + spacing) * (dot.column + 1);
-        }
+        offset += (EditorGUIUtility.singleLineHeight + spacing) * (dot.column + 1);
 
         // When the pattern was already selected its Inspector exists now, otherwise it's built before the delay call
         ScrollInspector(offset);

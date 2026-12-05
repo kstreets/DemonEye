@@ -14,7 +14,7 @@ public static partial class Game {
     }
 
     public static void OnGUI() {
-        if (!showWaveDebugOverlay || states.gameStateMachine.CurState != states.raid || curRaid.mapInstance.isBossMap) return;
+        if (!showWaveDebugOverlay || states.gameStateMachine.CurState != states.raid) return;
 
         waveDebugStyle ??= new GUIStyle(GUI.skin.box) {
             fontSize = 18,

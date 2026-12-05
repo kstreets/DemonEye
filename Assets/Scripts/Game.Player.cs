@@ -422,7 +422,7 @@ public static partial class Game {
         ShootProjectile(aimDir, isMainProjectile: true, damageMulti: mainShotDamageMulti);
         SpawnEntityOneShot(entityPools.muzzleFlash, GetPlayerEyePos(), LookRotation(aimDir), player.trans);
         EmitBarrelSmoke(GetPlayerEyePos(), aimDir);
-        ShakeCameraDirectional(aimDir, frequency: 20f, magnitude: 0.01f, duration: 0.12f);
+        ShakeCameraDirectional(aimDir, frequency: 6f, magnitude: 0.01f, duration: 0.15f);
 
         if (demonEye.equiped.cannonShot.TryGetValue(out var cannonShot)) {
             TriggerCannonShockwave(GetPlayerEyePos(), cannonShot);

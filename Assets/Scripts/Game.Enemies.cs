@@ -1434,7 +1434,6 @@ public static partial class Game {
         spawnManager.swarmState = SwarmState.None;
         spawnManager.swarmStartedThisFrame = false;
         spawnManager.swarmWarningStartedThisFrame = false;
-        if (curRaid.mapInstance.isBossMap) return;
 
         spawnManager.spawnEvents.Clear();
         spawnManager.spawnPattern = pattern;
@@ -1464,17 +1463,29 @@ public static partial class Game {
 
         spawnManager.phases.Clear();
         spawnManager.phases.AddRange(pattern.phasePools);
-        if (pattern.bossPhase.raidBoss != null) {
-            spawnManager.phases.Add(pattern.bossPhase);
-        }
-
-        spawnManager.chosenVarientIndices.Clear();
-        foreach (RaidSpawnPattern.Phase phase in spawnManager.phases) {
-            int randomVarientIndex = phase is RaidSpawnPattern.PhasePool pool ? Random.Range(0, pool.variants.Count) : -1;
-            spawnManager.chosenVarientIndices.Add(randomVarientIndex);
-        }
+        RollVariants(spawnManager);
 
         RollSwarm(spawnManager, pattern);
+    }
+
+    static void RollVariants(EnemySpawnManager sm) {
+        sm.chosenVarientIndices.Clear();
+        foreach (RaidSpawnPattern.Phase phase in sm.phases) {
+            int randomVarientIndex = phase is RaidSpawnPattern.PhasePool pool ? Random.Range(0, pool.variants.Count) : -1;
+            sm.chosenVarientIndices.Add(randomVarientIndex);
+        }
+    }
+
+    // The boss wave replaces the raid's waves once the player is on the boss map
+    static void BeginBossFight(BossFight fight) {
+        EnemySpawnManager sm = spawnManager;
+        sm.phases.Clear();
+        sm.phases.Add(fight.wave);
+        RollVariants(sm);
+        sm.curPhaseIndex = 0;
+        sm.timeInCurPhase = 0f;
+        QueueBossTrashRefill(sm, fight.wave);
+        SpawnRaidBoss(fight.wave, curRaid.mapInstance.bossSpawn.position);
     }
     
     // Picks the wave the swarm warning shows up in, and when during that wave's spawning it does
@@ -1572,19 +1583,10 @@ public static partial class Game {
         if (startNextWave && !sm.OnLastWave) {
             sm.curPhaseIndex++;
             sm.waveStartedThisFrame = true;
-            switch (sm.CurPhase) {
-                case RaidSpawnPattern.BossPhase bossPhase:
-                    sm.timeInCurPhase = 0f;
-                    QueueBossTrashRefill(sm, bossPhase);
-                    SpawnRaidBoss(bossPhase);
-                    break;
-                case RaidSpawnPattern.PhasePool phasePool:
-                    // sm.startNextWaveDelay = sm.CurEarlyDelay;
-                    sm.startNextWaveDelay = 0f;
-                    sm.timeAddedThroughActions = 0f;
-                    BeginSpawningVariant(sm, phasePool, sm.CurVariant);
-                    break;
-            }
+            // sm.startNextWaveDelay = sm.CurEarlyDelay;
+            sm.startNextWaveDelay = 0f;
+            sm.timeAddedThroughActions = 0f;
+            BeginSpawningVariant(sm, sm.CurPhasePool, sm.CurVariant);
         }
     }
 
@@ -1678,14 +1680,11 @@ public static partial class Game {
         return count;
     }
 
-    static void SpawnRaidBoss(RaidSpawnPattern.BossPhase bossPhase) {
-        Vector2Int spawnCellRange = bossPhase.spawnCellRange;
-        Vector2 randomSpawnPos = curRaid.mapInstance.grid.GetSpawnPosition(player.position, spawnCellRange.x, spawnCellRange.y, false, GatherEnemyPositions());
-
+    static void SpawnRaidBoss(RaidSpawnPattern.BossPhase bossPhase, Vector2 spawnPos) {
         EnemyData bossEnemy = bossPhase.raidBoss;
         Enemy enemy = bossEnemy.type switch {
-            EnemyData.EnemyType.FireBoss => SpawnEntity<FireBoss>(bossEnemy.enemyPrefab, randomSpawnPos, Quaternion.identity, data: bossEnemy),
-            EnemyData.EnemyType.SulfurBoss => SpawnEntity<SulfurBoss>(bossEnemy.enemyPrefab, randomSpawnPos, Quaternion.identity, data: bossEnemy),
+            EnemyData.EnemyType.FireBoss => SpawnEntity<FireBoss>(bossEnemy.enemyPrefab, spawnPos, Quaternion.identity, data: bossEnemy),
+            EnemyData.EnemyType.SulfurBoss => SpawnEntity<SulfurBoss>(bossEnemy.enemyPrefab, spawnPos, Quaternion.identity, data: bossEnemy),
             _ => throw new ArgumentOutOfRangeException(),
         };
         entities.boss = enemy;

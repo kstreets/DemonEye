@@ -9,6 +9,8 @@ public class MapData : UuidScriptableObject {
     public string displayName;
     public string sceneReference;
     public RaidSpawnPattern spawning;
+    [Tooltip("Played on its own map after the last wave is cleared. Empty means the raid ends with an exit portal")]
+    public BossFight bossFight;
     public MapWaterSettings waterSettings;
     public Texture2D minimapTexture;
     public Material environmentMaterial;

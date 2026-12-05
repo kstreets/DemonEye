@@ -228,6 +228,15 @@ public static partial class Game {
         }
     }
 
+    // The boss map has no waves or exit portals to find, and no minimap
+    static void HideRaidMapUI() {
+        waveTextSequence.Stop();
+        raidInfo.waveText.gameObject.SetActive(false);
+        foundExitPortalSequence.Stop();
+        raidInfo.foundExitPortalText.gameObject.SetActive(false);
+        ui.minimap.gameObject.SetActive(false);
+    }
+
     static void CloseRaidUI() {
         UpdateRaidInventoryPanelHeights();
         HideInventoryItemPopup(); 
@@ -537,11 +546,11 @@ public static partial class Game {
                 displayedWaveNumber = spawnManager.CurWaveNumber;
             }
             else if (curRaid.state == RaidState.FinalWave) {
-                AnimateWaveTextChange("Final Wave");
                 if (spawnManager.OnBossWave) {
                     AnimateInBossHealthBar();
                 }
                 else {
+                    AnimateWaveTextChange("Final Wave");
                     AnimateSmallRaidText(ColorText("Final Wave", config.styles.inRaidRedColor));
                 }
             }
