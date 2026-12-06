@@ -1,8 +1,8 @@
 using UnityEngine;
 using static Game;
 
-[CreateAssetMenu(menuName = "Scriptable Objects/Augments/VoidStep")]
-public class VoidStepAugment : Augment {
+[CreateAssetMenu(menuName = "Scriptable Objects/Augments/BloodStep")]
+public class BloodStepAugment : Augment {
 
     public struct InstanceData {
         public float damageMulti;

@@ -158,7 +158,7 @@ MonoBehaviour:
     spawnDuration: 30
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 18, y: 28}
-    reteleportCount: 6
+    reteleportCount: 9
     reteleportInterval: 1
     spawnRateCurve:
       serializedVersion: 2
@@ -203,7 +203,7 @@ MonoBehaviour:
     spawnDuration: 30
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 18, y: 28}
-    reteleportCount: 6
+    reteleportCount: 12
     reteleportInterval: 1
     spawnRateCurve:
       serializedVersion: 2
@@ -242,7 +242,7 @@ MonoBehaviour:
     spawnDuration: 28
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 18, y: 28}
-    reteleportCount: 6
+    reteleportCount: 14
     reteleportInterval: 1
     spawnRateCurve:
       serializedVersion: 2
@@ -281,7 +281,7 @@ MonoBehaviour:
     musicIntensity: 2
     maxDuration: 48
     spawnDuration: 30
-    startNextPhaseEarlyDelay: 12
+    startNextPhaseEarlyDelay: 16
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 8
     reteleportInterval: 1
@@ -320,11 +320,11 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
   - name: Wave 8
     musicIntensity: 2
-    maxDuration: 60
+    maxDuration: 48
     spawnDuration: 48
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 18, y: 28}
-    reteleportCount: 8
+    reteleportCount: 16
     reteleportInterval: 1
     spawnRateCurve:
       serializedVersion: 2
@@ -361,47 +361,6 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
       - enemyCount: 144
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-  bossPhase:
-    name: Boss Wave
-    musicIntensity: 2
-    maxDuration: 0
-    spawnDuration: 0
-    startNextPhaseEarlyDelay: 0
-    spawnCellRange: {x: 11, y: 13}
-    reteleportCount: 0
-    reteleportInterval: 0
-    spawnRateCurve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 34
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 34
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    variants:
-    - name: Variant 0
-      enemyBatches:
-      - enemyCount: 15
-        enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-    trashRefillAtPercentage: 0.552
-    minTrashRefillDelay: 20
-    raidBoss: {fileID: 11400000, guid: eb8efa5281fc3a5449138b200351962b, type: 2}
   swarm:
     chance: 0
     waveRange: {x: 3, y: 5}

@@ -94,7 +94,8 @@ public static partial class Game {
                 EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Use Portal");
                 if (inputs.interact.WasPressedThisFrame()) {
                     portal.OnPlayerTook();
-                    bool winExit = curRaid.state == RaidState.PostFinalWave;
+                    sequences.bossTeleportSequence.Stop();
+                    bool winExit = curRaid.state == RaidState.PostFinalWave && !BossFightPending;
                     states.gameStateMachine.SetStateIfNotCurrent(winExit ? states.winExit : states.earlyExit);
                     thisFrame.flags |= winExit ? GameData.FrameFlags.ExitTaken : GameData.FrameFlags.EarlyExitTaken;
                 }
@@ -105,7 +106,8 @@ public static partial class Game {
             EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Use Portal");
             if (inputs.interact.WasPressedThisFrame()) {
                 col.transform.GetComponent<SummonedPortal>().Close(activeStateOnComplete: false);
-                bool winExit = curRaid.state == RaidState.PostFinalWave;
+                sequences.bossTeleportSequence.Stop();
+                bool winExit = curRaid.state == RaidState.PostFinalWave && !BossFightPending;
                 states.gameStateMachine.SetStateIfNotCurrent(winExit ? states.winExit : states.earlyExit);
                 thisFrame.flags |= winExit ? GameData.FrameFlags.ExitTaken : GameData.FrameFlags.EarlyExitTaken;
             }

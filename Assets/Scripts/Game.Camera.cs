@@ -17,7 +17,7 @@ public static partial class Game {
 
     static void UpdateAimLookAhead() {
         return;
-        bool overridingSequenceOccuring = raidEnterSequence.isAlive || camera.lookAhead.fadeOutTween.isAlive || cutscene.playing;
+        bool overridingSequenceOccuring = sequences.raidEnterSequence.isAlive || camera.lookAhead.fadeOutTween.isAlive || cutscene.playing;
         if (overridingSequenceOccuring && !MenuNavigationNeeded) {
             camera.lookAhead.curRampBackUpSpeed = 0f;
             return;

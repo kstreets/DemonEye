@@ -51,5 +51,7 @@ MonoBehaviour:
   weight: 0
   description: 
   placeholderSprite: {fileID: 1914876813, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
+  probability: 0.5
   damageMulti: 0.15
   bleedInterval: 0.5
+  baseMaxStacks: 3

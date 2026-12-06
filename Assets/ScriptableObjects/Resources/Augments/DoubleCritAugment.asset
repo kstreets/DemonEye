@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoubleCritAugment
   uuid: -577300191
   derivedFrom: {fileID: 11400000, guid: ba0965bc93d7d704f8f3e330886c9c1d, type: 2}
-  rarity: 1
+  rarity: 2
   additionalBuyPricePercentage: 1.83
   mapSpawning:
     spawnsOnAll: 0

@@ -51,12 +51,11 @@ public static partial class Game {
         public PlagueAugment.InstanceData? plagueAugment;
         public ToxicBlastAugment.InstanceData? toxicBlastAugment;
         public HeavyImpactAugment.InstanceData? heavyImpactAugment;
-        public BloodthirstAugment.InstanceData? bloodthirstAugment;
         public ExecutionerAugment.InstanceData? executionerAugment;
         public SoulHarvestAugment.InstanceData? soulHarvestAugment;
         public HungrySoulsAugment.InstanceData? hungrySoulsAugment;
         public OverdriveAugment.InstanceData? overdriveAugment;
-        public VoidStepAugment.InstanceData? voidStepAugment;
+        public BloodStepAugment.InstanceData? voidStepAugment;
         public SplinterAugment.InstanceData? splinterAugment;
         public SeekingBounceAugment.InstanceData? seekingBounceAugment;
         

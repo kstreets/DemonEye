@@ -1307,6 +1307,11 @@ public static partial class Game {
             _                => EnemyAnimations.attackSide,
         };
     }
+    
+    static void SetFacingTowardsPlayer(Enemy enemy) {
+        CardinalDir dir = CardinalDirFromVector(player.position - enemy.position);
+        SetFacing(enemy, dir);
+    }
 
     static void SetFacing(Enemy enemy, CardinalDir dir) {
         enemy.graphicalDir = dir switch {
@@ -1477,15 +1482,15 @@ public static partial class Game {
     }
 
     // The boss wave replaces the raid's waves once the player is on the boss map
-    static void BeginBossFight(BossFight fight) {
+    static void BeginBossFight(BossFight bossFight) {
         EnemySpawnManager sm = spawnManager;
         sm.phases.Clear();
-        sm.phases.Add(fight.wave);
+        sm.phases.Add(bossFight.wave);
         RollVariants(sm);
         sm.curPhaseIndex = 0;
         sm.timeInCurPhase = 0f;
-        QueueBossTrashRefill(sm, fight.wave);
-        SpawnRaidBoss(fight.wave, curRaid.mapInstance.bossSpawn.position);
+        QueueBossTrashRefill(sm, bossFight.wave);
+        SpawnRaidBoss(bossFight.wave, curRaid.mapInstance.bossSpawn.position);
     }
     
     // Picks the wave the swarm warning shows up in, and when during that wave's spawning it does
@@ -1687,6 +1692,7 @@ public static partial class Game {
             EnemyData.EnemyType.SulfurBoss => SpawnEntity<SulfurBoss>(bossEnemy.enemyPrefab, spawnPos, Quaternion.identity, data: bossEnemy),
             _ => throw new ArgumentOutOfRangeException(),
         };
+        SetFacingTowardsPlayer(enemy);
         entities.boss = enemy;
     }
 

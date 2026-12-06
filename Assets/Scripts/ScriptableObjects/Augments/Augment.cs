@@ -51,6 +51,10 @@ public class Augment : UuidScriptableObject, IEyeUpgrade {
     
 #if UNITY_EDITOR
     
+    void OnValidate() {
+        if (derivedFrom && rarity < derivedFrom.rarity) rarity = derivedFrom.rarity;
+    }
+    
     [Button]
     void AddToStash() {
         if (!Application.isPlaying) {

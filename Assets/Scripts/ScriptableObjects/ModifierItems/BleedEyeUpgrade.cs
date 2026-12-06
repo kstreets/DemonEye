@@ -13,6 +13,7 @@ public class BleedEyeUpgrade : EyeUpgrade {
         public int maxStacks;
     }
 
+    public float probability;
     public float damageMulti;
     public float bleedInterval;
     public int baseMaxStacks = 3;
@@ -27,7 +28,10 @@ public class BleedEyeUpgrade : EyeUpgrade {
             bleed.stacks = Mathf.Min(bleed.stacks + 1, bleed.maxStacks);
             return;
         }
-
+        
+        probability = GetProbability(stackCount);
+        if (!RollProbability(probability)) return;
+        
         InstanceData instance = new() {
             damageMultiplier = GetBleedDamageMultiplier(stackCount),
             bleedInterval = bleedInterval,
@@ -40,10 +44,13 @@ public class BleedEyeUpgrade : EyeUpgrade {
     }
 
     protected override string GetUpgradeDescription(int stackCount) {
-        return $"{DisplayProb(1f)} chance to inflict bleed, causing {DisplayMultiplier(GetBleedDamageMultiplier(stackCount))} damage initially and per bleed tick ({DisplaySeconds(bleedInterval)}). " +
-               $"Each hit adds a stack, up to {GetMaxStacks(stackCount)}, and every stack bleeds";
+        return $"{DisplayProb(GetProbability(stackCount))} chance to inflict bleed, dealing {DisplayMultiplier(GetBleedDamageMultiplier(stackCount))} damage per tick, stacking up to {DisplayNumber(GetMaxStacks(stackCount))} times";
     }
 
+    float GetProbability(int stackCount) {
+        return TaperFloat(probability, stackCount, 0.35f);
+    }
+    
     float GetBleedDamageMultiplier(int stackCount) {
         return TaperFloat(damageMulti, stackCount, 0.8f);
     }

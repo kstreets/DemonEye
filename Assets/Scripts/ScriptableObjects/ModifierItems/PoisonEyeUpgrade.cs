@@ -27,7 +27,7 @@ public class PoisonEyeUpgrade : EyeUpgrade {
 
     protected override string GetUpgradeDescription(int stackCount) {
         return $"{DisplayProb(GetProbability(stackCount))} chance for a projectile to poison an enemy, " +
-               $"dealing {DisplayMultiplier(GetDamageMulti(stackCount))} damage to enemies over {DisplayProb(minHealthPercentForMulti)} health.";
+               $"dealing {DisplayMultiplier(GetDamageMulti(stackCount))} damage to enemies over {DisplayProb(minHealthPercentForMulti)} health";
     }
 
     float GetProbability(int stackCount) {

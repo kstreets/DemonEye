@@ -69,7 +69,7 @@ public static partial class Game {
         Graphics.ExecuteCommandBuffer(cmd);
     }
 
-    static void DeinitRaidBlood() {
+    static void ClearRaidBlood() {
         blood.pendingStamps.Clear();
         blood.overlay.gameObject.SetActive(false);
     }

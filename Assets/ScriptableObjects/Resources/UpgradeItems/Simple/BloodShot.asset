@@ -42,7 +42,7 @@ MonoBehaviour:
   modifiesStats: 1
   critChance: 0
   critMultiplier: 0
-  damageMultiplier: 0.25
+  damageMultiplier: 0.15
   fireratePercentage: 0
   projectileCount: 0
   rangePercentage: 0

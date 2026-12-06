@@ -10,7 +10,7 @@ public static partial class Game {
     
     public struct DamagingData {
         public int consecutiveCriticalHits;
-        public float lastDoubleCritActivationTime;
+        public bool doubleCritPrimed; // The next hit after 2 critical strikes in a row gets the double crit multiplier
     }
 
     static void DamageEnemyAfterDelay(Enemy enemy, int damage, bool isCriticalStrike, float delay) {
@@ -346,14 +346,15 @@ public static partial class Game {
             }
             
             ref int consecutiveCriticalHits = ref curRaid.data.damaging.consecutiveCriticalHits;
-            ref float lastDoubleCritActivationTime = ref curRaid.data.damaging.lastDoubleCritActivationTime;
+            ref bool doubleCritPrimed = ref curRaid.data.damaging.doubleCritPrimed;
             
             if (demonEye.equiped.doubleCritAugment.TryGetValue(out var doubleCrit)) {
-                if (consecutiveCriticalHits > 0 && consecutiveCriticalHits % 2 == 0) {
-                    lastDoubleCritActivationTime = Time.time;
-                }
-                if (Time.time - lastDoubleCritActivationTime <= doubleCrit.multiplierDuration) {
+                if (doubleCritPrimed) {
                     damageMultiplier *= doubleCrit.damageMulti;
+                    doubleCritPrimed = false;
+                }
+                if (consecutiveCriticalHits > 0 && consecutiveCriticalHits % 2 == 0) {
+                    doubleCritPrimed = true;
                 }
             }
         }

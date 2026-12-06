@@ -598,7 +598,7 @@ public static partial class Game {
     // Exit portals show up on the minimap once the player has had them on screen
     static void UpdateFoundExitPortals() {
         // The camera is still settling on the player during the teleport in, so nothing can be found yet
-        bool canFindPortals = !raidEnterSequence.isAlive;
+        bool canFindPortals = !sequences.raidEnterSequence.isAlive;
 
         foundExitPortalPositions.Clear();
         foreach (Portal portal in curRaid.activeExitPortals) {
@@ -606,9 +606,6 @@ public static partial class Game {
             if (canFindPortals && !portal.found && IsOnScreen(portal.transform.position)) {
                 portal.found = true;
                 AnimateFoundExitPortalText();
-                // TEMP: tracking down portals being found on spawn in the Outskirts
-                Debug.Log($"[PortalFound] frame={Time.frameCount} time={Time.time:0.00} " +
-                          $"cam={camera.main.transform.position} ortho={camera.main.orthographicSize:0.00} player={player.position} portal={portal.transform.position}");
             }
             if (portal.found) {
                 foundExitPortalPositions.Add(portal.transform.position);

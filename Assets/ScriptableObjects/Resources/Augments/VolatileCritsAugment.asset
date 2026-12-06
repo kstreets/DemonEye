@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VolatileCritsAugment
   uuid: -713553383
   derivedFrom: {fileID: 11400000, guid: 3505426df7dc8164caf246c28362eb53, type: 2}
-  rarity: 1
+  rarity: 4
   additionalBuyPricePercentage: 1.41
   mapSpawning:
     spawnsOnAll: 0
-    firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}
+    firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
     spawnsOnMaps: []
   traderSpawning:
     levelRequired: 3

@@ -14,6 +14,7 @@ public static partial class Game {
         public CapsuleCollider2D hurtCollider;
         public Vector3 velocity;
         public Vector3 predictedVelocity;
+        public bool updatePaused;
         
         public int nextIdleAnimHash;
         public int nextIdleDir;
@@ -189,9 +190,6 @@ public static partial class Game {
         if (killedByExplosion && eye.explosion.HasValue && eye.chainReactionAugment.TryGetValue(out var chainReaction) && RollProbability(chainReaction.probability)) {
             Explode(eye, enemy.position);
         }
-        if (eye.bloodthirstAugment.TryGetValue(out var bloodthirst)) {
-            HealPlayer(bloodthirst.healingPerKill);
-        }
         if (enemy.poison.HasValue && eye.plagueAugment.TryGetValue(out var plague)) {
             int plagueDamage = Mathf.RoundToInt(GetBaseDamage() * plague.damageMulti);
             SpawnHazard(entityPools.poisonPool, enemy.position, plagueDamage, Masks.EnemyMask, plague.duration, plague.tickInterval);
@@ -238,7 +236,7 @@ public static partial class Game {
     }
 
     static void UpdatePlayer() {
-        if (raidEnterSequence.isAlive) return;
+        if (player.updatePaused) return;
         
         if (player.bleeding && player.bleedLimiter.TimeHasPassed(3.5f)) {
             // Bleeding never takes the player below the auto stop threshold, so it can't kill them
