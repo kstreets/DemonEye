@@ -441,8 +441,9 @@ public static partial class Game {
     }
 
     static void ScatterAimForProjectiles(Vector2 aimDir, float spreadAngle, int count, ref List<Vector2> scatterDirections) {
-        float angleStep = spreadAngle / count;
-        float curAngle = -(spreadAngle / 2f);
+        // Edge to edge across the spread, centered on the aim
+        float angleStep = count > 1 ? spreadAngle / (count - 1) : 0f;
+        float curAngle = -angleStep * (count - 1) / 2f;
         for (int i = 0; i < count; i++) {
             Vector2 dir = Quaternion.AngleAxis(curAngle, Vector3.forward) * aimDir;
             curAngle += angleStep;

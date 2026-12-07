@@ -395,8 +395,9 @@ public static partial class Game {
 
     static void HandleInventoryVisibility() {
         if (!InRaid || !inputs.inventory.WasPressedThisFrame()) return;
+        
         // Global action, so it's still active behind popups
-        if (RaidFrozen || ui.messagePopup.IsShowing) return;
+        if (RaidFrozen || player.paused || ui.messagePopup.IsShowing) return;
 
         // On controller the inventory button also splits stacks, so it only opens the inventory and escape closes it
         if (UsingController && PlayerInventoryIsOpen) return;

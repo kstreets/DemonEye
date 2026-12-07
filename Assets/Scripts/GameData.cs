@@ -743,7 +743,8 @@ public class GameData {
         public MapInstance mapInstance; // Swapped to the boss map instance once the player teleports there
         public MapInstance bossMapInstance;
         public MapLoadingState mapLoadingState;
-        
+        public bool skipToBossFight; // For testing, set before the raid loads
+
         public Vector2 lastPlayerGridPos;
         public Limiter flowFieldLimiter;
         

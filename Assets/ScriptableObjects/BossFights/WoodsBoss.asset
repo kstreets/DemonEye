@@ -17,9 +17,9 @@ MonoBehaviour:
     name: Boss Wave
     musicIntensity: 3
     maxDuration: 0
-    spawnDuration: 0
+    spawnDuration: 10
     startNextPhaseEarlyDelay: 0
-    spawnCellRange: {x: 11, y: 13}
+    spawnCellRange: {x: 15, y: 19}
     reteleportCount: 0
     reteleportInterval: 0
     spawnRateCurve:
@@ -49,10 +49,10 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 10
+      - enemyCount: 8
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
       - enemyCount: 4
         enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
-    trashRefillAtPercentage: 0.552
+    trashRefillAtPercentage: 0.3
     minTrashRefillDelay: 20
     raidBoss: {fileID: 11400000, guid: eb8efa5281fc3a5449138b200351962b, type: 2}

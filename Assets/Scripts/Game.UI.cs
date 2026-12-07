@@ -546,13 +546,11 @@ public static partial class Game {
                 displayedWaveNumber = spawnManager.CurWaveNumber;
             }
             else if (curRaid.state == RaidState.FinalWave) {
-                if (spawnManager.OnBossWave) {
-                    AnimateInBossHealthBar();
-                }
-                else {
-                    AnimateWaveTextChange("Final Wave");
-                    AnimateSmallRaidText(ColorText("Final Wave", config.styles.inRaidRedColor));
-                }
+                AnimateWaveTextChange("Final Wave");
+                AnimateSmallRaidText(ColorText("Final Wave", config.styles.inRaidRedColor));
+            }
+            else if (curRaid.state == RaidState.BossFight) {
+                AnimateInBossHealthBar();
             }
             else if (curRaid.state == RaidState.PostFinalWave) {
                 raidInfo.waveText.gameObject.SetActive(false);

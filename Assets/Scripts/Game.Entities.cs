@@ -63,7 +63,6 @@ public static partial class Game {
         public SpawnOffset spawnOffset;
         public EntityLifetime lifetime;
         
-        public readonly MaterialPropertyBlock matPropertyBlock = new();
         public IEntityPooler entityPool;
         public int health;
         
@@ -278,7 +277,7 @@ public static partial class Game {
 
     static void DestroyOrReleaseEntitysGameObject(Entity entity) {
         if (entity.entityPool == null) {
-            UnityEngine.Object.Destroy(entity.gameObject);
+            Destroy(entity.gameObject);
             return;
         }
         entity.gameObject.transform.SetParent(runner.transform, true);
@@ -293,21 +292,40 @@ public static partial class Game {
         Delay(entity, delay, static entity => DestroyEntity(entity));
     }
 
+    // Sprite effects are stored in the sprite's vertex color instead of a property block, so sprites with different
+    // effects still batch into one draw call. MainSpriteShader reads them as R: hit flash, G: dissolve, B: tint, A: alpha.
+    // Each channel stores 1 - value, so a white sprite has no effects.
+    // Unity converts sprite colors from gamma to linear before the shader reads them, so channels are written pre-converted.
+    public enum SpriteTint { None, Poison, Petrify }
+
+    static void SetSpriteFlash(Entity entity, float amount) {
+        Color color = entity.spriteRenderer.color;
+        color.r = Mathf.LinearToGammaSpace(1f - amount);
+        entity.spriteRenderer.color = color;
+    }
+
+    static void SetSpriteDissolve(Entity entity, float amount) {
+        Color color = entity.spriteRenderer.color;
+        color.g = Mathf.LinearToGammaSpace(1f - amount);
+        entity.spriteRenderer.color = color;
+    }
+
+    static void SetSpriteTint(Entity entity, SpriteTint tint) {
+        Color color = entity.spriteRenderer.color;
+        // The shader rounds this back to the tint's index, which picks its HSV shift from the shader globals
+        color.b = Mathf.LinearToGammaSpace(1f - (int)tint / 255f);
+        entity.spriteRenderer.color = color;
+    }
+
     static void AddFlashHitEffect(Entity entity) {
         float duration = curves.hitFlash.keys[^1].time;
         
         entity.GetEffect(EffectsIndicies.HitFlash).Stop();
         
         Tween tween = Tween.Custom(entity, 0f, 1f, duration, ease: Ease.Linear, onValueChange: static (entity, val) => {
-            entity.spriteRenderer.GetPropertyBlock(entity.matPropertyBlock);
-            entity.matPropertyBlock.SetFloat(ShaderIds.damageFlashTint, curves.hitFlash.Evaluate(val));
-            entity.spriteRenderer.SetPropertyBlock(entity.matPropertyBlock);
+            SetSpriteFlash(entity, curves.hitFlash.Evaluate(val));
         })
-        .OnComplete(entity, static entity => {
-            entity.spriteRenderer.GetPropertyBlock(entity.matPropertyBlock);
-            entity.matPropertyBlock.SetFloat(ShaderIds.damageFlashTint, 0);
-            entity.spriteRenderer.SetPropertyBlock(entity.matPropertyBlock);
-        });
+        .OnComplete(entity, static entity => SetSpriteFlash(entity, 0f));
 
         entity.SetEffect(EffectsIndicies.HitFlash, tween);
     }
@@ -326,9 +344,9 @@ public static partial class Game {
         
         entity.GetEffect(EffectsIndicies.Poisoned).Stop();
         
-        SetHSVColorEffect(entity, config.enemyColors.poisonHSV);
+        SetSpriteTint(entity, SpriteTint.Poison);
         Tween tween = Delay(entity, int.MaxValue, static entity => {
-            ClearHSVColorEffect(entity);
+            SetSpriteTint(entity, SpriteTint.None);
             DestroyEntity(entity.poisonedEffect.poisonDebuffEntity);
         });
         
@@ -341,7 +359,7 @@ public static partial class Game {
         if (poisonDebuff == null) return;
 
         entity.GetEffect(EffectsIndicies.Poisoned).Stop();
-        ClearHSVColorEffect(entity);
+        SetSpriteTint(entity, SpriteTint.None);
         if (EntityIsValid(poisonDebuff)) {
             DestroyEntity(poisonDebuff);
         }
@@ -349,25 +367,9 @@ public static partial class Game {
     }
     
     public static void AddPetrifyEffect(Entity entity, float duration) {
-        SetHSVColorEffect(entity, config.enemyColors.petrifiedHSV);
-        Tween tween = Delay(entity, duration, static entity => ClearHSVColorEffect(entity));
+        SetSpriteTint(entity, SpriteTint.Petrify);
+        Tween tween = Delay(entity, duration, static entity => SetSpriteTint(entity, SpriteTint.None));
         entity.SetEffect(EffectsIndicies.Petrify, tween);
-    }
-
-    static void ClearHSVColorEffect(Entity entity) {
-        SetHSVColorEffect(entity, Vector3.zero);
-    }
-
-    static void SetHSVColorEffect(Entity entity, Vector3 hsvColor) {
-        Vector3 channelMask = hsvColor;
-        channelMask.x = hsvColor.x > Mathf.Epsilon ? 1 : 0;
-        channelMask.y = hsvColor.y > Mathf.Epsilon ? 1 : 0;
-        channelMask.z = hsvColor.z > Mathf.Epsilon ? 1 : 0;
-        
-        entity.spriteRenderer.GetPropertyBlock(entity.matPropertyBlock);
-        entity.matPropertyBlock.SetVector(ShaderIds.hsvColor, hsvColor);
-        entity.matPropertyBlock.SetVector(ShaderIds.hsvChannelMask, channelMask);
-        entity.spriteRenderer.SetPropertyBlock(entity.matPropertyBlock);
     }
     
     public struct BounceEffect {
@@ -445,23 +447,12 @@ public static partial class Game {
         entity.SetEffect(EffectsIndicies.Shake, tween);
     }
 
-    static void DissolveAndDestroy(Entity entity, float duration, Color insideColor) {
+    static void DissolveAndDestroy(Entity entity, float duration) {
         if (entity.GetEffect(EffectsIndicies.Dissolve).isAlive) return;
         
-        entity.spriteRenderer.GetPropertyBlock(entity.matPropertyBlock);
-        entity.matPropertyBlock.SetColor(ShaderIds.dissolveColor, insideColor);
-        entity.matPropertyBlock.SetFloat(ShaderIds.aspectRatio, entity.spriteRenderer.sprite.AspectRatio());
-        entity.spriteRenderer.SetPropertyBlock(entity.matPropertyBlock);
-        
-        Tween tween = Tween.Custom(entity, 0f, 1f, duration, static (entity, val) => {
-            entity.spriteRenderer.GetPropertyBlock(entity.matPropertyBlock);
-            entity.matPropertyBlock.SetFloat(ShaderIds.dissolve, val);
-            entity.spriteRenderer.SetPropertyBlock(entity.matPropertyBlock);
-        })
+        Tween tween = Tween.Custom(entity, 0f, 1f, duration, static (entity, val) => SetSpriteDissolve(entity, val))
         .OnComplete(entity, static entity => {
-            entity.spriteRenderer.GetPropertyBlock(entity.matPropertyBlock);
-            entity.matPropertyBlock.SetFloat(ShaderIds.dissolve, 0);
-            entity.spriteRenderer.SetPropertyBlock(entity.matPropertyBlock);
+            SetSpriteDissolve(entity, 0f);
             DestroyEntity(entity);
         });
         entity.SetEffect(EffectsIndicies.Dissolve, tween);

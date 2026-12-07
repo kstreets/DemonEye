@@ -6,13 +6,8 @@ public static class ShaderIds {
     public static readonly int active = Shader.PropertyToID("_Active");
     public static readonly int aspectRatio = Shader.PropertyToID("_AspectRatio");
     public static readonly int completion = Shader.PropertyToID("_Completion");
-    public static readonly int damageFlashTint = Shader.PropertyToID("_DamageFlashTint");
-    public static readonly int dissolve = Shader.PropertyToID("_Dissolve");
-    public static readonly int dissolveColor = Shader.PropertyToID("_DissolveColor");
     public static readonly int fill = Shader.PropertyToID("_Fill");
     public static readonly int fillMask = Shader.PropertyToID("_FillMask");
-    public static readonly int hsvChannelMask = Shader.PropertyToID("_HSVChannelMask");
-    public static readonly int hsvColor = Shader.PropertyToID("_HSVColor");
     public static readonly int mainTex = Shader.PropertyToID("_MainTex");
     public static readonly int mainTexST = Shader.PropertyToID("_MainTex_ST");
     public static readonly int intoOffsetSize = Shader.PropertyToID("_IntoOffset_Size");
@@ -22,8 +17,8 @@ public static class ShaderIds {
     public static readonly int useSmoothing = Shader.PropertyToID("_UseSmoothing");
     public static readonly int pixelDensity = Shader.PropertyToID("_PixelDensity");
     public static readonly int border = Shader.PropertyToID("_Border");
-    public static readonly int radius = Shader.PropertyToID("_Radius");
     public static readonly int thickness = Shader.PropertyToID("_Thickness");
+    public static readonly int tint = Shader.PropertyToID("_Tint");
 
     // Globals
     public static readonly int bloodMask = Shader.PropertyToID("_BloodMask");
@@ -37,6 +32,9 @@ public static class ShaderIds {
     public static readonly int waterUVScaler = Shader.PropertyToID("_WaterUVScaler");
     public static readonly int sceneCopyTexture = Shader.PropertyToID("_SceneCopyTexture");
     public static readonly int sceneTexelSize = Shader.PropertyToID("_SceneTexelSize");
+    public static readonly int dissolveColor = Shader.PropertyToID("_DissolveColor");
+    public static readonly int poisonHSV = Shader.PropertyToID("_PoisonHSV");
+    public static readonly int petrifyHSV = Shader.PropertyToID("_PetrifyHSV");
 
     // Compute shader params
     public static readonly int width = Shader.PropertyToID("_width");

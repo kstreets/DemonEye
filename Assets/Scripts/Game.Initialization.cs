@@ -29,6 +29,7 @@ public static partial class Game {
         InitButtonCallbacks();
         InitPauseMenu();
         InitEnemies();
+        config.enemyColors.SetShaderGlobals();
         InitEntityPools();
         InitBlood();
         InitGameStates();

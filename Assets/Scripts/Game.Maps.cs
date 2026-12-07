@@ -74,6 +74,14 @@ public static partial class Game {
         }
     }
 
+#if UNITY_EDITOR
+    // Used by AutoLoadLevelForTesting when play starts in a boss scene
+    public static void LoadBossFightForTesting(MapData mapData) {
+        curRaid.skipToBossFight = true;
+        LoadMapAsync(mapData);
+    }
+#endif
+
     // Deactivated until the raid (or the boss fight) starts on it
     static MapInstance FindMapInstance(string sceneName) {
         using var _ = ListPool<GameObject>.Get(out var roots);

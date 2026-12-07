@@ -5,10 +5,8 @@ public class Shadow : MonoBehaviour {
 
     public SpriteRenderer spriteRenderer;
     [NonSerialized] public float currentRadius = 0.05f;
-    MaterialPropertyBlock propertyBlock;
 
     void Awake() {
-        propertyBlock = new();
         SetRadius(0f);
     }
 
@@ -21,9 +19,11 @@ public class Shadow : MonoBehaviour {
         
         currentRadius = radius;
         float spriteWorldWidth = spriteRenderer.sprite.bounds.size.x;
-        spriteRenderer.GetPropertyBlock(propertyBlock);
-        propertyBlock.SetFloat(ShaderIds.radius, radius / spriteWorldWidth);
-        spriteRenderer.SetPropertyBlock(propertyBlock);
+        // The radius rides in the sprite's red channel instead of a property block, so shadows of different sizes still batch
+        // Unity converts sprite colors from gamma to linear before the shader reads them, so it's written pre-converted
+        Color color = spriteRenderer.color;
+        color.r = Mathf.LinearToGammaSpace(radius / spriteWorldWidth);
+        spriteRenderer.color = color;
     }
 
 }

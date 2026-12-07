@@ -1,7 +1,6 @@
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
-using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public static class AutoLoadLevelForTesting {
@@ -16,7 +15,7 @@ public static class AutoLoadLevelForTesting {
         EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
     }
 
-    private static void OnPlayModeStateChanged(PlayModeStateChange state) {
+    static void OnPlayModeStateChanged(PlayModeStateChange state) {
         if (state != PlayModeStateChange.EnteredPlayMode) return;
 
         EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
@@ -31,9 +30,15 @@ public static class AutoLoadLevelForTesting {
         void OnSceneLoaded(Scene scene, LoadSceneMode mode) {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             // GameRunner's Awake has already copied its references into Game by now
-            MapData map = Game.config.maps.First(m => m.sceneReference == startingSceneName);
+            MapData map = Game.config.maps.FirstOrDefault(m => m.sceneReference == startingSceneName);
             if (map != null) {
                 Game.LoadMapAsync(map);
+                return;
+            }
+
+            MapData bossMap = Game.config.maps.FirstOrDefault(m => m.bossFight && m.bossFight.sceneReference == startingSceneName);
+            if (bossMap != null) {
+                Game.LoadBossFightForTesting(bossMap);
             }
         }
     }

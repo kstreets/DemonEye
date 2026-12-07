@@ -14,7 +14,7 @@ public static partial class Game {
         public CapsuleCollider2D hurtCollider;
         public Vector3 velocity;
         public Vector3 predictedVelocity;
-        public bool updatePaused;
+        public bool paused;
         
         public int nextIdleAnimHash;
         public int nextIdleDir;
@@ -168,6 +168,18 @@ public static partial class Game {
             SpawnTrinketActivationText(portalBlast.activationPopUpText);
         }
     }
+    
+    static void PausePlayer(bool forceCloseInventory) {
+        if (forceCloseInventory) {
+            ClosePlayerInventory();
+        }
+        CancelTeleport();
+        player.paused = true;
+    }
+    
+    static void ResumePlayer() {
+        player.paused = false;
+    }
 
     static void PlayerOnEnemyDeath(Enemy enemy) {
         if (trinkets.equiped is SpeedBoostTrinket speedBoost) {
@@ -236,9 +248,9 @@ public static partial class Game {
     }
 
     static void UpdatePlayer() {
-        if (player.updatePaused) return;
+        if (player.paused) return;
         
-        if (player.bleeding && player.bleedLimiter.TimeHasPassed(3.5f)) {
+        if (player.bleeding && player.bleedLimiter.TimeHasPassed(5f)) {
             // Bleeding never takes the player below the auto stop threshold, so it can't kill them
             const int maxBleedDamage = 5;
             int bleedDamage = Mathf.Min(maxBleedDamage, player.health - AutoBleedStopHealth());
@@ -485,6 +497,11 @@ public static partial class Game {
         
         ShakeCamera(8f, 0.04f, 0.4f);
         CameraPunchZoom(3f, 0.05f, 0.15f);
+    }
+    
+    static void CancelTeleport() {
+        player.isTeleporting = false;
+        SetPlayerTeleportHidden(false);
     }
 
     static void FinishTeleport() {
@@ -906,17 +923,21 @@ public static partial class Game {
                 damage = Mathf.RoundToInt(damage * player.poisonDamageMulti);
             }
         }
+        
+        PlayPlayerDamageFeedback(damage);
 
         int healthBefore = player.health;
         player.health = Mathf.Clamp(player.health - damage, 0, int.MaxValue);
         AddRaidSkillXp(ref curRaid.data.skillXp.lifeBlood, (healthBefore - player.health) * config.gameplay.lifeBloodXpPerDamageTaken);
-
-        // Rolled after the damage is applied so a hit that takes the player under the auto stop threshold can't start a bleed
+        
+        // Bleed checked after the damage is applied so a hit that takes the player under the auto stop threshold can't start a bleed
+        bool cannotBleedRightNow = curRaid.map.playerCantBleed || curRaid.state == RaidState.BossFight || PlayerHealthIsAtAutoBleedStop() || player.bleeding;
+        if (cannotBleedRightNow) return;
+        
         chanceToBleed -= GetAbsoluteStat(PlayerStat.BleedResist); 
-        if (!player.bleeding && !curRaid.map.playerCantBleed && !PlayerHealthIsAtAutoBleedStop() && RollProbability(chanceToBleed)) {
+        if (RollProbability(chanceToBleed)) {
             player.bleeding = true;
         }
-        PlayPlayerDamageFeedback(damage);
     }
 
     static void PlayPlayerDamageFeedback(int damage) {

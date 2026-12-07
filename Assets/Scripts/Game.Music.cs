@@ -5,6 +5,7 @@ using UnityEngine.Pool;
 using static GameData;
 
 public static partial class Game {
+    
     static bool PlayingMusic => music.source.isPlaying;
     static bool FadingMusicOut => music.fadingOutTween.isAlive;
     static bool MusicIsTransitioning => music.songTransition.tween.isAlive;
@@ -24,6 +25,8 @@ public static partial class Game {
     }
 
     static void UpdateGameplayMusic() {
+        if (curRaid.state == RaidState.BossFight) return;
+        
         if (curRaid.state == RaidState.PostFinalWave) {
             if (curRaid.stateSwitchedThisFrame) {
                 StopMusic(MusicOption.Smooth);
@@ -45,15 +48,16 @@ public static partial class Game {
         }
         
         MusicIntensity intensity = CurWaveMusicIntensity;
-
-        bool forceSwitch = loopsDone >= 2 || (loopsDone >= 1 && spawnManager.waveStartedThisFrame);
+        bool waveStarted = spawnManager.waveStartedThisFrame;
+        
+        bool forceSwitch = loopsDone >= 2 || (loopsDone >= 1 && waveStarted);
         if (forceSwitch && PlayingMusic && !MusicIsTransitioning && !FadingMusicOut) {
             music.lastGameplaySong = music.source.clip;
             TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Fast);
         }
 
         // A new wave can call for a different intensity than the song that's playing
-        if (spawnManager.waveStartedThisFrame) {
+        if (waveStarted) {
             if (MusicIsTransitioning) {
                 // The transition reads this once it finishes fading out, so we can just swap what it's going to play
                 if (!SongHasIntensity(music.songTransition.song, intensity)) {
@@ -72,9 +76,7 @@ public static partial class Game {
             }
         }
 
-        // The boss fight starts outside wave progression, so it's picked up by the raid going back to its final wave
-        bool bossFightStarted = curRaid.stateSwitchedThisFrame && curRaid.state == RaidState.FinalWave && spawnManager.OnBossWave;
-        if ((spawnManager.waveStartedThisFrame || bossFightStarted) && !PlayingMusic) {
+        if (waveStarted && !PlayingMusic) {
             PlayMusic(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Smooth);
         }
         
@@ -148,6 +150,11 @@ public static partial class Game {
     static void StartMenuMusic(MusicOption option) {
         music.menuLoopsBeforeBreak = UnityEngine.Random.Range(menuMinLoopsBeforeBreak, menuMaxLoopsBeforeBreak + 1);
         PlayMusic(music.mainMenuMusic, option);
+    }
+    
+    // Boss music just keeps looping, it doesn't stop after x number of loops
+    static void StartBossMusic(MusicIntensity intensity) {
+        PlayMusic(PickGameplaySong(intensity, null), MusicOption.Fast);
     }
 
     public enum MusicOption { Hard, Fast, Medium, Smooth }
@@ -257,7 +264,7 @@ public static partial class Game {
 
     static void FadeInMusic(float duration) {
         music.fadingInTween.Complete();
-        music.fadingOutTween.Complete();
+        music.fadingOutTween.Stop(); // Completing it would stop the source and clear the song we're about to play
         
         music.source.Play();
         music.fadingInTween = Tween.AudioVolume(music.source, music.source.volume, 1f, duration);

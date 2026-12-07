@@ -320,7 +320,7 @@ public static partial class Game {
         DeinitRaid();
     }
     
-    public enum RaidState { None, InitialWaves, FinalWave, PostFinalWave, }
+    public enum RaidState { None, InitialWaves, FinalWave, PostFinalWave, BossFight }
 
     static void InitRaid() {
         curRaid.state = RaidState.None;
@@ -347,17 +347,23 @@ public static partial class Game {
         InitRaidBlood();
         CreateDropPoolsForMap(curRaid.map);
         InitSpawnManager(curRaid.map.spawning);
+        if (curRaid.skipToBossFight) {
+            curRaid.skipToBossFight = false;
+            EndAllWaves(spawnManager);
+        }
         SpawnInitialExitPortals(curRaid.mapInstance.exitPortalsParent, curRaid.map.exitPortalsCount);
         SpawnMapResources(curRaid.mapInstance.resourceParent); // After portals since some resources depend on which portals spawned
         AnimateRaidEnterSequence();
+
         PlayAudioClip(audio.ambientClip, Vector2.zero, loop: true);
-        
         thisFrame.flags |= FrameFlags.PostInitRaid;
     }
 
     static void WarpCameraToPlayer() {
         Vector3 cameraWarpTarget = new(player.position.x, player.position.y, camera.cinemachine.transform.position.z);
         camera.cinemachine.ForceCameraPosition(cameraWarpTarget, Quaternion.identity);
+        // Resets the lookahead, which would otherwise read the jump as the player moving really fast and swing the camera around
+        camera.cinemachine.PreviousStateIsValid = false;
         // Cinemachine only moves the main camera in its LateUpdate, until then on screen checks would use where it was before
         Transform mainCameraTrans = camera.main.transform;
         mainCameraTrans.position = new(player.position.x, player.position.y, mainCameraTrans.position.z);
@@ -388,7 +394,7 @@ public static partial class Game {
             curRaid.state = RaidState.InitialWaves;
         }
         else if (!spawnManager.FinishedSpawningThisWave || entities.enemies.Count > 0 || spawnManager.SwarmPending) {
-            curRaid.state = RaidState.FinalWave;
+            curRaid.state = spawnManager.OnBossWave ? RaidState.BossFight : RaidState.FinalWave;
         }
         else {
             curRaid.state = RaidState.PostFinalWave;
@@ -452,7 +458,7 @@ public static partial class Game {
     static int ZoomedInCameraPPU => Mathf.RoundToInt(camera.defaultPPU * 1.6f);
 
     static void AnimateRaidEnterSequence() {
-        player.updatePaused = true;
+        PausePlayer(forceCloseInventory: true);
         camera.pixelPerfect.assetsPPU = ZoomedInCameraPPU;
             
         Sequence sequence = sequences.raidEnterSequence = Sequence.Create();
@@ -478,25 +484,31 @@ public static partial class Game {
         sequence.Chain(Tween.Custom(camera.pixelPerfect.assetsPPU, camera.defaultPPU, 0.25f, ease: Ease.OutQuad, onValueChange: val => {
             camera.pixelPerfect.assetsPPU = (int)val;
         }));
-        sequence.ChainCallback(static () => player.updatePaused = false);
+        sequence.ChainCallback(ResumePlayer);
     }
 
     static void AnimateBossMapTeleportSequence() {
         Sequence sequence = sequences.bossTeleportSequence = Sequence.Create();
-        sequence.ChainCallback(static () => ShakeCamera(10f, 0.05f, 0.9f));
-        sequence.ChainDelay(0.9f);
+        sequence.ChainDelay(3f);
+        sequence.ChainCallback(static () => ShakeCamera(10f, 0.05f, 2f));
+        sequence.ChainDelay(1.5f);
         sequence.ChainCallback(static () => {
             Entity outTeleportFxEntity = SpawnEntityOneShot(entityPools.teleportOut, player.position, Quaternion.identity);
             PlayAudioClip(audio.teleportOutClip, outTeleportFxEntity.position);
+            player.bleeding = false; // We clear any bleeds when entering the boss fight
             player.gameObject.SetActive(false);
-            player.updatePaused = true;
+            PausePlayer(forceCloseInventory: true);
         });
         sequence.ChainDelay(0.25f);
 
         SetDeathWipe(1f, 0f);
-        sequence.Chain(TweenDeathWipeAlpha(0f, 1f, 0.5f, Ease.InCubic));
-        sequence.ChainCallback(EnterBossMap);
-        sequence.Chain(TweenDeathWipeAlpha(1f, 0f, 0.5f, Ease.OutCubic));
+        sequence.Chain(TweenDeathWipeAlpha(0f, 1f, 1f, Ease.InCubic));
+        sequence.ChainCallback(static () => {
+            EnterBossMap();
+            camera.pixelPerfect.assetsPPU = ZoomedInCameraPPU;
+        });
+        sequence.ChainDelay(0.3f);
+        sequence.Chain(TweenDeathWipeAlpha(1f, 0f, 1f, Ease.OutCubic));
 
         sequence.ChainCallback(static () => {
             Entity inTeleportEntity = SpawnEntityOneShot(entityPools.teleportIn, OffsetY(player.position, -0.05f), Quaternion.identity);
@@ -509,10 +521,49 @@ public static partial class Game {
         });
         sequence.Chain(Tween.Scale(player.trans, 0f, 1f, 0.2f, Ease.InOutBack));
 
-        sequence.ChainDelay(0.5f);
-        sequence.ChainCallback(static () => BeginBossFight(curRaid.map.bossFight));
-        sequence.ChainDelay(1f);
-        sequence.ChainCallback(static () => player.updatePaused = false);
+        // The cutscene pauses the raid, so the boss can't attack while the camera is away from the player
+        const float panTime = 1.2f;
+        const float returnTime = 0.8f;
+        const float settleTime = 0.25f; // Lets the camera's damping catch up after a pan
+        
+        sequence.ChainDelay(0.4f);
+        sequence.ChainCallback(static () => {
+            StartCutscene();
+            cutscene.cameraTarget.position = player.position;
+            camera.cinemachine.Follow = cutscene.cameraTarget;
+        });
+        sequence.Chain(Tween.Custom(0f, 1f, panTime, static t => cutscene.cameraTarget.position = Vector3.Lerp(player.position, BossCameraPos(), t), Ease.InOutCubic));
+        sequence.ChainDelay(settleTime);
+
+        sequence.ChainCallback(static () => {
+            BeginBossFight(curRaid.map.bossFight);
+            ShakeCamera(10f, 0.05f, 0.4f);
+        });
+
+        sequence.ChainDelay(0.8f);
+        sequence.ChainCallback(static () => StartBossMusic(curRaid.map.bossFight.wave.musicIntensity));
+        sequence.Chain(Tween.Custom(0f, 1f, returnTime, static t => cutscene.cameraTarget.position = Vector3.Lerp(BossCameraPos(), player.position, t), Ease.InOutCubic));
+        
+        const float zoomOutTime = 0.35f;
+        sequence.Group(
+            Sequence.Create()
+            .ChainDelay((returnTime - zoomOutTime) / 2f) // Zooms out in the middle of the pan back
+            .Chain(Tween.Custom(ZoomedInCameraPPU, camera.defaultPPU, zoomOutTime, ease: Ease.OutQuad, onValueChange: static val => {
+                camera.pixelPerfect.assetsPPU = (int)val;
+            }))
+        );
+        
+        sequence.ChainDelay(settleTime);
+        sequence.ChainCallback(static () => {
+            EndCutscene();
+            ResumePlayer();
+        });
+
+        static Vector3 BossCameraPos() {
+            Vector3 pos = curRaid.mapInstance.bossSpawn.position;
+            pos.z = player.position.z;
+            return pos;
+        }
     }
 
     static void AnimateGameOverSequence(Action onCompleteCallback) {
@@ -536,9 +587,7 @@ public static partial class Game {
         player.spriteRenderer.sortingLayerName = "DeathWipe";
 
         player.GetEffect(EffectsIndicies.HitFlash).Complete();
-        player.spriteRenderer.GetPropertyBlock(player.matPropertyBlock);
-        player.matPropertyBlock.SetFloat(ShaderIds.damageFlashTint, 1f);
-        player.spriteRenderer.SetPropertyBlock(player.matPropertyBlock);
+        SetSpriteFlash(player, 1f);
         
         SetDeathWipe(0f, 1f);
 
@@ -556,11 +605,7 @@ public static partial class Game {
             player.animator.Play(PlayerAnimations.death);
         });
         
-        sequence.Group(Tween.Custom(1f, 0f, 0.5f, val => {
-            player.spriteRenderer.GetPropertyBlock(player.matPropertyBlock);
-            player.matPropertyBlock.SetFloat(ShaderIds.damageFlashTint, val);
-            player.spriteRenderer.SetPropertyBlock(player.matPropertyBlock);
-        }, Ease.OutExpo));
+        sequence.Group(Tween.Custom(1f, 0f, 0.5f, static val => SetSpriteFlash(player, val), Ease.OutExpo));
         
         int initialPPU = camera.pixelPerfect.assetsPPU;
         

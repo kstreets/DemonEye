@@ -65,9 +65,11 @@ public static partial class Game {
         public Action<Enemy, Vector2> onAttackRelease;
         public AttackAnimTracking attackAnimTracking;
         public Tween attackDelay;
-        public float attackTime;
+        public float timeInAttack;
         public float attackReleaseTime;
         public float attackEndTime;
+        public float attackRewindTime;
+        public int attackRewindFrames; // 0 when no rewind is pending
         public float attackLeadSpeed;
         public int attackCount;
         public bool queuedForRangedAttack;
@@ -199,7 +201,7 @@ public static partial class Game {
         else {
             // It looks better if the enemies keep some momentum when dying
             deadEnemy.rigidbody.linearVelocity *= 0.3f;
-            DissolveAndDestroy(deadEnemy, 0.6f, config.enemyColors.enemyDissolveBloodColor);
+            DissolveAndDestroy(deadEnemy, 0.6f);
             StampBlood(deadEnemy.position.Offset(y: -0.01f), BloodSize.Medium, delay: 0.05f);
 
             const float deathDelay = 0.03f;
@@ -349,6 +351,11 @@ public static partial class Game {
         rangedAttackManager.queuedEnemies.Clear();
         rangedAttackManager.nextAttackAllowedTime = 0f;
     }
+    
+    static void CancelRangedAttacks(float minimumTimeFromNow) {
+        ClearRangedAttackManager();
+        SetNextRangedAttackTime(minimumTimeFromNow);
+    }
 
     static void UpdateRangedAttackManager() {
         RangedAttackManager rm = rangedAttackManager;
@@ -373,12 +380,17 @@ public static partial class Game {
             enemy.lastRangedAttackTime = Time.time;
             rm.queuedEnemies.RemoveAt(i);
 
-            RaidSpawnPattern pattern = curRaid.map.spawning;
-            float minDelay = pattern ? pattern.minTimeBetweenRangedAttacks : RangedAttackManager.defaultMinTimeBetweenAttacks;
-            float maxDelay = pattern ? pattern.maxTimeBetweenRangedAttacks : RangedAttackManager.defaultMaxTimeBetweenAttacks;
-            rm.nextAttackAllowedTime = Time.time + Random.Range(minDelay, maxDelay);
+            SetNextRangedAttackTime();
             return;
         }
+    }
+    
+    static void SetNextRangedAttackTime(float minimumTimeFromNow = 0f) {
+        RaidSpawnPattern pattern = curRaid.map.spawning;
+        float minDelay = pattern ? pattern.minTimeBetweenRangedAttacks : RangedAttackManager.defaultMinTimeBetweenAttacks;
+        float maxDelay = pattern ? pattern.maxTimeBetweenRangedAttacks : RangedAttackManager.defaultMaxTimeBetweenAttacks;
+        float delay = Mathf.Max(Random.Range(minDelay, maxDelay), minimumTimeFromNow);
+        rangedAttackManager.nextAttackAllowedTime = Time.time + delay;
     }
 
     static float RangedAttackScore(Enemy enemy) {
@@ -414,11 +426,16 @@ public static partial class Game {
             enemy.ring = ring;
             countInRing++;
 
-            enemy.spriteRenderer.color = !config.gameplay.showEnemyRingTint ? Color.white : ring switch {
-                0 => Color.red,
-                1 => Color.yellow,
-                _ => Color.cyan,
-            };
+            // Debug only, so the property block breaking batching doesn't matter. Sprite color holds the sprite effects.
+            if (config.gameplay.showEnemyRingTint) {
+                MaterialPropertyBlock ringTint = new();
+                ringTint.SetColor(ShaderIds.tint, ring switch {
+                    0 => Color.red,
+                    1 => Color.yellow,
+                    _ => Color.cyan,
+                });
+                enemy.spriteRenderer.SetPropertyBlock(ringTint);
+            }
         }
     }
 
@@ -467,7 +484,7 @@ public static partial class Game {
         float leadSpeed = AttackLeadSpeed(attack);
         CardinalDir dir = CardinalDirFromVector(enemy.graphicalDir);
         if (attack.snapFaceTargetOnStart) {
-            if (!TryGetAimPoint(EnemyAttackOrigin(enemy), leadSpeed, out Vector2 aimPoint)) {
+            if (!TryGetAimPlayerPoint(EnemyAttackOrigin(enemy), leadSpeed, out Vector2 aimPoint)) {
                 return false;
             }
             dir = CardinalDirFromVector(aimPoint - (Vector2)enemy.position);
@@ -494,13 +511,14 @@ public static partial class Game {
         enemy.animator.Update(0f);
 
         enemy.attackPhase = EnemyAttackPhase.Windup;
-        enemy.attackTime = 0f;
+        enemy.timeInAttack = 0f;
         // Read from the clip, not the animator state, since the state's length is infinite while hit stop has the animator at speed 0.
         // The attack time is already scaled by the animator speed.
         AnimationClip clip = enemy.animator.CurrentClip();
         Assert.IsNotNull(clip, $"{enemy.data.name} has no clip for its attack state");
         enemy.attackReleaseTime = clip ? AttackReleaseFrame(enemy, animHash) / clip.frameRate : 0f;
         enemy.attackEndTime = clip ? clip.length : 0f;
+        enemy.attackRewindFrames = 0;
         enemy.attackAnimTracking = animTracking;
         enemy.attackLeadSpeed = leadSpeed;
         enemy.onAttackRelease = onRelease;
@@ -508,34 +526,42 @@ public static partial class Game {
 
     static void UpdateEnemyAttackPhase(Enemy enemy) {
         // Scaled by the animator so hit stop pauses the attack along with its animation
-        enemy.attackTime += Time.deltaTime * enemy.animator.speed;
+        enemy.timeInAttack += Time.deltaTime * enemy.animator.speed;
 
         if (enemy.attackPhase == EnemyAttackPhase.Windup) {
             if (enemy.attackAnimTracking != AttackAnimTracking.None) {
-                Vector2 aimPoint = EnemyAimPoint(EnemyAttackOrigin(enemy), enemy.attackLeadSpeed);
+                Vector2 aimPoint = EnemyAimPlayerPoint(EnemyAttackOrigin(enemy), enemy.attackLeadSpeed);
                 CardinalDir dir = CardinalDirFromVector(aimPoint - (Vector2)enemy.position);
                 int animHash = enemy.attackAnimTracking == AttackAnimTracking.ShootAnims ? ShootAnimationFromDir(dir) : AttackAnimationFromDir(dir);
                 FaceDirectionWhileAttacking(enemy, dir, animHash);
             }
-            if (enemy.attackTime >= enemy.attackReleaseTime) {
+            if (enemy.timeInAttack >= enemy.attackReleaseTime) {
                 enemy.attackPhase = EnemyAttackPhase.Recovery;
                 enemy.onAttackRelease(enemy, CurrentAttackSpawnPos(enemy));
             }
         }
         else {
-            if (enemy.attackTime >= enemy.attackEndTime) {
+            if (enemy.attackRewindFrames > 0 && enemy.timeInAttack >= enemy.attackRewindTime) {
+                AnimationClip clip = enemy.animator.CurrentClip();
+                enemy.timeInAttack = Mathf.Max(0f, enemy.attackReleaseTime - enemy.attackRewindFrames / clip.frameRate);
+                enemy.animator.SetFrame(Mathf.RoundToInt(enemy.timeInAttack * clip.frameRate));
+                enemy.attackPhase = EnemyAttackPhase.Windup;
+                enemy.attackRewindFrames = 0;
+            }
+            else if (enemy.timeInAttack >= enemy.attackEndTime) {
                 enemy.attackPhase = EnemyAttackPhase.None;
             }
         }
     }
 
-    // Steps the clip back so the attack winds up and releases again, for attacks that repeat within one clip
-    static void RewindEnemyAttack(Enemy enemy, int frames) {
+    // Steps the clip back so the attack winds up and releases again, for attacks that repeat within one clip.
+    // Plays recoveryFrames of the follow through first, which spaces out the repeats.
+    static void RewindEnemyAttack(Enemy enemy, int frames, int recoveryFrames) {
         AnimationClip clip = enemy.animator.CurrentClip();
         if (!clip) return;
-        enemy.attackTime = Mathf.Max(0f, enemy.attackReleaseTime - frames / clip.frameRate);
-        enemy.animator.SetFrame(Mathf.RoundToInt(enemy.attackTime * clip.frameRate));
-        enemy.attackPhase = EnemyAttackPhase.Windup;
+        enemy.attackRewindFrames = frames;
+        // Capped so the rewind happens before the clip ends the attack
+        enemy.attackRewindTime = Mathf.Min(enemy.timeInAttack + recoveryFrames / clip.frameRate, enemy.attackEndTime);
     }
 
     static void ReleaseEnemyAttack(Enemy enemy, EnemyAttack attack, Vector2 spawnPos) {
@@ -565,7 +591,7 @@ public static partial class Game {
                     }
                 }
                 else {
-                    SpawnAimedProjectile(pool, enemy, spawnPos, attack.projectileSpeed, attack.projectileLifetime, attack.damage,
+                    SpawnPlayerAimedProjectile(pool, enemy, spawnPos, attack.projectileSpeed, attack.projectileLifetime, attack.damage,
                         Masks.PlayerProjectileHurtMask, attack.leadTarget);
                 }
                 break;
@@ -606,7 +632,7 @@ public static partial class Game {
     }
 
     // A lead speed of 0 aims straight at the player
-    static bool TryGetAimPoint(Vector2 origin, float leadSpeed, out Vector2 aimPoint) {
+    static bool TryGetAimPlayerPoint(Vector2 origin, float leadSpeed, out Vector2 aimPoint) {
         if (leadSpeed > 0f) {
             return TryGetPlayerInterceptPoint(origin, leadSpeed, out aimPoint);
         }
@@ -614,14 +640,19 @@ public static partial class Game {
         return true;
     }
 
-    static Vector2 EnemyAimPoint(Vector2 origin, float leadSpeed) {
-        return TryGetAimPoint(origin, leadSpeed, out Vector2 aimPoint) ? aimPoint : player.position;
+    static Vector2 EnemyAimPlayerPoint(Vector2 origin, float leadSpeed) {
+        return TryGetAimPlayerPoint(origin, leadSpeed, out Vector2 aimPoint) ? aimPoint : player.position;
+    }
+    
+    static Vector2 EnemyAimPlayerDirection(Vector2 origin, float leadSpeed) {
+        Vector2 aimPoint = EnemyAimPlayerPoint(origin, leadSpeed);
+        return (aimPoint - origin).normalized;
     }
 
-    static Projectile SpawnAimedProjectile(EntityPool<Projectile> pool, Enemy source, Vector2 spawnPos, float speed, float lifetime, 
+    static Projectile SpawnPlayerAimedProjectile(EntityPool<Projectile> pool, Enemy source, Vector2 spawnPos, float speed, float lifetime, 
         int? damage, LayerMask layermask, bool leadTarget = true)
     {
-        Vector2 aimPoint = EnemyAimPoint(spawnPos, leadTarget ? speed : 0f);
+        Vector2 aimPoint = EnemyAimPlayerPoint(spawnPos, leadTarget ? speed : 0f);
         Vector2 velocity = (aimPoint - spawnPos).normalized * speed;
         return SpawnProjectile(pool, spawnPos, velocity, lifetime, source, flatDamage: damage, layermask: layermask);
     }
@@ -654,6 +685,8 @@ public static partial class Game {
     public class FireBoss : Enemy {
         public enum AttackTypes { Fireball, Meteor, EmberScatter, DoubleEmberScatter, DoubleFireball, MutliMeteor, Count }
         public AttackBrain<AttackTypes> attackBrain;
+        public Vector2 emberAimDir;
+        public int emberCastIndex;
 
         public const float minAttackDelay = 1f;
         public const float maxAttackDelay = 2.5f;
@@ -663,12 +696,13 @@ public static partial class Game {
         public const float fireballLifetime = 5f;
         public const float delayBetweenFireballs = 0.2f;
 
-        public const int emberCount = 15;
+        public const int emberCount = 8;
         public const int emberDamage = 10;
         public const float emberSpeed = 1f;
         public const float emberLifetime = 10f;
-        public const float emberCastAngle = 60f;
-        public const int emberRecastRewindFrames = 3;
+        public const float emberCastAngle = 110f;
+        public const int emberRecastRewindFrames = 6;
+        public const int emberRecastRecoveryFrames = 4;
 
         public const int meteorDamage = 15;
         public const float meteorTravelTime = 0.6f;
@@ -707,7 +741,8 @@ public static partial class Game {
                 SummonMeteors(1);
                 break;
             case FireBoss.AttackTypes.EmberScatter:
-                CastEmberScatter(1);
+                CastEmberScatter(2);
+                CancelRangedAttacks(minimumTimeFromNow: 2.5f);
                 break;
             case FireBoss.AttackTypes.DoubleFireball:
                 CastFireballs(2);
@@ -716,7 +751,8 @@ public static partial class Game {
                 SummonMeteors(FireBoss.multiMeteorCount);
                 break;
             case FireBoss.AttackTypes.DoubleEmberScatter:
-                CastEmberScatter(2);
+                CastEmberScatter(4);
+                CancelRangedAttacks(minimumTimeFromNow: 3.5f);
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
@@ -732,7 +768,7 @@ public static partial class Game {
             StartEnemyAttack(fireBoss, shootAnim, animTracking: AttackAnimTracking.ShootAnims, leadSpeed: FireBoss.fireballSpeed, onRelease: static (boss, spawnPos) => {
                 for (int i = 0; i < boss.attackCount; i++) {
                     Delay(boss, i * FireBoss.delayBetweenFireballs, (_) => {
-                        SpawnAimedProjectile(entityPools.fireBossProjectile, boss, spawnPos, FireBoss.fireballSpeed, FireBoss.fireballLifetime, FireBoss.fireballDamage, Masks.PlayerProjectileHurtMask);
+                        SpawnPlayerAimedProjectile(entityPools.fireBossProjectile, boss, spawnPos, FireBoss.fireballSpeed, FireBoss.fireballLifetime, FireBoss.fireballDamage, Masks.PlayerProjectileHurtMask);
                         PlayAudioClip(audio.fireballClip, spawnPos);
                     });
                 }
@@ -746,7 +782,6 @@ public static partial class Game {
         }
 
         static void RainMeteors(Enemy fireBoss, int meteorCount) {
-
             const float predictionTime = FireBoss.meteorTravelTime * 0.85f;
             Vector2 centeralAimPoint = PredictedPlayerPosition(predictionTime);
             centeralAimPoint = ClampPositionToMap(player.position, centeralAimPoint, FireBoss.meteorRadius);
@@ -766,7 +801,6 @@ public static partial class Game {
         }
 
         static void SpawnSingleMeteor(Vector2 targetPos) {
-
             Vector2 meteorSpawnPos = new(targetPos.x, targetPos.y + 2);
             Entity attackCircleEntity = SpawnEntity(entityPools.attackCircle, targetPos, Quaternion.identity);
             attackCircleEntity.attackCircle.Animate(FireBoss.meteorRadius, FireBoss.meteorWarningTime);
@@ -788,10 +822,31 @@ public static partial class Game {
         
         void CastEmberScatter(int count) {
             fireBoss.attackCount = count;
+            fireBoss.emberCastIndex = 0;
             PlayAudioClip(audio.fireBossConjureClip, fireBoss.position, owner: fireBoss);
-            StartEnemyAttack(fireBoss, shootAnim, animTracking: AttackAnimTracking.ShootAnims, leadSpeed: FireBoss.emberSpeed, onRelease: static (boss, spawnPos) => {
 
-                Vector2 aimDir = (EnemyAimPoint(spawnPos, FireBoss.emberSpeed) - spawnPos).normalized;
+            StartEnemyAttack(fireBoss, shootAnim, animTracking: AttackAnimTracking.ShootAnims, leadSpeed: FireBoss.emberSpeed, onRelease: static (boss, spawnPos) => {
+                FireBoss fireBoss = (FireBoss)boss;
+                
+                const float emberLeadSpeed = FireBoss.emberSpeed * 1.5f; // Increase the lead speed so we aim closer to the player's current position
+                Vector2 curAimDir = EnemyAimPlayerDirection(spawnPos, emberLeadSpeed);
+                
+                const float emberStep = FireBoss.emberCastAngle / (FireBoss.emberCount - 1);
+                if (fireBoss.emberCastIndex == 0) {
+                    fireBoss.emberAimDir = curAimDir;
+                }
+                else {
+                    // Recasts follow the player in whole ember steps, so they stay lined up with the gaps of the cast before
+                    float angleToPlayer = Vector2.SignedAngle(fireBoss.emberAimDir, curAimDir);
+                    float snappedAngle = Mathf.Round(angleToPlayer / emberStep) * emberStep;
+                    fireBoss.emberAimDir = Quaternion.AngleAxis(snappedAngle, Vector3.forward) * fireBoss.emberAimDir;
+                }
+
+                // Every other cast is shifted half a step so its embers fly down the gaps of the cast before
+                float gapOffset = fireBoss.emberCastIndex % 2 * emberStep / 2f;
+                Vector2 aimDir = Quaternion.AngleAxis(gapOffset, Vector3.forward) * fireBoss.emberAimDir;
+                fireBoss.emberCastIndex++;
+
                 using var _ = ListPool<Vector2>.Get(out var shootDirections);
                 ScatterAimForProjectiles(aimDir, FireBoss.emberCastAngle, FireBoss.emberCount, ref shootDirections);
 
@@ -802,7 +857,7 @@ public static partial class Game {
 
                 boss.attackCount--;
                 if (boss.attackCount > 0) {
-                    RewindEnemyAttack(boss, FireBoss.emberRecastRewindFrames);
+                    RewindEnemyAttack(boss, FireBoss.emberRecastRewindFrames, FireBoss.emberRecastRecoveryFrames);
                 }
             });
         }
@@ -869,7 +924,7 @@ public static partial class Game {
         // ------------------------------
 
         static void ShootPoisonCloud(Enemy boss, Vector2 spawnPos) {
-            Projectile projectile = SpawnAimedProjectile(entityPools.gooProjectile, boss, spawnPos, SulfurBoss.poisonCloudProjectileSpeed,
+            Projectile projectile = SpawnPlayerAimedProjectile(entityPools.gooProjectile, boss, spawnPos, SulfurBoss.poisonCloudProjectileSpeed,
                 SulfurBoss.poisonCloudProjectileLifetime, damage: null, layermask: 0);
             projectile.detonateNearPlayerRadius = SulfurBoss.poisonCloudDetonateRadius;
 
@@ -1378,7 +1433,6 @@ public static partial class Game {
         public int prevEnemyCount;
         public int curPhaseIndex;
         public bool waveStartedThisFrame;
-        public bool struggledLastWave;
         public RaidSpawnPattern spawnPattern;
         
         public float timeAccruedDuringWave;
@@ -1414,16 +1468,13 @@ public static partial class Game {
         public float extraMaxDuration;
         public float extraEarlyDelay;
         public float CurMaxDuration => CurPhasePool.maxDuration + extraMaxDuration;
-        public float CurEarlyDelay => CurPhasePool.startNextPhaseEarlyDelay + extraEarlyDelay;
 
         public int CurWaveNumber => Mathf.Clamp(curPhaseIndex + 1, 0, phases.Count);
         public int TotalWaveCount => phases.Count;
-        public float TotalCompletion => CurWaveNumber / (float)TotalWaveCount;
 
         public bool BeforeLastWave => curPhaseIndex < phases.Count - 1;
         public bool OnLastWave => curPhaseIndex == phases.Count - 1;
         public bool FinishedSpawningThisWave => !spawnEvents.IndexInRange(spawnTimeIndex);
-        public bool FinishedSpawningForRaid => OnLastWave && FinishedSpawningThisWave;
 
         public int CurVarientIndex => chosenVarientIndices.IndexInRange(curPhaseIndex) ? chosenVarientIndices[curPhaseIndex] : -1;
         public RaidSpawnPattern.Phase CurPhase => phases.SafeIndex(curPhaseIndex);
@@ -1447,7 +1498,6 @@ public static partial class Game {
         spawnManager.nextTrashRefillTime = 0f;
         spawnManager.startNextWaveDelay = 0f;
         spawnManager.timeAddedThroughActions = 0f;
-        spawnManager.struggledLastWave = false;
         spawnManager.timeAccruedDuringWave = 0f;
 
         // The first couple of raids on the first map give new players more time per wave
@@ -1473,6 +1523,14 @@ public static partial class Game {
         RollSwarm(spawnManager, pattern);
     }
 
+    // Puts the raid past its last wave, so it goes on to the boss fight or the final exit portal
+    static void EndAllWaves(EnemySpawnManager sm) {
+        sm.curPhaseIndex = sm.phases.Count - 1;
+        sm.spawnEvents.Clear();
+        sm.spawnTimeIndex = 0;
+        sm.swarmState = SwarmState.None;
+    }
+
     static void RollVariants(EnemySpawnManager sm) {
         sm.chosenVarientIndices.Clear();
         foreach (RaidSpawnPattern.Phase phase in sm.phases) {
@@ -1488,9 +1546,14 @@ public static partial class Game {
         sm.phases.Add(bossFight.wave);
         RollVariants(sm);
         sm.curPhaseIndex = 0;
-        sm.timeInCurPhase = 0f;
-        QueueBossTrashRefill(sm, bossFight.wave);
+        sm.timeInCurPhase = 0;
         SpawnRaidBoss(bossFight.wave, curRaid.mapInstance.bossSpawn.position);
+        
+        // Having the boss trash spawn right after the cutscene is too quick
+        const float delayBeforeFirstTrashSpawn = 1.5f;
+        Tween.Delay(delayBeforeFirstTrashSpawn, static () => {
+            QueueBossTrashRefill(spawnManager, curRaid.map.bossFight.wave);
+        });
     }
     
     // Picks the wave the swarm warning shows up in, and when during that wave's spawning it does
