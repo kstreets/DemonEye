@@ -17,8 +17,8 @@ public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
     public Image outlineImage;
     public Sprite activeSlotSprite;
     public Sprite inactiveSlotSprite;
-    public Sprite highlightedSlotSprite;
     public ItemUI itemUI;
+    public GameObject highlightOverlayImage;
     public GameObject searchingCircle;
     
     public bool SlotIsInactive => isInactive;
@@ -60,12 +60,8 @@ public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
     }
 
     void RefreshSlotSprite() {
-        if (isHovered) {
-            slotImage.sprite = highlightedSlotSprite;
-        }
-        else {
-            slotImage.sprite = isInactive ? inactiveSlotSprite : activeSlotSprite;
-        }
+        highlightOverlayImage.SetActive(isHovered);
+        slotImage.sprite = isInactive ? inactiveSlotSprite : activeSlotSprite;
     }
 
     public bool AcceptsItem(Item item) {

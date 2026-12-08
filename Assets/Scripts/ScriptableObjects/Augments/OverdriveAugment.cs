@@ -5,6 +5,7 @@ using static Game;
 public class OverdriveAugment : Augment {
 
     public struct InstanceData {
+        public int curConsecutiveHitCount;
         public float firerateIncreasePerShot;
         public int maxShots;
     }
@@ -13,14 +14,16 @@ public class OverdriveAugment : Augment {
     public int maxShots;
 
     public override void AddInstanceToEye(DemonEyeInstance eyeInstance, int stackCount) {
-        eyeInstance.overdriveAugment = new() {
+        eyeInstance.overdriveAugment = new InstanceData {
+            curConsecutiveHitCount = 0,
             firerateIncreasePerShot = GetIncreasePerShot(stackCount),
             maxShots = maxShots,
         };
     }
 
     public override string GetDescription(int stackCount = 1) {
-        return $"Each shot in a row increases rate of fire by {DisplayProb(GetIncreasePerShot(stackCount))}, up to {DisplayProb(GetIncreasePerShot(stackCount) * maxShots)}";
+        return $"{DisplayProbIncDec(GetIncreasePerShot(stackCount))} rate of fire for every shot that hits an enemy " +
+               $"{DisplayMax(DisplayProb(GetIncreasePerShot(stackCount) * maxShots))}. A shot that misses resets it";
     }
 
     float GetIncreasePerShot(int stackCount) {

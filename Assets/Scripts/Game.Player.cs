@@ -169,16 +169,18 @@ public static partial class Game {
         }
     }
     
-    static void PausePlayer(bool forceCloseInventory) {
-        if (forceCloseInventory) {
-            ClosePlayerInventory();
-        }
+    static void PausePlayer() {
         CancelTeleport();
         player.paused = true;
     }
     
     static void ResumePlayer() {
         player.paused = false;
+    }
+    
+    static void PlayerOnBossMapEnter() {
+        player.bleeding = false;
+        player.health = FullPlayerHealth();
     }
 
     static void PlayerOnEnemyDeath(Enemy enemy) {
@@ -459,6 +461,9 @@ public static partial class Game {
         }
         else {
             player.consecutiveShotCount = 0;
+            if (demonEye.equiped.overdriveAugment.HasValue) {
+                demonEye.equiped.overdriveAugment.GetValue().curConsecutiveHitCount = 0;
+            }
         }
         
         if (demonEye.equiped.blast.TryGetValue(out var blast) && player.consecutiveShotCount > 0 && player.consecutiveShotCount % blast.numshotsUntilOverheat == 0) {
@@ -588,9 +593,12 @@ public static partial class Game {
 
     // Mouse and keyboard only, when an enemy or rock is along the aim within projectile range
     static bool ShouldAutoShoot(Vector2 aimDir) {
-        if (settings.autoShoot.curIndex == 0) return false;
+        if (settings.autoShoot.curIndex == 0) {
+            return false;
+        }
         float range = config.gameplay.projectileSpeed * GetProjectileRangeInSeconds();
-        return Physics2D.CircleCast(GetPlayerEyePos(), defaultProjectileRadius, aimDir, range, Masks.TargetableMask);
+        const float autoShootRadius = defaultProjectileRadius * 1.4f;
+        return Physics2D.CircleCast(GetPlayerEyePos(), autoShootRadius , aimDir, range, Masks.TargetableMask);
     }
 
     // The mouse aim is measured from origin. The controller aim is the stick, so origin doesn't matter.
@@ -698,16 +706,21 @@ public static partial class Game {
             }
         }
         
+        ProjectileTypeFlags flags = ProjectileTypeFlags.None;
+        if (demonEye.equiped.overdriveAugment.HasValue) {
+            flags |= ProjectileTypeFlags.Overdrive;
+        }
+
         EntityPool<Projectile> pool = demonEye.equiped.cannonShot.HasValue ? entityPools.cannonProjectile : entityPools.projectile;
         if (demonEye.equiped.reflectingShot.TryGetValue(out var reflecting) && RollProbability(reflecting.probability)) {
-            _SpawnProjectile(GetPlayerEyePos(), velocity, pool, ProjectileTypeFlags.ReflectedShot);
+            _SpawnProjectile(GetPlayerEyePos(), velocity, pool, flags | ProjectileTypeFlags.ReflectedShot);
         }
         else {
-            _SpawnProjectile(GetPlayerEyePos(), velocity, pool);
+            _SpawnProjectile(GetPlayerEyePos(), velocity, pool, flags);
         }
-        
+
         // Helper method just to forward the passed in parameters
-        void _SpawnProjectile(Vector2 pos, Vector2 vel, EntityPool<Projectile> pool, ProjectileTypeFlags flgs = ProjectileTypeFlags.None) {
+        void _SpawnProjectile(Vector2 pos, Vector2 vel, EntityPool<Projectile> pool, ProjectileTypeFlags flgs) {
             float lifeTime = GetProjectileRangeInSeconds();
             SpawnProjectile(pool, pos, vel, lifeTime, player, typeFlags: flgs, damageMulti: damageMulti, spawnDelay: spawnDelay, flatCritChance: flatCritChance);
         }
@@ -1142,8 +1155,9 @@ public static partial class Game {
         }
 
         float firerate = GetAbsoluteStat(PlayerStat.FireratePercentage);
-        if (demonEye.equiped.overdriveAugment.TryGetValue(out var overdrive)) {
-            firerate *= 1f + Mathf.Min(player.consecutiveShotCount, overdrive.maxShots) * overdrive.firerateIncreasePerShot;
+        if (demonEye.equiped.overdriveAugment.HasValue) {
+            var overdrive = demonEye.equiped.overdriveAugment.GetValue();
+            firerate *= 1f + Mathf.Min(overdrive.curConsecutiveHitCount, overdrive.maxShots) * overdrive.firerateIncreasePerShot;
         }
         float attackDelay = config.gameplay.attackDelay / firerate;
         return Mathf.Max(attackDelay, config.gameplay.cappedMinAttackDelay);

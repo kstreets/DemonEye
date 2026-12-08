@@ -188,6 +188,7 @@ public static partial class Game {
         HideHint();
         FadeoutAimLookAhead();
 
+        CancelTeleport(); // The player would stay hidden for the whole cutscene
         player.velocity = Vector3.zero;
         player.animator.Play(player.nextIdleAnimHash);
 

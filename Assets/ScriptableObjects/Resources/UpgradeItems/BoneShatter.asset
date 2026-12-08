@@ -19,7 +19,7 @@ MonoBehaviour:
   pickupRadius: 0.07
   type: {fileID: 11400000, guid: b1be8a9bd268773419e138c7a7f7df67, type: 2}
   priceCategory: {fileID: 11400000, guid: 29cfe26cd6da0734197e5840e6724f56, type: 2}
-  buyPrice: 5500
+  buyPrice: 10000
   sellPrice: 440
   mapSpawning:
     spawnsOnAll: 1
@@ -30,7 +30,7 @@ MonoBehaviour:
     stockRange: {x: 1, y: 5}
     barterRequirements:
     - item: {fileID: 11400000, guid: c300cfd9dba50fc438f83dec791af29b, type: 2}
-      count: 2
+      count: 5
     - item: {fileID: 11400000, guid: 3663bc49c2abaee43b142fa80eb566bd, type: 2}
       count: 3
   rarity: 0
@@ -51,7 +51,7 @@ MonoBehaviour:
   weight: 0
   description: 
   placeholderSprite: {fileID: 391737851, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
-  probability: 0.2
+  probability: 0.25
   shardsCount: 6
   perShardDamageMulti: 0.35
   projectileLifetime: 0.5

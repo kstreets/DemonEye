@@ -54,7 +54,7 @@ public static partial class Game {
         public ExecutionerAugment.InstanceData? executionerAugment;
         public SoulHarvestAugment.InstanceData? soulHarvestAugment;
         public HungrySoulsAugment.InstanceData? hungrySoulsAugment;
-        public OverdriveAugment.InstanceData? overdriveAugment;
+        public OptionalRef<OverdriveAugment.InstanceData> overdriveAugment;
         public BloodStepAugment.InstanceData? voidStepAugment;
         public SplinterAugment.InstanceData? splinterAugment;
         public SeekingBounceAugment.InstanceData? seekingBounceAugment;

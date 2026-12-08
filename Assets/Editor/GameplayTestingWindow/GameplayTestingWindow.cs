@@ -11,12 +11,14 @@ public class GameplayTestingWindow : EditorWindow {
     [SerializeField] VisualTreeAsset visualTreeAsset;
     [SerializeField] MapData currentMap;
     [SerializeField] bool hideInactive;
+    [SerializeField] bool hideAugments;
     [SerializeField] bool overrideWaves;
     [SerializeField] int startWaveIndex;
     
     VisualElement root => rootVisualElement;
     ObjectField MapField => root.Q<ObjectField>("MapField");
     Toggle HideInactiveToggle => root.Q<Toggle>("HideInactive");
+    Toggle HideAugmentsToggle => root.Q<Toggle>("HideAugments");
     VisualElement ItemPoolContainer => root.Q<VisualElement>("ItemPool");
     Button RefreshButton => root.Q<Button>("RefreshBttn");
     Button CreateEyeButton => root.Q<Button>("CreateEyeBttn");
@@ -42,6 +44,7 @@ public class GameplayTestingWindow : EditorWindow {
         
         MapField.RegisterCallback<ChangeEvent<Object>>(OnMapDataChanged);
         HideInactiveToggle.RegisterCallback<ChangeEvent<bool>>(OnHideInactiveToggled);
+        HideAugmentsToggle.RegisterCallback<ChangeEvent<bool>>(OnHideAugmentsToggled);
         RefreshButton.RegisterCallback<ClickEvent>(OnRefreshClicked);
         CreateEyeButton.RegisterCallback<ClickEvent>(OnCreateEyeClicked);
         EquipTestingInventoryButton.RegisterCallback<ClickEvent>(OnEquipTestingInventory);
@@ -61,6 +64,7 @@ public class GameplayTestingWindow : EditorWindow {
         // Restore settings after domain reload
         MapField.value = currentMap;
         HideInactiveToggle.value = hideInactive;
+        HideAugmentsToggle.value = hideAugments;
     }
 
     void OnEnable() {
@@ -83,6 +87,11 @@ public class GameplayTestingWindow : EditorWindow {
 
     void OnHideInactiveToggled(ChangeEvent<bool> changeEvent) {
         hideInactive = changeEvent.newValue;
+        ListItemPoolForMap();
+    }
+
+    void OnHideAugmentsToggled(ChangeEvent<bool> changeEvent) {
+        hideAugments = changeEvent.newValue;
         ListItemPoolForMap();
     }
 
@@ -123,6 +132,9 @@ public class GameplayTestingWindow : EditorWindow {
         
         if (hideInactive) {
             eyeUpgrades = eyeUpgrades.Where(ItemIsApartOfCurrentDropPool).ToList();
+        }
+        if (hideAugments) {
+            eyeUpgrades.RemoveAll(eyeUpgrade => eyeUpgrade.IsAugment);
         }
         
         foreach (IEyeUpgrade eyeUpgrade in eyeUpgrades) {

@@ -19,7 +19,7 @@ MonoBehaviour:
   pickupRadius: 0.07
   type: {fileID: 11400000, guid: b1be8a9bd268773419e138c7a7f7df67, type: 2}
   priceCategory: {fileID: 11400000, guid: 29cfe26cd6da0734197e5840e6724f56, type: 2}
-  buyPrice: 10000
+  buyPrice: 22000
   sellPrice: 800
   mapSpawning:
     spawnsOnAll: 0
@@ -30,10 +30,10 @@ MonoBehaviour:
     stockRange: {x: 1, y: 5}
     barterRequirements:
     - item: {fileID: 11400000, guid: 805d2183f2ab0c240b541d95dbd30c42, type: 2}
-      count: 2
+      count: 5
     - item: {fileID: 11400000, guid: e967cc73bd8a1ba4689ae66cfba61879, type: 2}
-      count: 3
-  rarity: 1
+      count: 6
+  rarity: 2
   dropOrigins:
   - dropPool: {fileID: 11400000, guid: 447693d567ac32848b6d0306b40001c5, type: 2}
     maxStackCount: 1
@@ -53,5 +53,5 @@ MonoBehaviour:
   placeholderSprite: {fileID: 111845130, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
   probability: 0.2
   radius: 0.3
-  damageMulti: 2
+  damageMulti: 1.5
   minHealthPercentForMulti: 0.35

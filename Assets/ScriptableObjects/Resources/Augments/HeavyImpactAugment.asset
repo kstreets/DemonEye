@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeavyImpactAugment
   uuid: -565503387
   derivedFrom: {fileID: 11400000, guid: 11829cd53eed2ae418b5d8175c4d4bb0, type: 2}
-  rarity: 1
-  additionalBuyPricePercentage: 1.41
+  rarity: 3
+  additionalBuyPricePercentage: 3
   mapSpawning:
     spawnsOnAll: 0
     firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}

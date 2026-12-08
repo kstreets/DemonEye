@@ -1133,7 +1133,7 @@ public static partial class Game {
         
         static string GetForgeSlotHint() {
             if (forgeMode is ForgeMode.UpgradingDemonEye) {
-                return "Blood Rune required for Demon Eye upgrade. Autofills on upgrade.";
+                return "Blood Rune required for Demon Eye upgrade";
             }
             return $"Place {DisplayNumber(1)} of {DisplayNumber(5)} Blood Runes here to craft a Demon Eye";
         }
@@ -1145,8 +1145,6 @@ public static partial class Game {
                 return string.Empty;
             }
             
-            ForgeMode forgeMode = Game.forgeMode;
-            ForgeError forgeError = Game.forgeError;
             Inventory eyeForgeInventory = inventories.eyeForge;
             
             if (forgeMode == ForgeMode.Empty) {

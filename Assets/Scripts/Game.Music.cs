@@ -50,17 +50,17 @@ public static partial class Game {
         MusicIntensity intensity = CurWaveMusicIntensity;
         bool waveStarted = spawnManager.waveStartedThisFrame;
         
-        bool forceSwitch = loopsDone >= 2 || (loopsDone >= 1 && waveStarted);
+        bool forceSwitch = loopsDone >= 2;
         if (forceSwitch && PlayingMusic && !MusicIsTransitioning && !FadingMusicOut) {
             music.lastGameplaySong = music.source.clip;
-            TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Fast);
+            TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Medium);
         }
 
-        // A new wave can call for a different intensity than the song that's playing
+        // Here we check to see if we need a new intensity song, and we do different things depending on what state the music is in
         if (waveStarted) {
             if (MusicIsTransitioning) {
-                // The transition reads this once it finishes fading out, so we can just swap what it's going to play
                 if (!SongHasIntensity(music.songTransition.song, intensity)) {
+                    // The transition reads this once it finishes fading out, so we can just swap what it's going to play
                     music.songTransition.song = PickGameplaySong(intensity, exclude: music.lastGameplaySong);
                 }
             }
@@ -72,7 +72,7 @@ public static partial class Game {
             }
             else if (PlayingMusic && !FadingMusicOut && !SongHasIntensity(music.source.clip, intensity)) {
                 music.lastGameplaySong = music.source.clip;
-                TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Fast);
+                TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Medium);
             }
         }
 

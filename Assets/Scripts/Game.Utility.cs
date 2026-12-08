@@ -101,6 +101,10 @@ public static partial class Game {
     public static string DisplayProbIncDec(float probability) {
         return probability >= 0f ? DisplayProbIncrease(probability) : DisplayProbDecrease(probability);
     }
+    
+    public static string DisplayMax(string str) {
+        return $"(max {str})";
+    }
 
     public static string DisplayProbIncrease(float probability, Color? color = default) {
         Color textColor = color ?? config.styles.increaseDescColor;

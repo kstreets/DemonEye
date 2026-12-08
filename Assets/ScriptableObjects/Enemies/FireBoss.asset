@@ -27,7 +27,7 @@ MonoBehaviour:
     m_Bits: 0
   attack: {fileID: 0}
   speed: 0.45
-  health: 1500
+  health: 2000
   collisionDamage: 10
   soulWorthPerKill: 100
   xpWorthPerKill: 20

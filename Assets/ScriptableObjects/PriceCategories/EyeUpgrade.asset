@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EyeUpgrade
   m_EditorClassIdentifier: Assembly-CSharp::PriceCategory
   commonPrice: 500
-  uncommonPrice: 800
-  rarePrice: 1200
-  epicPrice: 2500
-  legendaryPrice: 4000
+  uncommonPrice: 1000
+  rarePrice: 2000
+  epicPrice: 5000
+  legendaryPrice: 15000

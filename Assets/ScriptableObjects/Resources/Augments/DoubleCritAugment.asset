@@ -15,7 +15,7 @@ MonoBehaviour:
   uuid: -577300191
   derivedFrom: {fileID: 11400000, guid: ba0965bc93d7d704f8f3e330886c9c1d, type: 2}
   rarity: 2
-  additionalBuyPricePercentage: 1.83
+  additionalBuyPricePercentage: 1.3
   mapSpawning:
     spawnsOnAll: 0
     firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}
@@ -25,4 +25,3 @@ MonoBehaviour:
     stockRange: {x: 1, y: 1}
     barterRequirements: []
   damageMulti: 1.5
-  multiplierDuration: 2.5

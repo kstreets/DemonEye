@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6be7b725e872d8544a676cc6767aad0a, type: 3}
   m_Name: WoodsWaves
   m_EditorClassIdentifier: 
-  timeBeforeFirstPhase: 22
+  timeBeforeFirstPhase: 10
   enemySeparationMultiplier: 1
   maxAccrueTime: 20
   accrueTimePerEnemy: 0.1
@@ -148,7 +148,7 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 33
+      - enemyCount: 34
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
       - enemyCount: 46
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
@@ -189,7 +189,7 @@ MonoBehaviour:
       enemyBatches:
       - enemyCount: 60
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 41
+      - enemyCount: 45
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
     - name: Variant 1
       enemyBatches:
@@ -239,7 +239,7 @@ MonoBehaviour:
   - name: Wave 6
     musicIntensity: 1
     maxDuration: 50
-    spawnDuration: 28
+    spawnDuration: 30
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 14
@@ -271,11 +271,11 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 100
+      - enemyCount: 112
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 88
+      - enemyCount: 77
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 53
+      - enemyCount: 50
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
   - name: Wave 7
     musicIntensity: 2
@@ -312,16 +312,16 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 50
+      - enemyCount: 36
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 93
+      - enemyCount: 55
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 38
+      - enemyCount: 39
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
   - name: Wave 8
     musicIntensity: 2
-    maxDuration: 48
-    spawnDuration: 48
+    maxDuration: 45
+    spawnDuration: 45
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 16
@@ -353,13 +353,13 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 107
+      - enemyCount: 71
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 129
+      - enemyCount: 53
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 64
+      - enemyCount: 54
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 144
+      - enemyCount: 70
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
   swarm:
     chance: 0

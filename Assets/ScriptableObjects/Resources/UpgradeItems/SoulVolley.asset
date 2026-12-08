@@ -19,7 +19,7 @@ MonoBehaviour:
   pickupRadius: 0.07
   type: {fileID: 11400000, guid: b1be8a9bd268773419e138c7a7f7df67, type: 2}
   priceCategory: {fileID: 11400000, guid: 29cfe26cd6da0734197e5840e6724f56, type: 2}
-  buyPrice: 12000
+  buyPrice: 36000
   sellPrice: 0
   mapSpawning:
     spawnsOnAll: 0
@@ -48,6 +48,6 @@ MonoBehaviour:
   description: 
   placeholderSprite: {fileID: -834443595, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
   styles: {fileID: 11400000, guid: f4b4ae74a1e122340bf1d9d4fa5ab586, type: 2}
-  volleyCount: 8
+  volleyCount: 6
   soulsNeededPerVolley: 15
   projDamageMultiplier: 1.5

@@ -17,7 +17,9 @@ public class Item : UuidScriptableObject  {
 
     public PriceCategory priceCategory;
     public int buyPrice;
+    [ShowIf(nameof(priceCategory), null)]
     public int sellPrice;
+    [EndIf]
 
     public MapSpawning mapSpawning;
     public TraderSpawning traderSpawning;

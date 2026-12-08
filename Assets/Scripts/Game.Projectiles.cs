@@ -14,6 +14,7 @@ public static partial class Game {
         ReflectedShot               = 1 << 1,
         BoneShard                   = 1 << 2,
         Splinter                    = 1 << 3,
+        Overdrive                   = 1 << 4,
     }
     
     public class Projectile : Entity {
@@ -35,6 +36,7 @@ public static partial class Game {
         public Entity targetEntity;
         public List<Entity> ignoreEntities;
         public int reflectCount;
+        public bool hitEnemy;
         public float detonateNearPlayerRadius;
         public Action<Vector2> onDetonate;
         public Entity shadowEntity;
@@ -65,6 +67,7 @@ public static partial class Game {
         }
         projectile.ignoreEntities = default;
         projectile.reflectCount = default;
+        projectile.hitEnemy = default;
         projectile.detonateNearPlayerRadius = default;
         projectile.onDetonate = default;
         projectile.shadowEntity = default;
@@ -216,6 +219,7 @@ public static partial class Game {
             
             // Hack for identifying if the projectile hit the player 
             if (proj.layerMask == Masks.PlayerProjectileHurtMask) {
+                if (Time.time < player.invulnerableUntil) continue; // Passes through so it can still hit once the invulnerability ends
                 Assert.IsTrue(proj.flatDamage.HasValue, "Projectiles that damage the player need to have a flat damage value");
                 DamagePlayer(proj.flatDamage.Value, PlayerDamageType.Normal, proj);
                 DestroyProjectileEntity(projectiles[i]);
@@ -229,6 +233,11 @@ public static partial class Game {
             if (newHit) {
                 HandleDamage(proj, entity);
                 PlayAudioClip(audio.projectileImpact, proj.position);
+
+                if (entity is Enemy && proj.typeFlags.HasFlag(ProjectileTypeFlags.Overdrive)) {
+                    proj.hitEnemy = true;
+                    proj.eyeInstanceSpawnedFrom.overdriveAugment.GetValue().curConsecutiveHitCount++;
+                }
                 
                 if (proj.typeFlags.HasFlag(ProjectileTypeFlags.ReflectedShot)) {
                     int maxReflections = proj.eyeInstanceSpawnedFrom.reflectingShot?.maxReflections ?? 0;
@@ -272,17 +281,25 @@ public static partial class Game {
             }
 
             SpawnEntityOneShot(entityPools.projectileImpact, proj.position, RandomRotation());
+            ResetOverdriveIfMissed(proj);
             DestroyProjectileEntity(projectiles[i]);
             projectiles.RemoveAt(i);
         }
 
         for (int i = projectiles.Count - 1; i >= 0; i--) {
             if (projectiles[i].curTimeAlive > projectiles[i].lifeTimeDuration) {
+                ResetOverdriveIfMissed(projectiles[i]);
                 const float despawnTime = 0.2f;
                 Tween.Scale(projectiles[i].trans, 0f, despawnTime, Ease.InOutBounce);
                 DestroyProjectileEntity(projectiles[i], despawnTime);
                 projectiles.RemoveAt(i);
             }
+        }
+    }
+
+    static void ResetOverdriveIfMissed(Projectile proj) {
+        if (proj.typeFlags.HasFlag(ProjectileTypeFlags.Overdrive) && !proj.hitEnemy) {
+            proj.eyeInstanceSpawnedFrom.overdriveAugment.GetValue().curConsecutiveHitCount = 0;
         }
     }
 

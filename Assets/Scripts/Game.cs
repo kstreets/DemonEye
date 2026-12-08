@@ -379,10 +379,12 @@ public static partial class Game {
         curRaid.mapInstance = curRaid.bossMapInstance;
         curRaid.mapInstance.gameObject.SetActive(true);
         player.position = curRaid.mapInstance.playerSpawn.position;
+        
         WarpCameraToPlayer();
         InitMapGrid();
         InitRaidBlood();
         HideRaidMapUI();
+        PlayerOnBossMapEnter();
     }
 
     static bool BossFightPending => curRaid.map.bossFight && !curRaid.mapInstance.isBossMap;
@@ -458,7 +460,7 @@ public static partial class Game {
     static int ZoomedInCameraPPU => Mathf.RoundToInt(camera.defaultPPU * 1.6f);
 
     static void AnimateRaidEnterSequence() {
-        PausePlayer(forceCloseInventory: true);
+        PausePlayer();
         camera.pixelPerfect.assetsPPU = ZoomedInCameraPPU;
             
         Sequence sequence = sequences.raidEnterSequence = Sequence.Create();
@@ -495,9 +497,10 @@ public static partial class Game {
         sequence.ChainCallback(static () => {
             Entity outTeleportFxEntity = SpawnEntityOneShot(entityPools.teleportOut, player.position, Quaternion.identity);
             PlayAudioClip(audio.teleportOutClip, outTeleportFxEntity.position);
-            player.bleeding = false; // We clear any bleeds when entering the boss fight
             player.gameObject.SetActive(false);
-            PausePlayer(forceCloseInventory: true);
+            PausePlayer();
+            ClosePlayerInventory();
+            CloseLootInventory();
         });
         sequence.ChainDelay(0.25f);
 

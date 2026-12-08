@@ -53,7 +53,9 @@ TextureImporter:
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
+  spriteTessellationMethod: 0
   spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -2432,6 +2434,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: UISpriteSheet_83
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 368
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 7, y: 7, z: 7, w: 7}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff94c2e365d99c04f85f5266b039bfd3
+      internalID: -1030529251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -2558,6 +2582,7 @@ TextureImporter:
       UISpriteSheet_80: 184015
       UISpriteSheet_81: -932852023
       UISpriteSheet_82: 1944359954
+      UISpriteSheet_83: -1030529251
       UISpriteSheet_9: 1832339534
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0

@@ -6,6 +6,7 @@
         <uie:ObjectField label="Map" type="MapData, Assembly-CSharp" name="MapField" allow-scene-objects="false"/>
         <ui:VisualElement name="Divider" style="flex-grow: 0; background-color: rgb(42, 42, 42); height: 1px; margin-top: 5px; margin-bottom: 5px;"/>
         <ui:Toggle label="Hide Inactive" name="HideInactive" style="border-top-width: 0;"/>
+        <ui:Toggle label="Hide Augments" name="HideAugments"/>
         <ui:VisualElement name="ItemPool" style="flex-grow: initial; flex-basis: auto; height: auto; padding-left: 0; padding-top: 10px; padding-right: 0; padding-bottom: 10px; align-items: flex-start; flex-direction: row; flex-wrap: wrap; max-height: none; align-self: auto;"/>
         <ui:VisualElement name="" style="flex-grow: 0; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: auto;">
             <ui:Button text="Create Demon Eye" name="CreateEyeBttn"/>

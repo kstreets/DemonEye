@@ -12,11 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6be7b725e872d8544a676cc6767aad0a, type: 3}
   m_Name: SulfurFieldsWaves
   m_EditorClassIdentifier: 
-  timeBeforeFirstPhase: 25
-  timeBeforePortalSpawns: 15
-  separationMultiplier: 1
+  timeBeforeFirstPhase: 10
+  enemySeparationMultiplier: 1
+  maxAccrueTime: 25
+  accrueTimePerEnemy: 0.07
+  maxTimeFromActions: 10
   minTimeBetweenRangedAttacks: 1.5
   maxTimeBetweenRangedAttacks: 3
+  rings:
+  - maxCount: 15
+    speedMultiplier: 1
+  - maxCount: 30
+    speedMultiplier: 0.88
+  - maxCount: 30
+    speedMultiplier: 0.7
+  - maxCount: 0
+    speedMultiplier: 0.6
   phasePools:
   - name: Wave 1
     musicIntensity: 0
@@ -24,7 +35,6 @@ MonoBehaviour:
     spawnDuration: 15
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 8
     reteleportInterval: 1
     spawnRateCurve:
@@ -68,7 +78,6 @@ MonoBehaviour:
     spawnDuration: 45
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 10
     reteleportInterval: 1
     spawnRateCurve:
@@ -108,7 +117,6 @@ MonoBehaviour:
     spawnDuration: 40
     startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 14
     reteleportInterval: 1
     spawnRateCurve:
@@ -148,7 +156,6 @@ MonoBehaviour:
     spawnDuration: 40
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 15
     reteleportInterval: 1
     spawnRateCurve:
@@ -190,7 +197,6 @@ MonoBehaviour:
     spawnDuration: 30
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 10
     reteleportInterval: 1
     spawnRateCurve:
@@ -232,7 +238,6 @@ MonoBehaviour:
     spawnDuration: 50
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 15
     reteleportInterval: 1
     spawnRateCurve:
@@ -274,7 +279,6 @@ MonoBehaviour:
     spawnDuration: 45
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 15
     reteleportInterval: 1
     spawnRateCurve:
@@ -314,7 +318,6 @@ MonoBehaviour:
     spawnDuration: 60
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 18
     reteleportInterval: 1
     spawnRateCurve:
@@ -356,7 +359,6 @@ MonoBehaviour:
     spawnDuration: 60
     startNextPhaseEarlyDelay: 8
     spawnCellRange: {x: 20, y: 28}
-    repositionCellRange: {x: 20, y: 28}
     reteleportCount: 18
     reteleportInterval: 1
     spawnRateCurve:
@@ -392,26 +394,6 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
       - enemyCount: 180
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
-  bossPhase:
-    name: Boss Wave
-    musicIntensity: 0
-    maxDuration: 0
-    spawnDuration: 0
-    startNextPhaseEarlyDelay: 0
-    spawnCellRange: {x: 0, y: 0}
-    repositionCellRange: {x: 0, y: 0}
-    reteleportCount: 2
-    reteleportInterval: 1
-    spawnRateCurve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    variants: []
-    trashRefillAtPercentage: 0.6
-    minTrashRefillDelay: 8
-    raidBoss: {fileID: 0}
   swarm:
     chance: 0.15
     waveRange: {x: 4, y: 8}
@@ -422,7 +404,6 @@ MonoBehaviour:
       spawnDuration: 25
       startNextPhaseEarlyDelay: 0
       spawnCellRange: {x: 13, y: 25}
-      repositionCellRange: {x: 13, y: 21}
       reteleportCount: 10
       reteleportInterval: 1
       spawnRateCurve:
