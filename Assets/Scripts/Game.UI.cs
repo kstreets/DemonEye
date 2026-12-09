@@ -18,13 +18,13 @@ public static partial class Game {
     static bool ShowingMainMenu => mainMenu.parent.gameObject.activeInHierarchy;
     static bool ShowingPlayerPanel => playerPanel.panel.gameObject.activeInHierarchy;
     static bool ShowingForgeDetailsPanel => eyeForgeDetailsPanel.panel.gameObject.activeInHierarchy;
-    static Texture2D shownCursorTexture;
 
     static void InitUI() {
         ui.bleedingNotifier.gameObject.SetActive(false);
         ui.skillXpBarsGroup.gameObject.SetActive(false);
         Cursor.visible = ShowCursorInMenus;
-        SetCursorTexture(config.styles.cursorTexture);
+        Cursor.SetCursor(config.styles.cursorTexture, Vector2.zero, CursorMode.Auto);
+        ui.controllerCrosshair.texture = config.styles.openEyeCrosshair;
 
         CloseSettingsMenuUI();
         CloseHideoutUI();
@@ -50,36 +50,31 @@ public static partial class Game {
 
     static void UpdateCursorStyle() {
         bool inRaidGameplay = InRaid && !MenuNavigationNeeded;
-        
-        bool showClosedEyeCrosshair = Time.time - player.lastShotTime <= 0.035f;
-        Texture2D crosshair = showClosedEyeCrosshair ? config.styles.closedEyeCrosshair : config.styles.openEyeCrosshair;
-        
-        SetCursorTexture(inRaidGameplay && crosshair ? crosshair : config.styles.cursorTexture);
-        if (inRaidGameplay) {
-            Cursor.visible = !UsingController;
+
+        // The OS cursor is only for menus, aiming always uses the UI crosshair
+        if (InRaid) {
+            Cursor.visible = !inRaidGameplay && ShowCursorInMenus;
         }
 
         // The hardware cursor can't follow the stick without warping the mouse, which would switch the input device
         const float controllerCrosshairDistance = 0.6f;
         RawImage controllerCrosshair = ui.controllerCrosshair;
         Vector2 aimDir = Vector2.zero;
-        bool showControllerCrosshair = inRaidGameplay && UsingController && TryGetAimDirection(GetPlayerEyePos(), out aimDir);
-        if (controllerCrosshair.gameObject.activeSelf != showControllerCrosshair) {
-            controllerCrosshair.gameObject.SetActive(showControllerCrosshair);
+        bool showCrosshair = inRaidGameplay && (!UsingController || TryGetAimDirection(GetPlayerEyePos(), out aimDir));
+        if (controllerCrosshair.gameObject.activeSelf != showCrosshair) {
+            controllerCrosshair.gameObject.SetActive(showCrosshair);
         }
-        if (showControllerCrosshair) {
-            controllerCrosshair.texture = crosshair;
+        if (showCrosshair) {
             Vector3 crosshairWorldPos = GetPlayerEyePos() + (Vector3)(aimDir * controllerCrosshairDistance);
-            controllerCrosshair.rectTransform.position = camera.main.WorldToScreenPoint(crosshairWorldPos);
+            controllerCrosshair.rectTransform.position = UsingController ? camera.main.WorldToScreenPoint(crosshairWorldPos) : PointerScreenPos;
         }
     }
 
-    static void SetCursorTexture(Texture2D texture) {
-        if (texture == shownCursorTexture) return;
-        shownCursorTexture = texture;
-        // The normal cursor points from its top left corner, the crosshair from its center
-        Vector2 hotspot = texture == config.styles.cursorTexture ? Vector2.zero : new(texture.width / 2f, texture.height / 2f);
-        Cursor.SetCursor(texture, hotspot, CursorMode.Auto);
+    static void AnimateCrosshairShot() {
+        RectTransform crosshair = ui.controllerCrosshair.rectTransform;
+        // Finish the last shot's punch first, otherwise fast firing starts each punch from an already enlarged scale
+        Tween.CompleteAll(crosshair);
+        Tween.PunchScale(crosshair, Vector3.one * 0.15f, 0.12f, frequency: 1f);
     }
 
     static Sequence mainMenuSequence;
@@ -411,6 +406,11 @@ public static partial class Game {
                 padding.bottom = endBottom;
                 LayoutRebuilder.MarkLayoutForRebuild(hideout);
             });
+    }
+
+    // Quick version of the hideout fade, played when a hideout tab is switched to and when the inventory or loot opens in a raid
+    static void QuickFadeInHideout() {
+        FadeInHideout(riseDistance: 7f, time: 0.18f, startingAlpha: 0.5f);
     }
 
     public static Tween FadeIn(CanvasGroup canvasGroup, float time = 0.3f, Ease ease = Ease.OutQuad, float startDelay = 0f, float startAlpha = 0f) {
@@ -991,39 +991,24 @@ public static partial class Game {
 
     public static void PushNotification(string text) {
         Entity notification = SpawnEntity(entityPools.notification, Vector3.zero, Quaternion.identity, ui.notificationParent, EntityLifetime.Global);
-        notification.gameObject.GetComponent<NotificationUI>().text.text = text;
+        NotificationUI notificationUI = notification.gameObject.GetComponent<NotificationUI>();
+        notificationUI.text.text = text;
         PlayAudioClip(audio.notificationClip);
 
-        const float startWidth = 0f;
-        float endWidth = ui.notificationParent.rect.width;
-        
-        TweenSettings inSettings = new() {
-            duration = 0.4f,
-            ease = Ease.OutBack,
-        };
+        // Slides in from off the left edge at full width, since resizing the background squashed the text
+        float width = ui.notificationParent.rect.width;
+        notificationUI.backgroundParent.ResizeWidth(width);
 
         Sequence.Create()
-            .Chain(
-                Tween.Custom(notification, startWidth, endWidth, inSettings, static (notification, width) => {
-                    notification.gameObject.GetComponent<NotificationUI>().backgroundParent.ResizeWidth(width);
-                })
-            )
+            .Chain(Tween.UIAnchoredPositionX(notificationUI.backgroundParent, -width, 0f, 0.4f, Ease.OutCubic))
             .ChainDelay(4f)
-            .Chain(AnimateNotificationOut(notification, endWidth));
+            .Chain(AnimateNotificationOut(notification));
     }
 
-    static Sequence AnimateNotificationOut(Entity notification, float fromWidth) {
-        TweenSettings outSettings = new() {
-            duration = 0.25f,
-            ease = Ease.Linear,
-        };
-
+    static Sequence AnimateNotificationOut(Entity notification) {
+        RectTransform background = notification.gameObject.GetComponent<NotificationUI>().backgroundParent;
         return Sequence.Create()
-            .Chain(
-                Tween.Custom(notification, fromWidth, 0f, outSettings, static (notification, width) => {
-                    notification.gameObject.GetComponent<NotificationUI>().backgroundParent.ResizeWidth(width);
-                })
-            )
+            .Chain(Tween.UIAnchoredPositionX(background, -background.rect.width, 0.25f, Ease.InCubic))
             .ChainCallback(notification, static (notification) => DestroyEntity(notification));
     }
 
@@ -1032,9 +1017,8 @@ public static partial class Game {
         foreach (Transform child in ui.notificationParent) {
             if (!child.gameObject.activeSelf) continue;
             if (!entities.lookup.TryGetValue(child.gameObject, out Entity notification)) continue;
-            // Shrinks from whatever width it's at, since it might have been stopped partway through animating in
-            float curWidth = child.GetComponent<NotificationUI>().backgroundParent.sizeDelta.x;
-            AnimateNotificationOut(notification, curWidth);
+            // Slides out from wherever it is, since it might have been stopped partway through animating in
+            AnimateNotificationOut(notification);
         }
     }
     

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using JetBrains.Annotations;
+using PrimeTween;
 using UnityEngine;
 using UnityEngine.Assertions;
 using UnityEngine.Pool;
@@ -135,7 +136,6 @@ public static partial class Game {
     }
 
     static void SpawnMapResources(Transform resourceSpawnParent) {
-        // Cleared on boss maps too, since bosses drop chests
         curRaid.deadBodySlotsLookup.Clear();
         curRaid.bushSlotsLookup.Clear();
         curRaid.chestSlotsLookup.Clear();
@@ -231,20 +231,6 @@ public static partial class Game {
         curRaid.chestSlotsLookup.Add(entity.gameObject, CreateLootInventoryFromItems(items, dropPools.chests));
     }
 
-    static void DropBossChest(Enemy boss) {
-        const float dropDistance = 0.15f;
-        const float bounceDuration = 0.6f;
-        Entity chest = SpawnEntity<Entity>(prefabs.chest, boss.position, Quaternion.identity);
-        AddBounceEffect(chest, boss.position.Offset(y: -dropDistance), bounceDuration);
-
-        using var _ = ListPool<Item>.Get(out var items);
-        DropPool dropPool = boss.data.dropPool;
-        if (dropPool.HasItems) {
-            GetUniqueItemsFromDropPool(dropPool, Random.Range(1, dropPool.Count), ref items);
-        }
-        curRaid.chestSlotsLookup.Add(chest.gameObject, CreateLootInventoryFromItems(items, dropPool));
-    }
-
     static void InitMapGrid() {
         curRaid.mapInstance.grid.Init(player.position);
         curRaid.lastPlayerGridPos = new(float.MaxValue, float.MaxValue);
@@ -322,11 +308,22 @@ public static partial class Game {
         for (int i = 0; i < 100; i++) {
             Vector2 randomPos = (Vector2)player.position + Random.insideUnitCircle * Random.Range(0.5f, 1.5f);
             if (Physics.OverlapCircle(randomPos, 0.2f, Masks.StaticLevelMask).Count > 0) continue;
-            SpawnEntity(entityPools.expressExitPortal, randomPos, Quaternion.identity).gameObject.GetComponent<SummonedPortal>().Open();
-            PlayAudioClip(audio.portalSpawnClip, randomPos);
+            SpawnExpressExitPortal(randomPos);
             return true;
         }
         return false;
+    }
+
+    static void SpawnExpressExitPortal(Vector2 pos) {
+        const float shadowOffset = 0.025f;
+        const float shadowRadius = 0.16f;
+        const float shadowGrowTime = 0.6f;
+
+        Entity portal = SpawnEntity(entityPools.expressExitPortal, pos, Quaternion.identity);
+        portal.gameObject.GetComponent<SummonedPortal>().Open();
+        Entity shadow = SpawnEntity(entityPools.shadow, pos.Offset(y: -shadowOffset), Quaternion.identity, parent: portal.trans);
+        Tween.Custom(shadow.shadow, 0f, shadowRadius, shadowGrowTime, static (shadow, radius) => shadow.SetRadius(radius));
+        PlayAudioClip(audio.portalSpawnClip, pos);
     }
 
     static void PlantBloodMushroom(Vector2 pos) {

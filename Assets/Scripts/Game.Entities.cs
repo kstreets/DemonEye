@@ -398,7 +398,7 @@ public static partial class Game {
     static void AddParentEffect(Entity entity, Entity parent, float duration) {
         entity.parentEffect = new() {
             parentEntity = parent,
-            localOffset = parent.position - entity.position,
+            localOffset = entity.position - parent.position,
         };
 
         Tween tween = Tween.Custom(entity, 0f, 0f, duration, static (entity, _) => {

@@ -191,11 +191,6 @@ public static partial class Game {
             }
         }
         
-        int souls = enemy.data.soulWorthPerKill;
-        if (trinkets.equiped is SoulSuckerTrinket soulSucker) {
-            souls = Mathf.RoundToInt(souls * soulSucker.soulsPerKillMultiplier);
-        }
-        DropSouls(enemy.Center, souls);
         AddRaidSkillXp(ref curRaid.data.skillXp.strength, config.gameplay.strengthXpPerKill);
 
         DemonEyeInstance eye = demonEye.equiped;
@@ -208,45 +203,6 @@ public static partial class Game {
             int plagueDamage = Mathf.RoundToInt(GetBaseDamage() * plague.damageMulti);
             SpawnHazard(entityPools.poisonPool, enemy.position, plagueDamage, Masks.EnemyMask, plague.duration, plague.tickInterval);
         }
-    }
-
-    static void AddSoulsTowardsSoulVolley(int souls) {
-        if (demonEye.equiped.soulVolley.HasValue) {
-            ref var soulVolley = ref demonEye.equiped.soulVolley.GetValue();
-            soulVolley.curSoulsTowardsVolley += souls;
-            
-            int soulsNeeded = soulVolley.soulsNeededPerVolley;
-            if (demonEye.equiped.hungrySoulsAugment.TryGetValue(out var hungrySouls)) {
-                soulsNeeded = Mathf.Max(soulsNeeded - hungrySouls.soulsNeededReduction, 1);
-            }
-            if (soulVolley.curSoulsTowardsVolley >= soulsNeeded) {
-                soulVolley.curSoulsTowardsVolley %= soulsNeeded; // Keep any overflow
-                
-                List<Collider2D> targetEnemies = Physics.OverlapCircle(player.position, GetProjectileRangeDistance(), Masks.EnemyMask);
-
-                targetEnemies.Sort((a, b) => {
-                    float distA = (a.transform.position - player.position).sqrMagnitude;
-                    float distB = (b.transform.position - player.position).sqrMagnitude;
-                    return distA.CompareTo(distB);
-                });
-
-                if (targetEnemies.Count > 0) {
-                    for (int i = 0; i < soulVolley.volleyCount; i++) {
-                        Enemy targetedEnemy = entities.lookup[targetEnemies[i % targetEnemies.Count].gameObject] as Enemy;
-                        int damage = Mathf.RoundToInt(GetBaseDamage() * soulVolley.damageMultiplier);
-                        SpawnSoulTrackingProjectile(targetedEnemy, damage, i * 0.06f);
-                    }
-                }
-            }
-        }
-    }
-
-    static void CollectSouls(int souls) {
-        curRaid.data.souls += souls;
-        if (audio.soulPickupClip) {
-            PlayAudioClip(audio.soulPickupClip, player.position);
-        }
-        AddSoulsTowardsSoulVolley(souls);
     }
 
     static void UpdatePlayer() {
@@ -434,7 +390,10 @@ public static partial class Game {
         ShootProjectile(aimDir, isMainProjectile: true, damageMulti: mainShotDamageMulti);
         SpawnEntityOneShot(entityPools.muzzleFlash, GetPlayerEyePos(), LookRotation(aimDir), player.trans);
         EmitBarrelSmoke(GetPlayerEyePos(), aimDir);
-        ShakeCameraDirectional(aimDir, frequency: 6f, magnitude: 0.01f, duration: 0.15f);
+        float firerateSlowness = Mathf.InverseLerp(config.gameplay.cappedMinAttackDelay, config.gameplay.shootShakeMaxDelay, GetFirerateDelay());
+        float shootShakeMagnitude = Mathf.Lerp(config.gameplay.shootShakeMinMagnitude, config.gameplay.shootShakeMaxMagnitude, firerateSlowness);
+        ShakeCameraDirectional(aimDir, frequency: 6f, magnitude: shootShakeMagnitude, duration: 0.15f);
+        AnimateCrosshairShot();
 
         if (demonEye.equiped.cannonShot.TryGetValue(out var cannonShot)) {
             TriggerCannonShockwave(GetPlayerEyePos(), cannonShot);
@@ -734,6 +693,37 @@ public static partial class Game {
             float angle = side * (i / 2f + 1) * angleStep;
             Vector2 dir = Quaternion.AngleAxis(angle, Vector3.forward) * aimDir;
             ShootProjectile(dir, isMainProjectile: false, damageMulti: scatterShot.splitDamageMultiplier);
+        }
+    }
+    
+    static void AddSoulsTowardsSoulVolley(int souls) {
+        if (!demonEye.equiped.soulVolley.HasValue) return;
+        
+        ref var soulVolley = ref demonEye.equiped.soulVolley.GetValue();
+        soulVolley.curSoulsTowardsVolley += souls;
+            
+        int soulsNeeded = soulVolley.soulsNeededPerVolley;
+        if (demonEye.equiped.hungrySoulsAugment.TryGetValue(out var hungrySouls)) {
+            soulsNeeded = Mathf.Max(soulsNeeded - hungrySouls.soulsNeededReduction, 1);
+        }
+        if (soulVolley.curSoulsTowardsVolley >= soulsNeeded) {
+            soulVolley.curSoulsTowardsVolley %= soulsNeeded; // Keep any overflow
+                
+            List<Collider2D> targetEnemies = Physics.OverlapCircle(player.position, GetProjectileRangeDistance(), Masks.EnemyMask);
+
+            targetEnemies.Sort((a, b) => {
+                float distA = (a.transform.position - player.position).sqrMagnitude;
+                float distB = (b.transform.position - player.position).sqrMagnitude;
+                return distA.CompareTo(distB);
+            });
+
+            if (targetEnemies.Count > 0) {
+                for (int i = 0; i < soulVolley.volleyCount; i++) {
+                    Enemy targetedEnemy = entities.lookup[targetEnemies[i % targetEnemies.Count].gameObject] as Enemy;
+                    int damage = Mathf.RoundToInt(GetBaseDamage() * soulVolley.damageMultiplier);
+                    SpawnSoulTrackingProjectile(targetedEnemy, damage, i * 0.06f);
+                }
+            }
         }
     }
 

@@ -1510,6 +1510,7 @@ public static partial class Game {
         thisFrame.flags |= GameData.FrameFlags.InventoryOpened;
         IgnoreHeldNavigationInput();
         playerPanel.panel.gameObject.SetActive(true);
+        QuickFadeInHideout();
         Cursor.visible = ShowCursorInMenus;
     }
 

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Boomer
   type: 2
+  isBoss: 0
   enemyPrefab: {fileID: 7814119993517076521, guid: 7f185c8b0ae05a54bb72cc2dd4a812d4, type: 3}
   animatorOverride: {fileID: 22100000, guid: be54a215789aaea43a7649a1a98c558d, type: 2}
   dropPool: {fileID: 11400000, guid: 4ab42b2953921574eb4a85cf22ab6ff0, type: 2}
@@ -25,9 +26,12 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   attack: {fileID: 11400000, guid: 428f79f2e8d3416499027132706c3e3b, type: 2}
-  speed: 0.46
-  health: 18
+  speed: 0.5
+  health: 16
   collisionDamage: 2
   soulWorthPerKill: 1
   xpWorthPerKill: 5
-  defaultMass: 3.5344017
+  bossCallClip: {fileID: 0}
+  bossSpawnClip: {fileID: 0}
+  bossDeathClip: {fileID: 0}
+  defaultMass: 3.7500014

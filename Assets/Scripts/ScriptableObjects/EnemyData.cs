@@ -32,6 +32,13 @@ public class EnemyData : ScriptableObject {
     public int collisionDamage;
     public int soulWorthPerKill;
     public int xpWorthPerKill;
+
+    [ShowIf("isBoss")]
+    [Header("Boss")]
+    public DynamicClip bossCallClip; // Plays when the camera starts shaking in the boss map teleport sequence
+    public DynamicClip bossSpawnClip;
+    public DynamicClip bossDeathClip;
+    [EndIf]
     
     [Header("Info")]
     [ReadOnly] public float defaultMass;

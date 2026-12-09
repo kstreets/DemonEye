@@ -28,7 +28,8 @@ public static partial class Game {
         if (curRaid.state == RaidState.BossFight) return;
         
         if (curRaid.state == RaidState.PostFinalWave) {
-            if (curRaid.stateSwitchedThisFrame) {
+            // The boss map sequence starts its own intro music
+            if (curRaid.stateSwitchedThisFrame && !BossFightPending) {
                 StopMusic(MusicOption.Smooth);
             }
             return;
@@ -154,7 +155,7 @@ public static partial class Game {
     
     // Boss music just keeps looping, it doesn't stop after x number of loops
     static void StartBossMusic(MusicIntensity intensity) {
-        PlayMusic(PickGameplaySong(intensity, null), MusicOption.Fast);
+        TransitionToSong(PickGameplaySong(intensity, null), MusicOption.Fast); // Fades out the boss intro music
     }
 
     public enum MusicOption { Hard, Fast, Medium, Smooth }

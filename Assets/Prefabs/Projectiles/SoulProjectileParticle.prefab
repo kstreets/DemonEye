@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7884224258201979404}
   - component: {fileID: 7363639119056454446}
   m_Layer: 20
-  m_Name: SoulParticle
+  m_Name: SoulProjectileParticle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

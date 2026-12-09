@@ -99,15 +99,22 @@ public static partial class Game {
 
     // Freeze, pan and zoom to the boss, then the boss and every remaining enemy die together
     static void PlayBossDeathCutscene(Enemy boss) {
-        const float freezeTime = 0.7f;
-        const float panTime = 0.9f;
+        const float freezeTime = 1.1f;
+        const float maxPanTime = 0.9f;
+        const float minPanTime = 0.25f;
+        const float maxPanTimeDistance = 2f;
         const float zoom = 1.3f;
-        const float holdAfterDeath = 0.8f; // Covers the chest bounce
+        const float holdAfterDeath = 0.8f; // Covers the exit portal opening
         const float returnTime = 0.8f;
 
         StartCutscene();
         FreezeAllAnimators();
         AnimateOutBossHealthBar();
+        PlayAudioClip(audio.bossKillDropClip, player.position);
+        StopMusic(MusicOption.Medium);
+        // Holds the killing hit's flash until the death animation starts
+        boss.GetEffect(Entity.EffectsIndicies.HitFlash).Stop();
+        SetSpriteFlash(boss, 1f);
 
         // Physics keeps running while paused, so crowding enemies would shove the boss around
         boss.rigidbody.simulated = false;
@@ -118,10 +125,11 @@ public static partial class Game {
 
         cutscene.cameraTarget.position = player.position;
         camera.cinemachine.Follow = cutscene.cameraTarget;
-        // The boss is already on screen when it's close, so the camera stays on the player
-        const float minPanDistance = 1f;
-        Vector3 focusPos = Vector2.Distance(boss.position, player.position) > minPanDistance ? boss.position : player.position;
+
+        Vector3 focusPos = boss.position;
         focusPos.z = player.position.z;
+        // Closer bosses need less travel, so the pan is quicker
+        float panTime = Mathf.Lerp(minPanTime, maxPanTime, Vector2.Distance(boss.position, player.position) / maxPanTimeDistance);
 
         Sequence.Create()
             .ChainDelay(freezeTime)
@@ -129,34 +137,20 @@ public static partial class Game {
             .Group(Tween.Custom(1f, zoom, panTime, static val => RenderManager.punchZoom = val, Ease.InOutCubic))
             .ChainCallback(boss, static boss => {
                 UnfreezeAllAnimators();
-                KillEnemy(boss);
-                ShakeCamera(10f, 0.04f, 0.5f);
-
-                List<Enemy> enemies = entities.enemies;
-                for (int i = enemies.Count - 1; i >= 0; i--) {
-                    enemies[i].health = 0;
-                    KillEnemy(enemies[i]);
-                    enemies.RemoveAt(i);
-                }
-                DestroyEnemyProjectiles();
+                SetSpriteFlash(boss, 0f);
+                ShakeCamera(10f, 0.04f, 1.5f);
+                DestroyAllEnemies();
+                DestroyAllProjectiles();
                 DestroyAllHazards();
 
                 float deathTime = boss.animator.CurrentClipLength();
                 Sequence.Create()
-                    .ChainDelay(deathTime + holdAfterDeath)
-                    .Chain(Tween.Position(cutscene.cameraTarget, player.position, returnTime, Ease.InOutCubic))
-                    .Group(Tween.Custom(zoom, 1f, returnTime, static val => RenderManager.punchZoom = val, Ease.InOutCubic))
-                    .ChainCallback(EndCutscene);
+                .ChainDelay(deathTime + holdAfterDeath)
+                .Chain(Tween.Position(cutscene.cameraTarget, player.position, returnTime, Ease.InOutCubic))
+                .Group(Tween.Custom(zoom, 1f, returnTime, static val => RenderManager.punchZoom = val, Ease.InOutCubic))
+                .ChainCallback(EndCutscene);
             });
 
-        static void DestroyEnemyProjectiles() {
-            List<Projectile> projectiles = entities.projectiles;
-            for (int i = projectiles.Count - 1; i >= 0; i--) {
-                if (projectiles[i].sourceEntity is not Enemy) continue;
-                DestroyProjectile(projectiles[i]);
-                projectiles.RemoveAt(i);
-            }
-        }
     }
 
     static void FreezeAllAnimators() {
@@ -186,7 +180,6 @@ public static partial class Game {
         HideInventoryItemPopup();
         HideInteractionPopup();
         HideHint();
-        FadeoutAimLookAhead();
 
         CancelTeleport(); // The player would stay hidden for the whole cutscene
         player.velocity = Vector3.zero;

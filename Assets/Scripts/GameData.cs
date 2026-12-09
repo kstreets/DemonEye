@@ -23,6 +23,7 @@ public class GameData {
         public ArtificialInventory starterStashInventory;
         public Styles styles;
         public EnemyColors enemyColors;
+        public GameplayColors gameplayColors;
         public GameplayConfig gameplay;
         public Trader trader;
         public DemonEyeLevels demonEyeLevels;
@@ -136,7 +137,6 @@ public class GameData {
         public PixelPerfectCamera pixelPerfect;
 
         [NonSerialized] public int defaultPPU;
-        [NonSerialized] public CameraLookahead lookAhead = new();
         [NonSerialized] public CameraShake shake = new();
     }
 
@@ -448,6 +448,8 @@ public class GameData {
         public DynamicClip fireBossConjureClip;
         public DynamicClip fireBossSpawnClip;
         public DynamicClip fireBossEmberClip;
+        public DynamicClip bossEnterRumbleClip;
+        public DynamicClip bossKillDropClip;
 
         public Dictionary<EntityId, List<DynamicClipRecord>> records = new(50);
         public Dictionary<AudioSource, int> generationLookup = new();
@@ -465,6 +467,7 @@ public class GameData {
         public AudioMixerGroup mainMenuGroup;
         public AudioMixerGroup gameplayGroup;
         public AudioClip mainMenuMusic;
+        public AudioClip bossIntroMusic;
         public List<GameplaySong> gameplaySongs;
         public AudioMixerSnapshot defaultSnapshot;
         public AudioMixerSnapshot lowPassSnapshot;

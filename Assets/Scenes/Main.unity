@@ -4232,7 +4232,7 @@ GameObject:
   - component: {fileID: 186773399}
   - component: {fileID: 186773398}
   m_Layer: 0
-  m_Name: ControllerCrosshair
+  m_Name: Crosshair
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4254,8 +4254,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 27, y: 27}
+  m_AnchoredPosition: {x: -16.85, y: 3.46}
+  m_SizeDelta: {x: 46, y: 46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &186773398
 MonoBehaviour:
@@ -39112,6 +39112,7 @@ MonoBehaviour:
     starterStashInventory: {fileID: 11400000, guid: f438245a0d3de1941b8048a380a3b1a2, type: 2}
     styles: {fileID: 11400000, guid: f4b4ae74a1e122340bf1d9d4fa5ab586, type: 2}
     enemyColors: {fileID: 11400000, guid: a9f664ece90c23947be476acace5664c, type: 2}
+    gameplayColors: {fileID: 11400000, guid: 1479b7ccb87e2c7409bff36f9eb281c2, type: 2}
     gameplay: {fileID: 11400000, guid: 047f9f114e4a4a540874b19b32b4a4f9, type: 2}
     trader: {fileID: 11400000, guid: bf186d98193cfd144a3ea37342a49246, type: 2}
     demonEyeLevels: {fileID: 11400000, guid: 13f25dc6c6512d14c88e6f7ece88a657, type: 2}
@@ -39770,7 +39771,7 @@ MonoBehaviour:
     overheatBlastClip: {fileID: 11400000, guid: fb9fbc22273af4b4099f05ffcc981de9, type: 2}
     boneShatterClip: {fileID: 11400000, guid: 21b9f66ade4d52544b37b7171709b29f, type: 2}
     soulVolleyClip: {fileID: 11400000, guid: 4dc2351a37d29d14a8d969c001a3f371, type: 2}
-    soulPickupClip: {fileID: 0}
+    soulPickupClip: {fileID: 11400000, guid: c414263334c767945ab9d771cf5fb2f9, type: 2}
     explosionClip: {fileID: 11400000, guid: cd8cfe35e31b90046b995fb46bbc6d1e, type: 2}
     drinkClip: {fileID: 11400000, guid: a006ef24e3a8d644daa68e1f6ae11113, type: 2}
     bandageClip: {fileID: 11400000, guid: 59839616109138d44851c1ee2d0daaac, type: 2}
@@ -39782,12 +39783,15 @@ MonoBehaviour:
     fireBossConjureClip: {fileID: 11400000, guid: 2346562682a43674dbebd099592f70f5, type: 2}
     fireBossSpawnClip: {fileID: 11400000, guid: 50f44e9e90a5cd343b003dcd4ff7a9da, type: 2}
     fireBossEmberClip: {fileID: 11400000, guid: 394d7929c33c77a469713ec746cd1f83, type: 2}
+    bossEnterRumbleClip: {fileID: 11400000, guid: 9ca35c46a1a16b84ab6fb83b66e5ede2, type: 2}
+    bossKillDropClip: {fileID: 11400000, guid: c849a89497373f04c95c4e25499370c1, type: 2}
     uninterruptibleSources: []
   music:
     masterGroup: {fileID: 24300002, guid: 045edcbc93f71d548a0426204df6ca60, type: 2}
     mainMenuGroup: {fileID: -2699966960544205561, guid: 045edcbc93f71d548a0426204df6ca60, type: 2}
     gameplayGroup: {fileID: 1623229151062038337, guid: 045edcbc93f71d548a0426204df6ca60, type: 2}
     mainMenuMusic: {fileID: 8300000, guid: 4140643e28b2a8e4aa7c5558ded7186f, type: 3}
+    bossIntroMusic: {fileID: 8300000, guid: 49ab08aeb19acf348a755f01d89e2776, type: 3}
     gameplaySongs:
     - clip: {fileID: 8300000, guid: 2a45b25df95ab09439a710187192805a, type: 3}
       intensities: 00000000i

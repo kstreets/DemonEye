@@ -175,6 +175,7 @@ public static partial class Game {
         }
                     
         PlayerOnEnemyDeath(deadEnemy);
+        DropSouls(deadEnemy.position, deadEnemy.data.soulWorthPerKill);
         
         if (!thisFrame.enemyKillCount.TryAdd(deadEnemy.data, 1)) {
             thisFrame.enemyKillCount[deadEnemy.data]++;
@@ -195,7 +196,16 @@ public static partial class Game {
         if (deadEnemy.data.isBoss) {
             deadEnemy.rigidbody.linearVelocity = Vector2.zero;
             deadEnemy.animator.Play(EnemyAnimations.death);
-            Delay(deadEnemy, deadEnemy.animator.CurrentClipLength(), static (deadEnemy) => DropBossChest(deadEnemy));
+            if (deadEnemy.data.bossDeathClip) {
+                PlayAudioClip(deadEnemy.data.bossDeathClip, deadEnemy.position);
+            }
+            
+            float spawnPortalDelay = deadEnemy.animator.CurrentClipLength() * 0.8f; 
+            Delay(deadEnemy, spawnPortalDelay, static (deadEnemy) => {
+                Vector2 portalSpawnPos = deadEnemy.position.Offset(y: -0.02f);
+                SpawnExpressExitPortal(portalSpawnPos);
+            });
+            
             OnEnemyDeath(deadEnemy);
         }
         else {
@@ -211,6 +221,14 @@ public static partial class Game {
                 OnEnemyDeath(deadEnemy);
             });
         }
+    }
+    
+    static void DestroyAllEnemies() {
+        entities.boss = null; // The boss is also in the enemy list, so the loop kills it
+        foreach (Enemy enemy in entities.enemies) {
+            KillEnemy(enemy);
+        }
+        entities.enemies.Clear();
     }
 
     static void InitEnemies() {
@@ -290,12 +308,11 @@ public static partial class Game {
             }
 
             if (enemy.health <= 0) {
-                enemies.RemoveAt(i);
                 if (enemy == entities.boss) {
-                    entities.boss = null;
                     PlayBossDeathCutscene(enemy);
                     return; // The raid is frozen now, the cutscene kills the rest
                 }
+                enemies.RemoveAt(i);
                 KillEnemy(enemy);
             }
         }
@@ -569,8 +586,6 @@ public static partial class Game {
             case EnemyAttack.AttackKind.Melee: {
                 DamageShape shape = EnemyAttackShape(enemy, out bool mirrored);
                 Assert.IsNotNull(shape, $"{enemy.data.name} has a melee attack but no DamageShape for this direction");
-                if (!shape) return;
-
                 if (attack.damageFrameEffect == EnemyAttack.DamageFrameEffect.SlamSmoke) {
                     SpawnSlamSmoke(shape.GetCenter(mirrored));
                 }
@@ -598,6 +613,9 @@ public static partial class Game {
             }
         }
 
+        if (attack.releaseClip) {
+            PlayAudioClip(attack.releaseClip, spawnPos);
+        }
         if (attack.diesOnRelease) {
             enemy.health = 0;
         }
@@ -1756,6 +1774,7 @@ public static partial class Game {
             _ => throw new ArgumentOutOfRangeException(),
         };
         SetFacingTowardsPlayer(enemy);
+        if (bossEnemy.bossSpawnClip) PlayAudioClip(bossEnemy.bossSpawnClip, spawnPos); // Not every boss has one yet
         entities.boss = enemy;
     }
 

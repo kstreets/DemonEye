@@ -130,12 +130,13 @@ public static partial class Game {
     }
 
     static void UpdateMenuNavigation() {
-        if (!UsingControllerAsPointer) return;
-        
-        // We do gamepad navigation ourselves so we need to clear Unity's to avoid double presses
+        // We do navigation ourselves, so Unity's selection is cleared to avoid double presses.
+        // A click selects too, and a selected Selectable shows its selected look over its hover highlight.
         if (EventSystem.current && EventSystem.current.currentSelectedGameObject) {
             EventSystem.current.SetSelectedGameObject(null);
         }
+
+        if (!UsingControllerAsPointer) return;
 
         Cursor.visible = false;
 

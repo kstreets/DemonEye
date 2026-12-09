@@ -13,12 +13,14 @@ MonoBehaviour:
   m_Name: BoomonBurst
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
   kind: 1
-  range: 1.12
+  range: 0.8
   cooldown: 0
   requireFacingPlayer: 1
+  startClip: {fileID: 0}
   snapFaceTargetOnStart: 0
   trackTargetUntilRelease: 0
   damage: 10
+  releaseClip: {fileID: 11400000, guid: 4b92228e764e36246be242a607f731f8, type: 2}
   diesOnRelease: 1
   bleedChance: 0
   damageFrameEffect: 0
@@ -29,5 +31,5 @@ MonoBehaviour:
   leadTarget: 0
   usesRangedAttackManager: 0
   rangedPriority: 1
-  ringProjectileCount: 8
-  ringAngleJitter: 0.25
+  ringProjectileCount: 6
+  ringAngleJitter: 0.15

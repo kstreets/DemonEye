@@ -13,6 +13,10 @@ public class GameplayConfig : ScriptableObject {
     public float projectileSpeed;
     // 0 shoots straight in the cardinal direction, 1 shoots exactly where the mouse/stick is pointing
     [Range(0f, 1f)] public float aimAssistBias = 0.3f;
+    // Each shot shakes more the slower the firerate, from min at cappedMinAttackDelay up to max at shootShakeMaxDelay
+    public float shootShakeMinMagnitude = 0.01f;
+    public float shootShakeMaxMagnitude = 0.03f;
+    public float shootShakeMaxDelay = 0.6f;
 
     [Header("Crit")]
     public float defaultCritChance;
@@ -101,6 +105,10 @@ public class GameplayConfig : ScriptableObject {
     public float soulPickupRadius = 0.6f;
     public float soulVacuumStartSpeed = 1f;
     public float soulVacuumAcceleration = 12f;
+    // Each soul collected in quick succession plays its sound a step higher, resetting after a gap
+    public float soulCollectPitchStepSemitones = 1f;
+    public int soulCollectMaxPitchSteps = 12;
+    public float soulCollectComboResetTime = 0.4f;
 
     [Header("Stat Minimums")]
     // The lowest a stat can go after every item's adjustment is added up

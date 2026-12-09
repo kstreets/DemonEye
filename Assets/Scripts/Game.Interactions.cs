@@ -12,6 +12,8 @@ public static partial class Game {
         public int discoverItemIndex;
         public LootInventoryOrigin curLootOrigin;
         public AudioClipHandle activeSearchingLoopClip;
+        public int soulCollectPitchStep;
+        public float lastSoulCollectSoundTime;
     }
 
     static void CheckForInteractions() { 
@@ -106,6 +108,10 @@ public static partial class Game {
             EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Use Portal");
             if (inputs.interact.WasPressedThisFrame()) {
                 col.transform.GetComponent<SummonedPortal>().Close(activeStateOnComplete: false);
+                const float shadowShrinkTime = 1f; // Matches the portal's close fill
+                Shadow shadow = col.GetComponentInChildren<Shadow>();
+                Tween.StopAll(onTarget: shadow); // It can still be growing if the portal is taken right after it opens
+                Tween.Custom(shadow, shadow.currentRadius, 0f, shadowShrinkTime, static (shadow, radius) => shadow.SetRadius(radius));
                 sequences.bossTeleportSequence.Stop();
                 bool winExit = curRaid.state == RaidState.PostFinalWave && !BossFightPending;
                 states.gameStateMachine.SetStateIfNotCurrent(winExit ? states.winExit : states.earlyExit);
@@ -229,26 +235,27 @@ public static partial class Game {
     }
 
     public class SoulDrop : Entity {
+        public const float soulDropBounceDuration = 1f;
+        public const int maxSoulDropsPerDeath = 20;
         public int souls;
         public float spawnTime;
         public bool vacuuming;
         public float vacuumSpeed;
     }
 
-    const float soulDropBounceDuration = 0.6f;
-    const int maxSoulDropsPerDeath = 20;
-
     static void DropSouls(Vector3 position, int souls) {
         if (souls <= 0) return;
-
-        int dropCount = Mathf.Clamp(Mathf.CeilToInt(souls / (float)Mathf.Max(config.gameplay.maxSoulsPerDrop, 1)), 1, maxSoulDropsPerDeath);
+        
+        int dropCount = Mathf.Clamp(Mathf.CeilToInt(souls / (float)Mathf.Max(config.gameplay.maxSoulsPerDrop, 1)), 1, SoulDrop.maxSoulDropsPerDeath);
         for (int i = 0; i < dropCount; i++) {
             SoulDrop drop = SpawnEntity(entityPools.soulDrop, position, Quaternion.identity);
             drop.souls = souls / dropCount + (i < souls % dropCount ? 1 : 0);
+            float worth = Mathf.InverseLerp(1, config.gameplay.maxSoulsPerDrop, drop.souls);
+            drop.spriteRenderer.color = Color.Lerp(config.gameplayColors.lowWorthSoulColor, config.gameplayColors.highWorthSoulColor, worth);
             drop.spawnTime = Time.time;
             drop.vacuuming = false;
             drop.vacuumSpeed = config.gameplay.soulVacuumStartSpeed;
-            AddBounceEffect(drop, position + RotationVector360(0.1f, 0.25f), soulDropBounceDuration);
+            AddBounceEffect(drop, position + RotationVector360(0.1f, 0.25f), SoulDrop.soulDropBounceDuration);
             entities.soulDrops.Add(drop);
         }
     }
@@ -259,23 +266,51 @@ public static partial class Game {
         Vector2 target = player.hurtCollider.bounds.center;
         for (int i = entities.soulDrops.Count - 1; i >= 0; i--) {
             SoulDrop drop = entities.soulDrops[i];
-            if (Time.time - drop.spawnTime < soulDropBounceDuration) continue;
+            if (Time.time - drop.spawnTime < SoulDrop.soulDropBounceDuration) continue;
 
             Vector2 toPlayer = target - (Vector2)drop.position;
             if (!drop.vacuuming) {
-                if (toPlayer.magnitude > config.gameplay.soulPickupRadius) continue;
-                drop.vacuuming = true;
+                bool closeEnoughToVacuum = toPlayer.magnitude <= config.gameplay.soulPickupRadius;
+                drop.vacuuming = closeEnoughToVacuum;
             }
+            
+            if (!drop.vacuuming) continue;
 
             drop.vacuumSpeed += config.gameplay.soulVacuumAcceleration * Time.deltaTime;
             float step = drop.vacuumSpeed * Time.deltaTime;
-            if (step >= toPlayer.magnitude) {
-                CollectSouls(drop.souls);
-                DestroyEntity(drop);
-                entities.soulDrops.RemoveAt(i);
+            
+            bool collectedSoul = step >= toPlayer.magnitude;
+            if (!collectedSoul) {
+                drop.position += (Vector3)(toPlayer.normalized * step);
                 continue;
             }
-            drop.position += (Vector3)(toPlayer.normalized * step);
+            
+            int souls = drop.souls;
+            if (trinkets.equiped is SoulSuckerTrinket soulSucker) {
+                souls = Mathf.RoundToInt(souls * soulSucker.soulsPerKillMultiplier);
+            }
+            curRaid.data.souls += souls;
+            PlaySoulCollectSound();
+            AddSoulsTowardsSoulVolley(souls);
+            DestroyEntity(drop);
+            entities.soulDrops.RemoveAt(i);
+        }
+    }
+
+    static void PlaySoulCollectSound() {
+        ref InteractionData interactions = ref curRaid.data.interactions;
+        if (Time.time - interactions.lastSoulCollectSoundTime > config.gameplay.soulCollectComboResetTime) {
+            interactions.soulCollectPitchStep = 0;
+        }
+
+        float semitones = interactions.soulCollectPitchStep * config.gameplay.soulCollectPitchStepSemitones;
+        float pitch = Mathf.Pow(2f, semitones / 12f);
+        AudioClipHandle handle = PlayAudioClip(audio.soulPickupClip, player.position, pitch: pitch);
+
+        // Only climbs on sounds that actually played, so the clip's per frame limit doesn't skip steps
+        if (handle.audioSource) {
+            interactions.soulCollectPitchStep = Mathf.Min(interactions.soulCollectPitchStep + 1, config.gameplay.soulCollectMaxPitchSteps);
+            interactions.lastSoulCollectSoundTime = Time.time;
         }
     }
 
@@ -300,6 +335,7 @@ public static partial class Game {
         }
         
         ui.lootInventoryPanel.gameObject.SetActive(true);
+        QuickFadeInHideout();
         
         ref int discoverItemIndex = ref curRaid.data.interactions.discoverItemIndex;
         ref Sequence discoverSlotsSequence = ref curRaid.data.interactions.discoverSlotsSequence;

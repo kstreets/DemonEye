@@ -93,6 +93,7 @@ public static partial class Game {
         UpdateSettings();
         CheckForScreenSizeChange();
         UpdateCursorStyle();
+        FlushBloodStamps();
         UpdateGlobalShaders();
         ClearPerFrameData();
 
@@ -234,7 +235,6 @@ public static partial class Game {
         CheckForHotBarInteractions();
         UpdateInventory();
         UpdatePlayer();
-        UpdateAimLookAhead();
         UpdateProjectiles();
         UpdateHazards();
         UpdateSpawnManager();
@@ -250,7 +250,6 @@ public static partial class Game {
     }
 
     static void OnRaidStateLateUpdate() {
-        FlushBloodStamps();
         UpdateInRaidUI();
         UpdatePlayerPanelUI();
         UpdateHotBarUI();
@@ -368,7 +367,6 @@ public static partial class Game {
         Transform mainCameraTrans = camera.main.transform;
         mainCameraTrans.position = new(player.position.x, player.position.y, mainCameraTrans.position.z);
         camera.cinemachine.Follow = player.trans;
-        ResetAimLookAhead();
     }
 
     static void EnterBossMap() {
@@ -421,6 +419,7 @@ public static partial class Game {
         if (curRaid.state == RaidState.PostFinalWave) {
             Tween.Delay(0.25f, static () => {
                 AnimateLargeRaidText(ColorText("Map Cleared!", config.styles.increaseDescColor), 1.8f);
+                if (curRaid.mapInstance.isBossMap) return; // The boss opened the exit portal when it died
                 bool spawnedOk = SpawnFinalExitPortal();
                 if (!spawnedOk) { // This is a fail safe incase we couldn't spawn the final portal
                     states.gameStateMachine.SetState(states.winExit);
@@ -490,9 +489,15 @@ public static partial class Game {
     }
 
     static void AnimateBossMapTeleportSequence() {
+        TransitionToSong(music.bossIntroMusic, MusicOption.Medium);
         Sequence sequence = sequences.bossTeleportSequence = Sequence.Create();
         sequence.ChainDelay(3f);
-        sequence.ChainCallback(static () => ShakeCamera(10f, 0.05f, 2f));
+        sequence.ChainCallback(static () => {
+            ShakeCamera(10f, 0.05f, 1.5f, CameraShake.Ramping.Up);
+            EnemyData boss = curRaid.map.bossFight.wave.raidBoss;
+            if (boss.bossCallClip) PlayAudioClip(boss.bossCallClip, player.position); // Not every boss has one yet
+            PlayAudioClip(audio.bossEnterRumbleClip, player.position);
+        });
         sequence.ChainDelay(1.5f);
         sequence.ChainCallback(static () => {
             Entity outTeleportFxEntity = SpawnEntityOneShot(entityPools.teleportOut, player.position, Quaternion.identity);
@@ -501,6 +506,7 @@ public static partial class Game {
             PausePlayer();
             ClosePlayerInventory();
             CloseLootInventory();
+            ShakeCamera(10f, 0.06f, 1f);
         });
         sequence.ChainDelay(0.25f);
 
@@ -516,11 +522,16 @@ public static partial class Game {
         sequence.ChainCallback(static () => {
             Entity inTeleportEntity = SpawnEntityOneShot(entityPools.teleportIn, OffsetY(player.position, -0.05f), Quaternion.identity);
             PlayAudioClip(audio.teleportInClip, inTeleportEntity.position);
+            ShakeCamera(10f, 0.04f, 0.8f);
         });
         sequence.ChainDelay(0.35f);
         sequence.ChainCallback(static () => {
             player.gameObject.SetActive(true);
-            player.spriteRenderer.flipX = false; // Make the player face the boss initially
+            // Faces the boss. Facing is rebuilt from these every frame, so setting the sprite's flip alone gets overwritten.
+            player.nextIdleDir = 1;
+            player.nextIdleAnimHash = PlayerAnimations.idleSide;
+            player.spriteRenderer.flipX = false;
+            player.animator.Play(PlayerAnimations.idleSide);
         });
         sequence.Chain(Tween.Scale(player.trans, 0f, 1f, 0.2f, Ease.InOutBack));
 
@@ -540,7 +551,7 @@ public static partial class Game {
 
         sequence.ChainCallback(static () => {
             BeginBossFight(curRaid.map.bossFight);
-            ShakeCamera(10f, 0.05f, 0.4f);
+            ShakeCamera(10f, 0.07f, 1.2f);
         });
 
         sequence.ChainDelay(0.8f);
@@ -573,7 +584,6 @@ public static partial class Game {
         Tween.StopAll();
         DemonEyeTween.StopAll();
         DismissNotificationsAfterTweensStopped();
-        FadeoutAimLookAhead();
 
         foreach (Entity entity in entities.all) {
             if (entity.rigidbody) {

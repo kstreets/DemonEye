@@ -22,6 +22,7 @@ public class EnemyAttack : ScriptableObject {
 
     [Header("Damage")]
     public int damage;
+    public DynamicClip releaseClip;
     public bool diesOnRelease;
 
     [ShowIf("kind", AttackKind.Melee)]
