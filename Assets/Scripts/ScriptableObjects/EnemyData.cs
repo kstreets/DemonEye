@@ -36,7 +36,7 @@ public class EnemyData : ScriptableObject {
     [ShowIf("isBoss")]
     [Header("Boss")]
     public DynamicClip bossCallClip; // Plays when the camera starts shaking in the boss map teleport sequence
-    public DynamicClip bossSpawnClip;
+    public DynamicClip bossSpawnGruntClip;
     public DynamicClip bossDeathClip;
     [EndIf]
     

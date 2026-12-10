@@ -1712,7 +1712,9 @@ TextureImporter:
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
+  spriteTessellationMethod: 0
   spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -13046,13 +13048,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FireProjectiles_516
+      name: Twirl_0
       rect:
         serializedVersion: 2
         x: 448
-        y: 128
-        width: 16
-        height: 16
+        y: 112
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -13068,35 +13070,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FireProjectiles_517
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 25663edc9b2caa540afb64750f6ed7ee
-      internalID: 1092652315
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_518
+      name: Twirl_1
       rect:
         serializedVersion: 2
         x: 480
-        y: 128
-        width: 16
-        height: 16
+        y: 112
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -13112,35 +13092,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FireProjectiles_519
-      rect:
-        serializedVersion: 2
-        x: 496
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9e99fb03cdca8cc4ea2c08dfe21e3b0e
-      internalID: -1970377039
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_520
+      name: Twirl_2
       rect:
         serializedVersion: 2
         x: 512
-        y: 128
-        width: 16
-        height: 16
+        y: 112
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -13156,35 +13114,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FireProjectiles_521
-      rect:
-        serializedVersion: 2
-        x: 528
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e7f13b20aa570e344b45e2e722c36090
-      internalID: 729116394
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_522
+      name: Twirl_3
       rect:
         serializedVersion: 2
         x: 544
-        y: 128
-        width: 16
-        height: 16
+        y: 112
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -13195,28 +13131,6 @@ TextureImporter:
       bones: []
       spriteID: 778ac08d913420049a08c01ca45524de
       internalID: -963807699
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_523
-      rect:
-        serializedVersion: 2
-        x: 560
-        y: 128
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 061598189f192d54a8926f9ab0468289
-      internalID: -322176632
       vertices: []
       indices: 
       edges: []
@@ -13701,182 +13615,6 @@ TextureImporter:
       bones: []
       spriteID: 7247ebda650b814469c78c5124bad7df
       internalID: 5980945
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_546
-      rect:
-        serializedVersion: 2
-        x: 448
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f6e6f1273d57b2d4883beee78621937f
-      internalID: -944657616
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_547
-      rect:
-        serializedVersion: 2
-        x: 464
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 68ff8156903f8db46975ec5324a48efd
-      internalID: 856262763
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_548
-      rect:
-        serializedVersion: 2
-        x: 480
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7d3bcfce7d9f906468891fc797b7554c
-      internalID: 1092466939
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_549
-      rect:
-        serializedVersion: 2
-        x: 496
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8cc9b1791f28cd247bdd5a6e6575434f
-      internalID: 2142945756
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_550
-      rect:
-        serializedVersion: 2
-        x: 512
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 19e6b49b9ddc47f4db32d5ac2f76ebb0
-      internalID: 256025991
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_551
-      rect:
-        serializedVersion: 2
-        x: 528
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 603fb57e07de4564dbc79f0ce24fc968
-      internalID: 1317672305
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_552
-      rect:
-        serializedVersion: 2
-        x: 544
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 53759035aef62f54c8ceae7377536bfb
-      internalID: -1053110528
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FireProjectiles_553
-      rect:
-        serializedVersion: 2
-        x: 560
-        y: 112
-        width: 16
-        height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3c06ca00d6f93df46a0ca691ced9fccd
-      internalID: -296686024
       vertices: []
       indices: 
       edges: []
@@ -19481,14 +19219,10 @@ TextureImporter:
       FireProjectiles_513: 204595337
       FireProjectiles_514: -1653079564
       FireProjectiles_515: 1756773899
-      FireProjectiles_516: 1551043220
       FireProjectiles_517: 1092652315
-      FireProjectiles_518: 1940433434
       FireProjectiles_519: -1970377039
       FireProjectiles_52: -736694315
-      FireProjectiles_520: -1978990868
       FireProjectiles_521: 729116394
-      FireProjectiles_522: -963807699
       FireProjectiles_523: -322176632
       FireProjectiles_524: 55521128
       FireProjectiles_525: -1941629980
@@ -19808,6 +19542,10 @@ TextureImporter:
       SmallFireBall_2: -162017066
       SmallFireBall_3: 1665508793
       SmallFireBall_4: -1695046311
+      Twirl_0: 1551043220
+      Twirl_1: 1940433434
+      Twirl_2: -1978990868
+      Twirl_3: -963807699
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

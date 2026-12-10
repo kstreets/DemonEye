@@ -117,7 +117,7 @@ public static partial class Game {
         enemy.hitStopEndTime = 0f;
         enemy.animator.speed = 1f;
 
-        if (data.animatorOverride) { 
+        if (data.animatorOverride) {
             enemy.animator.runtimeAnimatorController = data.animatorOverride;
         }
         
@@ -741,7 +741,6 @@ public static partial class Game {
         fireBoss.attackBrain.AddAttack(FireBoss.AttackTypes.MutliMeteor, level: 1, marbles: 2);
         fireBoss.attackBrain.AddAttack(FireBoss.AttackTypes.DoubleEmberScatter, level: 1, marbles: 1, preventConsecutive: true);
         fireBoss.animator.Play(EnemyAnimations.spawn);
-        PlayAudioClip(audio.fireBossSpawnClip, fireBoss.position);
     }
 
     static void FireBossLogic(Enemy enemy) {
@@ -882,31 +881,42 @@ public static partial class Game {
     }
 
     class SulfurBoss : Enemy {
-        public enum AttackTypes { PoisonCloud, PoisonEruption, Count }
+        public enum AttackTypes { PoisonCloud, PoisonEruption, RingEruption, Count }
         public AttackBrain<AttackTypes> attackBrain;
         public readonly List<Vector2> eruptionTargets = new();
 
-        public const float minAttackDelay = 1.2f;
-        public const float maxAttackDelay = 3f;
+        public const float minAttackDelay = 2f;
+        public const float maxAttackDelay = 3.5f;
 
         public const int poisonCloudDamage = 18;
-        public const float poisonCloudProjectileSpeed = 1.7f;
+        public const float poisonCloudProjectileSpeed = 1.6f;
         public const float poisonCloudProjectileLifetime = 2f;
-        public const float poisonCloudDetonateRadius = 0.15f;
+        public const float poisonCloudDetonateRadius = 0.18f;
+        public const float poisonCloudHomingTurnSpeed = 30f;
+        public const float delayBetweenPoisonClouds = 0.2f;
         public const float poisonDamageMulti = 1.5f;
         public const float poisonDebuffDuration = 5f;
 
         public const float poisonEruptionSpeed = 1.5f;
-        public const int poisonEruptionCount = 30;
+        public const int poisonEruptionCount = 12;
         public const float delayBetweenPoisonLobs = 0.012f;
-        public const float poisonEruptionScatterRadius = 2.5f;
-        public const float poisonEruptionJitter = 0.12f;
+        public const float poisonEruptionScatterRadius = 1.4f;
+        public const float poisonEruptionJitter = 0.05f;
 
         public const int poisonPoolDamage = 10;
         public const float poisonPoolDuration = 10f;
         public const float poisonPoolTickInterval = 0.35f;
         public const float poisonPoolWarningRadius = 0.2f;
         public const float poisonPoolWarningTime = 0.4f;
+
+        public const int ringEruptionRingCount = 6;
+        public const float ringEruptionFirstRadius = 0.5f;
+        public const float ringEruptionRingSpacing = 0.65f;
+        public const float ringEruptionProjectilesPerUnit = 2f; // Per unit of circumference, so the bigger rings get more
+        public const float firstRingEruptionDelay = 0.5f;
+        public const float delayBetweenRings = 0.8f;
+        public const float ringEruptionWarningRadius = 0.3f;
+        public const float ringEruptionWarningTime = 0.4f;
     }
 
     static void InitSulfurBoss(SulfurBoss sulfurBoss) {
@@ -914,6 +924,7 @@ public static partial class Game {
         sulfurBoss.attackBrain = new((int)SulfurBoss.AttackTypes.Count);
         sulfurBoss.attackBrain.AddAttack(SulfurBoss.AttackTypes.PoisonCloud, level: 0, marbles: 3);
         sulfurBoss.attackBrain.AddAttack(SulfurBoss.AttackTypes.PoisonEruption, level: 0, marbles: 1, preventConsecutive: true);
+        sulfurBoss.attackBrain.AddAttack(SulfurBoss.AttackTypes.RingEruption, level: 0, marbles: 1, preventConsecutive: true);
         sulfurBoss.animator.Play(EnemyAnimations.spawn);
     }
 
@@ -926,12 +937,14 @@ public static partial class Game {
 
         switch(attack) {
             case SulfurBoss.AttackTypes.PoisonCloud:
-                int shootAnim = ShootAnimationFromDir(CardinalDirFromVector(sulfurBoss.graphicalDir));
-                StartEnemyAttack(sulfurBoss, shootAnim, static (boss, spawnPos) => ShootPoisonCloud(boss, spawnPos),
-                    AttackAnimTracking.ShootAnims, SulfurBoss.poisonCloudProjectileSpeed);
+                bool belowHalfHealth = sulfurBoss.health / (float)sulfurBoss.data.health <= 0.5f;
+                ShootPoisonClouds(belowHalfHealth ? 2 : 1);
                 break;
             case SulfurBoss.AttackTypes.PoisonEruption:
                 PoisonEruption();
+                break;
+            case SulfurBoss.AttackTypes.RingEruption:
+                RingEruption();
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
@@ -941,19 +954,31 @@ public static partial class Game {
         // Nested Methods
         // ------------------------------
 
+        void ShootPoisonClouds(int count) {
+            sulfurBoss.attackCount = count;
+            int shootAnim = ShootAnimationFromDir(CardinalDirFromVector(sulfurBoss.graphicalDir));
+            StartEnemyAttack(sulfurBoss, shootAnim, static (boss, spawnPos) => {
+                for (int i = 0; i < boss.attackCount; i++) {
+                    Delay(boss, i * SulfurBoss.delayBetweenPoisonClouds, (_) => ShootPoisonCloud(boss, spawnPos));
+                }
+            }, AttackAnimTracking.ShootAnims, SulfurBoss.poisonCloudProjectileSpeed);
+        }
+
         static void ShootPoisonCloud(Enemy boss, Vector2 spawnPos) {
-            Projectile projectile = SpawnPlayerAimedProjectile(entityPools.gooProjectile, boss, spawnPos, SulfurBoss.poisonCloudProjectileSpeed,
+            Projectile projectile = SpawnPlayerAimedProjectile(entityPools.sulfurBossTwirlProjectile, boss, spawnPos, SulfurBoss.poisonCloudProjectileSpeed,
                 SulfurBoss.poisonCloudProjectileLifetime, damage: null, layermask: 0);
             projectile.detonateNearPlayerRadius = SulfurBoss.poisonCloudDetonateRadius;
+            projectile.homingTurnSpeed = SulfurBoss.poisonCloudHomingTurnSpeed;
+            projectile.onDetonate = static (detonatePos) => SpawnPoisonCloud(entityPools.poisonCloud, detonatePos);
+        }
 
-            projectile.onDetonate = static (detonatePos) => {
-                Entity poisonCloud = SpawnEntityOneShot(entityPools.poisonCloud, detonatePos, Quaternion.identity);
-                DealShapeDamage(poisonCloud, SulfurBoss.poisonCloudDamage, Masks.PlayerMeleeHurtMask, onHit: static (hit) => {
-                    if (hit is Player) {
-                        PoisonPlayer(SulfurBoss.poisonDamageMulti, SulfurBoss.poisonDebuffDuration);
-                    }
-                });
-            };
+        static void SpawnPoisonCloud(EntityPool<Entity> pool, Vector2 pos) {
+            Entity poisonCloud = SpawnEntityOneShot(pool, pos, Quaternion.identity);
+            DealShapeDamage(poisonCloud, SulfurBoss.poisonCloudDamage, Masks.PlayerMeleeHurtMask, onHit: static (hit) => {
+                if (hit is Player) {
+                    PoisonPlayer(SulfurBoss.poisonDamageMulti, SulfurBoss.poisonDebuffDuration);
+                }
+            });
         }
 
         void PoisonEruption() {
@@ -972,7 +997,7 @@ public static partial class Game {
             // Centered on where the player will be when the pools land, not when the boss starts erupting
             Vector2 playerPos = player.hurtCollider.bounds.center;
             float landTime = lobSpawnDelay + Vector2.Distance(estimatedSpawnPos, playerPos) / SulfurBoss.poisonEruptionSpeed;
-            Vector2 predictedPlayerPos = ClampPositionToMap(playerPos, PredictedPlayerPosition(landTime), SulfurBoss.poisonPoolWarningRadius);
+            Vector2 predictedPlayerPos = ClampPositionToMap(playerPos, PredictedPlayerPosition(landTime), SulfurBoss.poisonEruptionScatterRadius);
 
             List<Vector2> targets = sulfurBoss.eruptionTargets;
             targets.Clear();
@@ -996,10 +1021,46 @@ public static partial class Game {
         static void LobPoisonPool(Enemy boss, Vector2 spawnPos, Vector2 targetPos) {
             float travelTime = Vector2.Distance(spawnPos, targetPos) / SulfurBoss.poisonEruptionSpeed;
             float gravity = config.gameplay.projectileGravity;
-            Vector2 velocity = ProjectileLobVelocity(spawnPos, targetPos, gravity, SulfurBoss.poisonEruptionSpeed);
+            Vector2 velocity = ProjectileLobVelocity(spawnPos, targetPos, gravity, travelTime);
             SpawnProjectile(entityPools.gooProjectile, spawnPos, velocity, float.MaxValue, boss, layermask: 0, gravity: gravity, lobTarget: targetPos, lobTime: travelTime);
             SpawnHazard(entityPools.poisonPool, targetPos, SulfurBoss.poisonPoolDamage, Masks.PlayerMeleeHurtMask,
                 SulfurBoss.poisonPoolDuration, SulfurBoss.poisonPoolTickInterval, spawnDelay: travelTime);
+        }
+
+        void RingEruption() {
+            StartEnemyAttack(sulfurBoss, EnemyAnimations.erupt, static (boss, spawnPos) => {
+                for (int ring = 0; ring < SulfurBoss.ringEruptionRingCount; ring++) {
+                    LobPoisonCloudRing(boss, spawnPos, ring);
+                }
+            });
+        }
+
+        static void LobPoisonCloudRing(Enemy boss, Vector2 spawnPos, int ring) {
+            float radius = SulfurBoss.ringEruptionFirstRadius + ring * SulfurBoss.ringEruptionRingSpacing;
+            int count = Mathf.RoundToInt(2f * Mathf.PI * radius * SulfurBoss.ringEruptionProjectilesPerUnit);
+            // All rings are lobbed at once, the outer ones fly longer so they land one after another
+            float flightTime = SulfurBoss.firstRingEruptionDelay + ring * SulfurBoss.delayBetweenRings;
+            float startAngle = Random.Range(0f, 360f);
+            for (int i = 0; i < count; i++) {
+                Vector2 targetPos = (Vector2)boss.position + (Vector2)RotationVector(startAngle + i * 360f / count) * radius;
+                // Dropped when a wall is in the way, so nothing lands off the map
+                if (Physics2D.Linecast(boss.position, targetPos, Masks.StaticLevelMask)) continue;
+                LobPoisonCloud(boss, spawnPos, targetPos, flightTime);
+            }
+        }
+
+        static void LobPoisonCloud(Enemy boss, Vector2 spawnPos, Vector2 targetPos, float flightTime) {
+            float gravity = config.gameplay.projectileGravity;
+            Vector2 velocity = ProjectileLobVelocity(spawnPos, targetPos, gravity, flightTime);
+            Projectile projectile = SpawnProjectile(entityPools.gooProjectile, spawnPos, velocity, float.MaxValue, boss, layermask: 0, gravity: gravity,
+                lobTarget: targetPos, lobTime: flightTime);
+            projectile.onDetonate = static (landPos) => SpawnPoisonCloud(entityPools.poisonCloudBurst, landPos);
+
+            // The circle finishes filling right before the cloud lands
+            const float attackCircleAnimInTime = SulfurBoss.ringEruptionWarningTime * 0.9f;
+            Entity attackCircleEntity = SpawnEntity(entityPools.attackCircle, targetPos, Quaternion.identity);
+            attackCircleEntity.attackCircle.Animate(SulfurBoss.ringEruptionWarningRadius, attackCircleAnimInTime, startDelay: flightTime - SulfurBoss.ringEruptionWarningTime);
+            DestroyEntity(attackCircleEntity, flightTime);
         }
 
     }
@@ -1774,8 +1835,12 @@ public static partial class Game {
             _ => throw new ArgumentOutOfRangeException(),
         };
         SetFacingTowardsPlayer(enemy);
-        if (bossEnemy.bossSpawnClip) PlayAudioClip(bossEnemy.bossSpawnClip, spawnPos); // Not every boss has one yet
         entities.boss = enemy;
+        
+        PlayAudioClip(audio.bossSpawnClip, spawnPos);
+        if (bossEnemy.bossSpawnGruntClip) {
+            PlayAudioClip(bossEnemy.bossSpawnGruntClip, spawnPos);
+        }
     }
 
     // Lays out when each of the variant's enemies spawn across the phase's spawn duration, following its spawn rate curve

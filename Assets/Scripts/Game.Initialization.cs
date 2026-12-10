@@ -69,6 +69,7 @@ public static partial class Game {
         entityPools.projectile = CreateEntityPool<Projectile>(prefabs.baseProjectile, 20, OnSpawnProjectile);
         entityPools.boneShatterProjectile = CreateEntityPool<Projectile>(prefabs.boneShatterProjectile, 20, OnSpawnProjectile);
         entityPools.gooProjectile = CreateEntityPool<Projectile>(prefabs.gooProjectile, 20, OnSpawnProjectile);
+        entityPools.sulfurBossTwirlProjectile = CreateEntityPool<Projectile>(prefabs.sulfurBossTwirlProjectile, 5, OnSpawnProjectile);
         entityPools.smallFireballProjectile = CreateEntityPool<Projectile>(prefabs.smallFireballProjectile, 5, OnSpawnProjectile);
         entityPools.fireBossProjectile = CreateEntityPool<Projectile>(prefabs.firebossProjectile, 5, OnSpawnProjectile);
         entityPools.fireEmberProjectile = CreateEntityPool<Projectile>(prefabs.fireEmberProjectile, 5, OnSpawnProjectile);
@@ -93,6 +94,7 @@ public static partial class Game {
         entityPools.blast = CreateEntityPool<Entity>(prefabs.blast, 5, null);
         entityPools.poisonPool = CreateEntityPool<Hazard>(prefabs.poisonPool, 5, OnSpawnHazard);
         entityPools.poisonCloud = CreateEntityPool<Entity>(prefabs.poisonCloud, 3, null);
+        entityPools.poisonCloudBurst = CreateEntityPool<Entity>(prefabs.poisonCloudBurst, 20, null);
         entityPools.lootReveal = CreateEntityPool<Entity>(prefabs.lootReveal, 1, null);
         entityPools.notification = CreateEntityPool<Entity>(prefabs.notification, 2, null);
         entityPools.eyeUpgradeReveal = CreateEntityPool<Entity>(prefabs.eyeUpgradeReveal, 1, null);

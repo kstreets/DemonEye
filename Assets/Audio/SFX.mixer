@@ -148,7 +148,7 @@ AudioMixerGroupController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FireBossSpawn
+  m_Name: BossSpawn
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: 253d20c17ab17d24eac33f8c89d99b52
   m_Children: []
@@ -703,10 +703,12 @@ AudioMixerController:
   m_AudioMixerGroupViews:
   - guids:
     - ad8c94d958fcf5d4a92be537817acef2
+    - 807c22d0f9cec1341a2f846470ab8f4d
+    - 74d76928b25a1e24c92ed88ba582690d
     - 1c5b0339670043448b91eb48be7290ad
+    - 67da34bda13eadf428e101dc3a68da38
     - 14f1cfcb344fa6e40a39b308bb9bbb61
     - 253d20c17ab17d24eac33f8c89d99b52
-    - 2bbc83b380a401f49af1652a63729160
     - 99edcf4e553ad4c47a9f51591fd16bed
     name: View
   - guids:
@@ -800,8 +802,8 @@ AudioMixerSnapshotController:
     55a23151933e6cc4285b85edaadf6c94: -4.9356437
     02a61f51470fc514a9fda24193df434e: -5.4548855
     7f5eaa5283a0e894aa26a9b4979ca3de: 0.068024635
-    a262cdd240329084e9e1bdc84efebea2: -17.723005
-    540032239c342294a828c0bbab995100: -0.34296012
+    a262cdd240329084e9e1bdc84efebea2: -22.239418
+    540032239c342294a828c0bbab995100: -0.19117916
     3b067a33ae18c0a49aef8233f75071b0: -7.7404413
     aea78243ef8e4e644a335401ba05f372: -21.768883
     f7a30cb40be1508459eb78619f8c009f: -12.128028
@@ -814,12 +816,12 @@ AudioMixerSnapshotController:
     1063ad676369e4147b4a684a69c03421: -14.419021
     67c569b7da1f9cf4295375560e0dc5f0: -11.044327
     c632ddc7f528203469d9da3f491f8126: -10.002738
-    ea911e28fdfa2094c84059e4ab28f076: -1.5982057
+    ea911e28fdfa2094c84059e4ab28f076: -0.7624948
     9d5af3689f8700a4f818828f0a4e40bc: -3.5090342
     ae9324b84ef468142badf4fee35974fc: -2.6718183
     8aa6bf2997803cc459e03e8f2783986c: -26.088017
     af155c4ad09498b4fa0277a2cd1141e2: -3.2909718
-    b6bbc39ae9dbda14c87e26d35454d450: -11.400911
+    b6bbc39ae9dbda14c87e26d35454d450: -7.436936
     d10d9d4ba7d244a48822caebf42b1411: 0
     cb6dce1ccb963d641932d89d0a7c5c0f: -22.714035
     6c7608ec2bb11d547bbaf3ab860d9c7d: -3.0787027

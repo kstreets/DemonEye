@@ -38,6 +38,7 @@ public static partial class Game {
         public int reflectCount;
         public bool hitEnemy;
         public float detonateNearPlayerRadius;
+        public float homingTurnSpeed; // Degrees per second it turns toward the player, 0 flies straight
         public Action<Vector2> onDetonate;
         public Entity shadowEntity;
         public float height; // How far above its shadow the projectile flies
@@ -69,6 +70,7 @@ public static partial class Game {
         projectile.reflectCount = default;
         projectile.hitEnemy = default;
         projectile.detonateNearPlayerRadius = default;
+        projectile.homingTurnSpeed = default;
         projectile.onDetonate = default;
         projectile.shadowEntity = default;
         projectile.height = default;
@@ -189,13 +191,21 @@ public static partial class Game {
                 proj.velocity.y -= proj.gravity.Value * Time.deltaTime;
                 proj.rotation = LookRotation(proj.velocity);
             }
-            
+
+            if (proj.homingTurnSpeed > 0f) {
+                Vector2 toPlayer = (Vector2)player.Center - (Vector2)proj.position;
+                float maxTurn = proj.homingTurnSpeed * Time.deltaTime;
+                float turn = Mathf.Clamp(Vector2.SignedAngle(proj.velocity, toPlayer), -maxTurn, maxTurn);
+                proj.velocity = Quaternion.Euler(0f, 0f, turn) * proj.velocity;
+                proj.rotation = LookRotation(proj.velocity);
+            }
+
             proj.trans.position += (Vector3)proj.velocity * Time.deltaTime;
             proj.distTraveled += proj.velocity.magnitude * Time.deltaTime;
             UpdateProjectileShadow(proj);
 
             if (proj.onDetonate != null) {
-                bool nearPlayer = Vector2.Distance(proj.position, player.position) <= proj.detonateNearPlayerRadius;
+                bool nearPlayer = Vector2.Distance(proj.position, player.Center) <= proj.detonateNearPlayerRadius;
                 bool lifetimeOver = proj.curTimeAlive > proj.lifeTimeDuration;
                 if (nearPlayer || lifetimeOver) {
                     proj.onDetonate(proj.position);
@@ -208,7 +218,12 @@ public static partial class Game {
             bool landed = proj.gravity.HasValue && proj.curTimeAlive >= proj.lobTime;
             if (landed) {
                 proj.position = proj.lobTarget;
-                SpawnEntityOneShot(entityPools.projectileImpact, proj.position, RandomRotation());
+                if (proj.onDetonate != null) {
+                    proj.onDetonate(proj.position);
+                }
+                else {
+                    SpawnEntityOneShot(entityPools.projectileImpact, proj.position, RandomRotation());
+                }
                 DestroyProjectileEntity(projectiles[i]);
                 projectiles.RemoveAt(i);
                 continue;
@@ -447,10 +462,8 @@ public static partial class Game {
     }
     
     // The velocity that lobs a gravity projectile from start to target
-    static Vector2 ProjectileLobVelocity(Vector2 start, Vector2 target, float gravity, float speed) {
-        Assert.IsTrue(speed > 0f, "Lob speed must be greater than zero");
+    static Vector2 ProjectileLobVelocity(Vector2 start, Vector2 target, float gravity, float flightTime) {
         Vector2 toTarget = target - start;
-        float flightTime = toTarget.magnitude / speed;
         if (flightTime <= Mathf.Epsilon) {
             return Vector2.zero;
         }

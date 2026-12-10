@@ -15,10 +15,12 @@ MonoBehaviour:
   clips:
   - {fileID: 8300000, guid: 7dda4bfe74cf6bc4098050cc09e45f59, type: 3}
   mixerGroup: {fileID: -4270814360348751033, guid: 5d1188e598dcb514aa82b03e86c0c627, type: 2}
-  rolloffMode: 0
+  rolloffMode: 1
   minDistance: 1
-  maxDistance: 500
+  maxDistance: 5
   minPitch: 0.85
   maxPitch: 1.15
+  maxSimultaneous: 0
+  directionality: 0
   localAreaCooldownTime: 0.1
   localAreaDistance: 0.5

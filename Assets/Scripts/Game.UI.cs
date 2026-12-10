@@ -72,9 +72,8 @@ public static partial class Game {
 
     static void AnimateCrosshairShot() {
         RectTransform crosshair = ui.controllerCrosshair.rectTransform;
-        // Finish the last shot's punch first, otherwise fast firing starts each punch from an already enlarged scale
         Tween.CompleteAll(crosshair);
-        Tween.PunchScale(crosshair, Vector3.one * 0.15f, 0.12f, frequency: 1f);
+        Tween.PunchScale(crosshair, -Vector3.one * 0.65f, 0.1f, frequency: 3f);
     }
 
     static Sequence mainMenuSequence;
@@ -485,7 +484,7 @@ public static partial class Game {
         seq.Group(Tween.Custom(textMesh, previous, current, duration, static (textMesh, val) => {
             textMesh.text = val.ToString("N0");
         }));
-        seq.Group(Tween.PunchScale(textMesh.transform, Vector3.one * 0.22f, duration * 0.75f));
+        seq.Group(Tween.PunchScale(textMesh.transform, Vector3.one * 0.35f, duration * 0.75f));
         return seq;
     }
 

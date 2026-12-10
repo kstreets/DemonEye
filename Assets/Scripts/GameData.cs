@@ -59,8 +59,10 @@ public class GameData {
         public GameObject poisonDebuff;
         public GameObject explosion;
         public GameObject gooProjectile;
+        public GameObject sulfurBossTwirlProjectile;
         public GameObject poisonPool;
         public GameObject poisonCloud;
+        public GameObject poisonCloudBurst;
         public GameObject smallFireballProjectile;
         public GameObject piercingProjectile;
         public GameObject cannonProjectile;
@@ -446,10 +448,10 @@ public class GameData {
         public DynamicClip fireballClip;
         public DynamicClip fireBossSummonClip;
         public DynamicClip fireBossConjureClip;
-        public DynamicClip fireBossSpawnClip;
         public DynamicClip fireBossEmberClip;
         public DynamicClip bossEnterRumbleClip;
         public DynamicClip bossKillDropClip;
+        public DynamicClip bossSpawnClip;
 
         public Dictionary<EntityId, List<DynamicClipRecord>> records = new(50);
         public Dictionary<AudioSource, int> generationLookup = new();
@@ -637,6 +639,7 @@ public class GameData {
         public EntityPool<Projectile> projectile;
         public EntityPool<Projectile> boneShatterProjectile;
         public EntityPool<Projectile> gooProjectile;
+        public EntityPool<Projectile> sulfurBossTwirlProjectile;
         public EntityPool<Projectile> smallFireballProjectile;
         public EntityPool<Projectile> fireBossProjectile;
         public EntityPool<Projectile> fireEmberProjectile;
@@ -648,6 +651,7 @@ public class GameData {
         public EntityPool<Entity> explosion;
         public EntityPool<Hazard> poisonPool;
         public EntityPool<Entity> poisonCloud;
+        public EntityPool<Entity> poisonCloudBurst;
         public EntityPool<Entity> projectileImpact;
         public EntityPool<Entity> teleportIn;
         public EntityPool<Entity> teleportOut;

@@ -32,6 +32,6 @@ MonoBehaviour:
   soulWorthPerKill: 100
   xpWorthPerKill: 20
   bossCallClip: {fileID: 11400000, guid: 5de412ce899130146a04f417be6b1fbd, type: 2}
-  bossSpawnClip: {fileID: 11400000, guid: 39fccfdf0e91626469bbcb1d47e18baa, type: 2}
+  bossSpawnGruntClip: {fileID: 11400000, guid: 39fccfdf0e91626469bbcb1d47e18baa, type: 2}
   bossDeathClip: {fileID: 11400000, guid: 0e2dccf98d865344aa3f2b0498637b7d, type: 2}
   defaultMass: 12.000006

@@ -342,6 +342,7 @@ public static partial class Game {
     }
 
     static Vector2 ClampPositionToMap(Vector2 origin, Vector2 target, float bufferRadius) {
+        const float wallSkin = 0.01f; // Keeps a stopped position just off the wall instead of on it
         Vector2 velocity = target - origin;
         Vector2 dir = velocity.normalized;
         float dist = velocity.magnitude;
@@ -349,21 +350,28 @@ public static partial class Game {
         Vector2 targetPos = target;
         RaycastHit2D hit = Physics2D.Raycast(origin, dir, dist, Masks.StaticLevelMask);
         if (hit) {
-             targetPos = hit.point + hit.normal * bufferRadius;
+            Vector2 insideWall = hit.point + hit.normal * wallSkin;
+            targetPos = MoveWithoutCrossingWalls(insideWall, hit.point + hit.normal * bufferRadius);
         }
-        
-        // We could still be overlapping, especially if the position is in a corner of the map
-        Collider2D edge = Physics2D.OverlapCircle(targetPos, bufferRadius, Masks.StaticLevelMask);
-        if (edge != null) {
+
+        // We could still be overlapping, pushed off a few times so a corner pushes it off both walls
+        for (int i = 0; i < 4; i++) {
+            Collider2D edge = Physics2D.OverlapCircle(targetPos, bufferRadius, Masks.StaticLevelMask);
+            if (edge == null) break;
             Vector2 closestPoint = edge.ClosestPoint(targetPos);
             Vector2 awayFromEdge = targetPos - closestPoint;
             float distFromEdge = awayFromEdge.magnitude;
-            if (distFromEdge > Mathf.Epsilon) {
-                targetPos = closestPoint + (awayFromEdge / distFromEdge) * bufferRadius;
-            }
+            if (distFromEdge <= Mathf.Epsilon) break;
+            targetPos = MoveWithoutCrossingWalls(targetPos, closestPoint + (awayFromEdge / distFromEdge) * bufferRadius);
         }
-        
+
         return targetPos;
+
+        // A push that would cross a wall stops short of it, so the position never leaves the map
+        static Vector2 MoveWithoutCrossingWalls(Vector2 from, Vector2 to) {
+            RaycastHit2D wallHit = Physics2D.Linecast(from, to, Masks.StaticLevelMask);
+            return wallHit ? wallHit.point + wallHit.normal * wallSkin : to;
+        }
     }
 
 }
