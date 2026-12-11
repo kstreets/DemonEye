@@ -85,7 +85,7 @@ public static partial class Game {
 
     public enum PlayerStat {
         BleedResist, CarryCapacity, CritChance, CritMulti, DamageMulti, FireratePercentage, Health, 
-        HealingOnRaidExit, HealingSpeed, LootingSpeed, MovementSpeedPercentage, ProjectileCount, RangePercentage,
+        HealingSpeed, ItemHealing, LootingSpeed, MovementSpeedPercentage, ProjectileCount, RangePercentage,
     }
 
     static class PlayerAnimations {
@@ -149,8 +149,8 @@ public static partial class Game {
         player.invulnerableUntil = 0f;
         player.teleportCooldown.Reset();
         playerPanel.previewImage.sprite = player.defaultPlayerPreviewSprite;
-        if (player.health > 0) { // We only want to restore health if the player isn't dead
-            HealPlayer((int)GetAbsoluteStat(PlayerStat.HealingOnRaidExit));
+        if (player.health > 0) { // Extracting heals to full, a dead player stays dead
+            player.health = FullPlayerHealth();
         }
     }
     
@@ -823,7 +823,7 @@ public static partial class Game {
         player.consumption.tween = Tween.Delay(item, actionDelay, static (item) => {
             if (item.healingAmount > 0) {
                 float healingDuration = InRaid ? item.healingDuration : 0f; // Instant healing while not in raid
-                HealPlayer(item.healingAmount, healingDuration);
+                HealPlayer(ItemHealingAmount(item), healingDuration);
             }
             // Healing bandages can be used while not bleeding, and a bleed can also end on its own during the animation
             if (item.bandageAmount > 0 && player.bleeding) {
@@ -856,6 +856,17 @@ public static partial class Game {
         public float healingPerSecond;
     }
 
+    // How much a healing item heals, boosted by the Item Healing stat
+    public static int ItemHealingAmount(ConsumableItem item) {
+        return Mathf.RoundToInt(item.healingAmount * GetAbsoluteStat(PlayerStat.ItemHealing));
+    }
+
+    // How long healing over time takes, shortened by the Healing Speed stat
+    public static float HealingDuration(float duration) {
+        float durationSkillReduction = (duration * GetAbsoluteStat(PlayerStat.HealingSpeed)) - duration;
+        return duration - durationSkillReduction;
+    }
+
     static void HealPlayer(int healing, float duration = 0f) {
         if (duration <= 0f) {
             int healthBefore = player.health;
@@ -868,8 +879,7 @@ public static partial class Game {
         
         Assert.IsFalse(player.isHealingOverTime, "Player is already healing over time, only 1 healing over time can be active");
         
-        float durationSkillReduction = (duration * GetAbsoluteStat(PlayerStat.HealingSpeed)) - duration;  
-        duration -= durationSkillReduction;
+        duration = HealingDuration(duration);
         
         player.healing.healingGiven = 0;
         player.healing.targetHealing = healing;
@@ -985,7 +995,7 @@ public static partial class Game {
             PlayerStat.ProjectileCount => player.state.intellectSkillLevel,
             
             PlayerStat.Health            => player.state.lifeBloodSkillLevel,
-            PlayerStat.HealingOnRaidExit => player.state.lifeBloodSkillLevel,
+            PlayerStat.ItemHealing       => player.state.lifeBloodSkillLevel,
             PlayerStat.HealingSpeed      => player.state.lifeBloodSkillLevel,
             
             PlayerStat.BleedResist   => player.state.strengthSkillLevel,
@@ -1065,6 +1075,7 @@ public static partial class Game {
             PlayerStat.ProjectileCount         => 1f,
             PlayerStat.RangePercentage         => 1f,
             PlayerStat.HealingSpeed            => 1f,
+            PlayerStat.ItemHealing             => 1f,
             _                                  => 0f, 
         };
         return startingValue + GetPlayerStatAdjustment(stat);
@@ -1078,8 +1089,8 @@ public static partial class Game {
             PlayerStat.DamageMulti             => GetPlayerStatLevel(PlayerStat.DamageMulti) * config.gameplay.damageMultiplierIncPerLevel,
             PlayerStat.FireratePercentage      => GetPlayerStatLevel(PlayerStat.FireratePercentage) * config.gameplay.firerateIncPerLevel,
             PlayerStat.Health                  => GetPlayerStatLevel(PlayerStat.Health) * config.gameplay.healthIncPerLevel,
-            PlayerStat.HealingOnRaidExit       => GetPlayerStatLevel(PlayerStat.HealingOnRaidExit) * config.gameplay.healingIncOnRaidExitPerLevel,
             PlayerStat.HealingSpeed            => GetPlayerStatLevel(PlayerStat.HealingSpeed) * config.gameplay.healingSpeedIncPerLevel,
+            PlayerStat.ItemHealing             => GetPlayerStatLevel(PlayerStat.ItemHealing) * config.gameplay.itemHealingIncPerLevel,
             PlayerStat.LootingSpeed            => GetPlayerStatLevel(PlayerStat.LootingSpeed) * config.gameplay.lootingSpeedIncPerLevel,
             PlayerStat.MovementSpeedPercentage => GetPlayerStatLevel(PlayerStat.MovementSpeedPercentage) * config.gameplay.movementSpeedIncPerLevel,
             PlayerStat.ProjectileCount         => GetPlayerStatLevel(PlayerStat.ProjectileCount) * config.gameplay.projectileCountIncPerLevel,

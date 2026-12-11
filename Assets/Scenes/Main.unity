@@ -16551,8 +16551,8 @@ MonoBehaviour:
   damageRow: {fileID: 1167989202}
   firerateRow: {fileID: 859561057}
   healthRow: {fileID: 1034765675}
-  healingOnRaidExitRow: {fileID: 897244522}
   healingSpeedRow: {fileID: 1699324172}
+  itemHealingRow: {fileID: 897244522}
   lootingSpeedRow: {fileID: 2062533701}
   movementSpeedRow: {fileID: 1018111211}
   projectileCountRow: {fileID: 1718371668}
@@ -17136,7 +17136,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1158706639856246845, guid: 57c438f45972063498a3e045f18c1295, type: 3}
       propertyPath: m_text
-      value: Healing on Extraction
+      value: Item Healing
       objectReference: {fileID: 0}
     - target: {fileID: 1721248389582782667, guid: 57c438f45972063498a3e045f18c1295, type: 3}
       propertyPath: m_Pivot.x
@@ -17220,7 +17220,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8136354656674815441, guid: 57c438f45972063498a3e045f18c1295, type: 3}
       propertyPath: m_Name
-      value: HealingOnRaidExit
+      value: ItemHealing
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -19,6 +19,9 @@ MonoBehaviour:
   accuracy: 0.7
   projectileSpeed: 2.5
   aimAssistBias: 0.3
+  shootShakeMinMagnitude: 0.01
+  shootShakeMaxMagnitude: 0.03
+  shootShakeMaxDelay: 0.6
   defaultCritChance: 0.05
   defaultCritMulti: 1.5
   baseSpeed: 0.55
@@ -59,8 +62,8 @@ MonoBehaviour:
   damageMultiplierIncPerLevel: 0.05
   firerateIncPerLevel: 0.02
   healthIncPerLevel: 10
-  healingIncOnRaidExitPerLevel: 6
-  healingSpeedIncPerLevel: 0.03
+  healingSpeedIncPerLevel: 0.1
+  itemHealingIncPerLevel: 0.05
   lootingSpeedIncPerLevel: 0.05
   movementSpeedIncPerLevel: 0.01
   projectileCountIncPerLevel: 0.25
@@ -76,6 +79,9 @@ MonoBehaviour:
   soulPickupRadius: 0.6
   soulVacuumStartSpeed: 1
   soulVacuumAcceleration: 12
+  soulCollectPitchStepSemitones: 1
+  soulCollectMaxPitchSteps: 12
+  soulCollectComboResetTime: 0.4
   minCritChance: 0.01
   minCritMulti: 1
   minDamageMulti: 0.1

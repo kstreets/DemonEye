@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class PlayerStatsPanel : MonoBehaviour {
 
@@ -9,8 +10,8 @@ public class PlayerStatsPanel : MonoBehaviour {
     public PlayerStatRow damageRow;
     public PlayerStatRow firerateRow;
     public PlayerStatRow healthRow;
-    public PlayerStatRow healingOnRaidExitRow;
     public PlayerStatRow healingSpeedRow;
+    [FormerlySerializedAs("healingOnRaidExitRow")] public PlayerStatRow itemHealingRow;
     public PlayerStatRow lootingSpeedRow;
     public PlayerStatRow movementSpeedRow;
     public PlayerStatRow projectileCountRow;

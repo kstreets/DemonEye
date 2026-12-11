@@ -1051,7 +1051,7 @@ public static partial class Game {
         );
         skillsPanel.panel.lifeBloodSkillRow.Init(skillUpgradePaths.lifeBlood.MaxLevel, 
             $"{DisplayIncrease(config.gameplay.healthIncPerLevel)} Max Health\n" +
-            $"{DisplayIncrease(config.gameplay.healingIncOnRaidExitPerLevel)} Healing on Extraction\n" +
+            $"{DisplayProbIncrease(config.gameplay.itemHealingIncPerLevel)} Item Healing\n" +
             $"{DisplayProbIncrease(config.gameplay.healingSpeedIncPerLevel)} Healing Speed"
         );
         skillsPanel.panel.strengthSkillRow.Init(skillUpgradePaths.strength.MaxLevel, 
@@ -1071,8 +1071,8 @@ public static partial class Game {
         pStats.damageRow.statValueText.text = DisplayMultiplierNoColor(GetPlayerStat(PlayerStat.DamageMulti));
         pStats.firerateRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.FireratePercentage));
         pStats.healthRow.statValueText.text = ((int)(GetPlayerStat(PlayerStat.Health))).ToString();
-        pStats.healingOnRaidExitRow.statValueText.text = ((int)(GetPlayerStat(PlayerStat.HealingOnRaidExit))).ToString();
         pStats.healingSpeedRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.HealingSpeed));
+        pStats.itemHealingRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.ItemHealing));
         pStats.lootingSpeedRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.LootingSpeed));
         pStats.movementSpeedRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.MovementSpeedPercentage));
         pStats.projectileCountRow.statValueText.text = DisplayNumberNoColor(GetPlayerStat(PlayerStat.ProjectileCount));

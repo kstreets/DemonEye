@@ -256,10 +256,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 7089916408427000863}
   - {fileID: 3469035240589423947}
   - {fileID: 4850849457712890199}
   - {fileID: 5419477957044397221}
-  - {fileID: 7089916408427000863}
   - {fileID: 8535255191991912335}
   - {fileID: 6494256635323746146}
   - {fileID: 8620375801578176193}
@@ -555,11 +555,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6352755194111612605, guid: 3e12f7f107864354caefb153bd59d3a0, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 50
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 6352755194111612605, guid: 3e12f7f107864354caefb153bd59d3a0, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 50
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 6352755194111612605, guid: 3e12f7f107864354caefb153bd59d3a0, type: 3}
       propertyPath: m_LocalPosition.x

@@ -1380,8 +1380,8 @@ public static partial class Game {
 
     static void UIOnScreenSizeChanged() {
         ui.mainCanvasScaler.scaleFactor = Screen.height switch {
-            >= 2160 => 1.4f,
-            >= 1440 => 1.2f,
+            >= 2160 => 2f,
+            >= 1440 => 4f / 3f,
             >= 1080 => 1f, 
             >= 800 => 0.93f,
             >= 750 => 0.84f,

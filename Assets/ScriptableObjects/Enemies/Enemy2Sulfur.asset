@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: 
   type: 0
+  isBoss: 0
   enemyPrefab: {fileID: 7814119993517076521, guid: 850de46521c21974db33cb9e317368c4, type: 3}
-  animatorOverride: {fileID: 22100000, guid: 71a02aee82e5d1e4abd45350da8f2c56, type: 2}
+  animatorOverride: {fileID: 22100000, guid: 5e2c8cd2b9d17a74bb23e97b1b8c4a6e, type: 2}
   dropPool: {fileID: 11400000, guid: 2f1280ced8a9a0b4eaa9045d5741fb8b, type: 2}
   chanceToDropItem: 0.07
   usesFlowField: 1
@@ -25,11 +26,12 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   attack: {fileID: 11400000, guid: 96f37612537a3184ca35979e79041e3d, type: 2}
-  attackDistance: 0.21
-  damage: 18
   speed: 0.45
   health: 50
   collisionDamage: 8
   soulWorthPerKill: 2
   xpWorthPerKill: 10
-  defaultMass: 4.960002
+  bossCallClip: {fileID: 0}
+  bossSpawnGruntClip: {fileID: 0}
+  bossDeathClip: {fileID: 0}
+  defaultMass: 12.000006

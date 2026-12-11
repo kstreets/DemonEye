@@ -84,8 +84,8 @@ public class GameplayConfig : ScriptableObject {
     public float damageMultiplierIncPerLevel;
     public float firerateIncPerLevel;
     public int healthIncPerLevel;
-    public int healingIncOnRaidExitPerLevel;
     public float healingSpeedIncPerLevel;
+    public float itemHealingIncPerLevel;
     public float lootingSpeedIncPerLevel;
     public float movementSpeedIncPerLevel;
     public float projectileCountIncPerLevel;
