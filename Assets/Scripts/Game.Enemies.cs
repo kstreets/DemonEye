@@ -831,7 +831,7 @@ public static partial class Game {
                 Entity explosion = SpawnEntityOneShot(entityPools.meteorExplosion, targetPos, Quaternion.identity);
                 DealShapeDamage(explosion, FireBoss.meteorDamage, Masks.PlayerMeleeHurtMask);
                 PlayAudioClip(audio.meteorImpactClip, targetPos);
-                ShakeCamera(12f, 0.06f, 0.35f, targetPos, falloffStartRange: 0.6f, falloffDistance: 1.6f, CameraShake.Falloff.Sine);
+                ShakeCamera(12f, 0.06f, 0.35f, targetPos, falloffStartRange: 1f, falloffDistance: 2.5f, CameraShake.Falloff.Sine);
                 DestroyEntity(attackCircleEntity);
                 DestroyEntity(meteorEntity);
             });

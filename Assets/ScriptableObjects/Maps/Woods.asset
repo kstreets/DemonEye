@@ -20,7 +20,7 @@ MonoBehaviour:
   waterSettings: {fileID: 11400000, guid: 4ed6bcca488508542895549cf9b79f11, type: 2}
   minimapTexture: {fileID: 2800000, guid: 766417de9181b884980481c634c96726, type: 3}
   environmentMaterial: {fileID: 2100000, guid: b0495faaf9b6dd94c9a8ddadf3daea33, type: 2}
-  characterTint: {r: 0, g: 0, b: 0, a: 0}
+  characterTint: {r: 1, g: 0, b: 0.12941177, a: 0.15686275}
   icon: {fileID: 2378912961218152301, guid: 46c792b052ee9ed44a647719355ecc41, type: 3}
   previewImage: {fileID: 2800000, guid: 2721ae5008caad74fb4afe62b8858ad5, type: 3}
   difficultyText: Medium

@@ -61,6 +61,6 @@ Material:
     - _BloodTiling: 1
     m_Colors:
     - White: {r: 1, g: 1, b: 1, a: 1}
-    - _BloodTint: {r: 0.37254903, g: 0.17254902, b: 0.21554933, a: 1}
+    - _BloodTint: {r: 0.36477977, g: 0.1755072, b: 0.19412416, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

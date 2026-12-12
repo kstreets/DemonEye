@@ -54,14 +54,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _EnableExternalAlpha: 0
-    - _NoiseScale: 9.25
-    - _NoiseStrength: 0.84
-    - _Opacity: 0.03
+    - _NoiseScale: 8
+    - _NoiseStrength: 0.512
+    - _Opacity: 0.07
     - _ParallaxStrength: 0.2
     - _ZWrite: 0
     m_Colors:
-    - _Color: {r: 1, g: 0.2319826, b: 0, a: 1}
-    - _NoiseColor: {r: 0.94116473, g: 1, b: 0, a: 1}
+    - _Color: {r: 0.8930817, g: 0.36801305, b: 0.08706128, a: 1}
+    - _NoiseColor: {r: 0.8862745, g: 0.55976224, b: 0.24313726, a: 1}
     - _NoiseSpeed: {r: 0.05, g: 0.02, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

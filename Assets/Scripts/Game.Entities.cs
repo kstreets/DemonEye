@@ -378,6 +378,9 @@ public static partial class Game {
     }
 
     static void AddBounceEffect(Entity entity, Vector3 pos, float duration) {
+        if (InRaid) {
+            pos = GetWalkableBouncePos(entity.position, pos);
+        }
         entity.bounceEffect = new() {
             targetPos = pos,
             initialPos = entity.position,
@@ -388,6 +391,19 @@ public static partial class Game {
             Vector2 newPos = Vector2.Lerp(entity.bounceEffect.initialPos, entity.bounceEffect.targetPos, val);
             entity.position = new(newPos.x, newPos.y + yPos, entity.position.z);
         });
+    }
+
+    // Pulls the landing spot back toward the start until it's off walls, map edges and resources
+    static Vector3 GetWalkableBouncePos(Vector3 start, Vector3 end) {
+        CoolerGrid grid = curRaid.mapInstance.grid;
+        const int steps = 8;
+        for (int i = 0; i < steps; i++) {
+            Vector3 pos = Vector3.Lerp(end, start, i / (float)steps);
+            if (grid.IsWalkable(pos)) {
+                return pos;
+            }
+        }
+        return start;
     }
 
     public struct ParentToEntity {

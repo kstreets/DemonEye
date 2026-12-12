@@ -160,6 +160,7 @@ public static class RenderManager {
             AllocRenderTexture(ref waterOcclusionRT, offScreenWidth, offScreenHeight);
             AllocRenderTexture(ref finalOutputRT, curScreenSize.x, curScreenSize.y);
 
+            Shader.SetGlobalTexture(ShaderIds.tilemapTexture, tilemapRT);
             Shader.SetGlobalTexture(ShaderIds.waterMap, waterRT);
             Shader.SetGlobalTexture(ShaderIds.waterOcclusionMap, waterOcclusionRT);
             Shader.SetGlobalTexture(ShaderIds.sceneCopyTexture, sceneCopyRT);
