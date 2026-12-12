@@ -27,6 +27,7 @@ public static partial class Game {
     }
 
     static void DamageEnemy(Enemy enemy, int damage, bool isCriticalStrike, bool useEnemyDamageMultiplier = true, DamageBloodParams? damageBlood = default) {
+        bool poisonBoosted = useEnemyDamageMultiplier && IsPoisonDamageBoosted(enemy);
         if (useEnemyDamageMultiplier) {
             damage = Mathf.RoundToInt(damage * GetDamageMultiplierOnEnemy(enemy));
         }
@@ -38,7 +39,7 @@ public static partial class Game {
         }
         HitStopEnemy(enemy);
         AddFlashHitEffect(enemy);
-        SpawnDamageNumber(EnemyDamageNumberSpawnPos(enemy), damage, isCriticalStrike ? DamageColor.Crit : DamageColor.Normal);
+        SpawnDamageNumber(EnemyDamageNumberSpawnPos(enemy), damage, isCriticalStrike ? DamageColor.Crit : poisonBoosted ? DamageColor.Poison : DamageColor.Normal);
         Tween.PunchScale(enemy.trans, Vector3.one * 0.15f, 0.1f, 15f);
         
         Vector2 bloodPos = damageBlood?.position ?? enemy.Center;
@@ -395,15 +396,16 @@ public static partial class Game {
 
     static float GetDamageMultiplierOnEnemy(Enemy enemy) {
         float damageMultiplier = 1f;
-        
-        if (enemy.poison.HasValue) {
-            var poison = enemy.poison.GetValue();
-            if (enemy.health >= enemy.data.health * poison.minHealthPercentForMulti) {
-                damageMultiplier *= poison.damageMulti;
-            }
+
+        if (IsPoisonDamageBoosted(enemy)) {
+            damageMultiplier *= enemy.poison.GetValue().damageMulti;
         }
 
         return damageMultiplier;
+    }
+
+    static bool IsPoisonDamageBoosted(Enemy enemy) {
+        return enemy.poison.HasValue && enemy.health >= enemy.data.health * enemy.poison.GetValue().minHealthPercentForMulti;
     }
 
     static Vector2 GetExplosionPosition(Projectile projectile, Enemy enemy) {

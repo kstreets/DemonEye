@@ -895,7 +895,7 @@ public static partial class Game {
             DamageColor.Crit       => 1.25f,
             DamageColor.Blood      => 0.8f,
             DamageColor.Hemorrhage => 1.25f,
-            DamageColor.Poison     => 0.8f,
+            DamageColor.Poison     => 1.0f,
             _                      => 1f,
         };
         

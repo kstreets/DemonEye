@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2131293695501578870}
   - component: {fileID: 1464817263091657022}
-  - component: {fileID: 9097930183537913209}
+  - component: {fileID: 2139656331295281289}
   m_Layer: 0
   m_Name: Pool2
   m_TagString: Untagged
@@ -35,7 +35,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1464817263091657022
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -92,8 +92,9 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
---- !u!60 &9097930183537913209
-PolygonCollider2D:
+  m_BlendShapeWeights: []
+--- !u!70 &2139656331295281289
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -126,30 +127,6 @@ PolygonCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.52}
-    oldSize: {x: 1.02, y: 0.46}
-    newSize: {x: 1.02, y: 0.46}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Points:
-    m_Paths:
-    - - {x: 0.1362605, y: 0.1865375}
-      - {x: -0.19190353, y: 0.1893928}
-      - {x: -0.26664877, y: 0.1094334}
-      - {x: -0.4066891, y: 0.08319988}
-      - {x: -0.48811007, y: 0.007475432}
-      - {x: -0.5042896, y: -0.056358375}
-      - {x: -0.38639998, y: -0.08306599}
-      - {x: -0.3471313, y: -0.14588894}
-      - {x: -0.11327019, y: -0.17819183}
-      - {x: 0.09188019, y: -0.18009917}
-      - {x: 0.22271824, y: -0.07088089}
-      - {x: 0.42993814, y: -0.0058655553}
-      - {x: 0.42901915, y: 0.0622171}
-      - {x: 0.3838204, y: 0.11748928}
-  m_UseDelaunayMesh: 1
+  m_Offset: {x: -0.029696917, y: -0.01343325}
+  m_Size: {x: 0.5061111, y: 0.118251555}
+  m_Direction: 1

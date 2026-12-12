@@ -72,6 +72,9 @@ MonoBehaviour:
     - {fileID: 4118498658650147229, guid: 6991fec20706bc84bac5458fd3c9105d, type: 3}
     - {fileID: 3592361335571813125, guid: 2823cad53a43c974ab68fe002c63e0a8, type: 3}
     - {fileID: 4772732239261501682, guid: 6c8d939d801d53041b7adef893a4b009, type: 3}
+    - {fileID: 3592361335571813125, guid: f9cadc8db81226f41a68f3221c1999fa, type: 3}
+    - {fileID: 3592361335571813125, guid: f3c17d5d2883d34448c30b170029657c, type: 3}
+    - {fileID: 3592361335571813125, guid: 0f35b0d660b16bf43ac358cae6e299e6, type: 3}
     decorations:
     - prefab: {fileID: 8977996825771860062, guid: 380d25c8278a67143b97591afa0e0e78, type: 3}
       weight: 2

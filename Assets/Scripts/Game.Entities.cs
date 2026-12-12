@@ -336,7 +336,7 @@ public static partial class Game {
     
     public static void AddPoisonedEffect(Entity entity) {
         if (!entity.GetEffect(EffectsIndicies.Poisoned).isAlive) {
-            Entity poisonDebuff = SpawnEntity(entityPools.poisonDebuff, OffsetY(entity.position, -0.01f), Quaternion.identity, entity.trans);
+            Entity poisonDebuff = SpawnEntity(entityPools.poisonDebuff, OffsetY(entity.position, -0.025f), Quaternion.identity, entity.trans);
             entity.poisonedEffect = new() {
                 poisonDebuffEntity = poisonDebuff,
             };

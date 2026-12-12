@@ -480,10 +480,10 @@ TextureImporter:
       name: NewSulfurProps_16
       rect:
         serializedVersion: 2
-        x: 100
-        y: 278
-        width: 102
-        height: 46
+        x: 113
+        y: 295
+        width: 62
+        height: 20
       alignment: 9
       pivot: {x: 0.5, y: 0.52}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -982,6 +982,72 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: NewSulfurProps_39
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 267
+        width: 52
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42bdba6f8fe306c4f8ffd67e479d842f
+      internalID: -244042269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NewSulfurProps_40
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 274
+        width: 33
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70acae37f46c7d445a00be01b2f47852
+      internalID: 476848390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NewSulfurProps_41
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 274
+        width: 34
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50afb2797906d244792eab7fcb826898
+      internalID: -1926703351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -1030,7 +1096,10 @@ TextureImporter:
       NewSulfurProps_36: -1850300056
       NewSulfurProps_37: -1686966930
       NewSulfurProps_38: -1110149353
+      NewSulfurProps_39: -244042269
       NewSulfurProps_4: 779084914
+      NewSulfurProps_40: 476848390
+      NewSulfurProps_41: -1926703351
       NewSulfurProps_5: -931956967
       NewSulfurProps_6: 2099869848
       NewSulfurProps_7: -1548076662

@@ -7,7 +7,7 @@ AnimationClip:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: BloodDrop
-  serializedVersion: 7
+  serializedVersion: 8
   m_Legacy: 0
   m_Compressed: 0
   m_UseHighQualityCurve: 1
@@ -21,25 +21,25 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -264201359, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: -260211022, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.083333336
-      value: {fileID: -681810379, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: 1892480101, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.16666667
-      value: {fileID: 1466789841, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: -1032400117, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.25
-      value: {fileID: -342016600, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: 129951481, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.33333334
-      value: {fileID: -1034116762, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: 760477043, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.41666666
-      value: {fileID: -204748294, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: -1957952336, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.5
-      value: {fileID: 690155803, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: -880538498, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.5833333
-      value: {fileID: 1832902368, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: 971505232, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.6666667
-      value: {fileID: 217941415, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: 733242368, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     - time: 0.75
-      value: {fileID: 740883135, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+      value: {fileID: -1336073974, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -61,17 +61,18 @@ AnimationClip:
       isPPtrCurve: 1
       isIntCurve: 0
       isSerializeReferenceCurve: 0
+      metaData: 0
     pptrCurveMapping:
-    - {fileID: -264201359, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: -681810379, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: 1466789841, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: -342016600, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: -1034116762, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: -204748294, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: 690155803, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: 1832902368, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: 217941415, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
-    - {fileID: 740883135, guid: 398c32c3f5622ef4bb5fe7799b149b8b, type: 3}
+    - {fileID: -260211022, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: 1892480101, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: -1032400117, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: 129951481, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: 760477043, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: -1957952336, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: -880538498, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: 971505232, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: 733242368, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
+    - {fileID: -1336073974, guid: f824f8d908611444c8b690bdbb9af748, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

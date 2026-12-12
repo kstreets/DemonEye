@@ -213,6 +213,7 @@ public static partial class Game {
             deadEnemy.rigidbody.linearVelocity *= 0.3f;
             DissolveAndDestroy(deadEnemy, 0.6f);
             StampBlood(deadEnemy.position.Offset(y: -0.01f), BloodSize.Medium, delay: 0.05f);
+            RemovePoisonedEffect(deadEnemy);
 
             const float deathDelay = 0.03f;
             Delay(deadEnemy, deathDelay, static (deadEnemy) => {
