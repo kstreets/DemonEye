@@ -303,9 +303,12 @@ public static partial class Game {
         // Leaves the held item's slot empty until it's placed, so the stash doesn't shift under the cursor
         if (!StashInventoryIsOpen || IsDraggingItem) return;
         
+        if (IsStashSorted(inventories.stash)) return;
+        SortStash();
+    }
+
+    static void SortStash() {
         Inventory stash = inventories.stash;
-        if (IsStashSorted(stash)) return;
-        
         using var _ = ListPool<ItemInstance>.Get(out var sortingList);
         foreach (InventorySlot slot in stash.slots) {
             if (slot.itemInstance == null) continue;
@@ -1028,7 +1031,15 @@ public static partial class Game {
     }
 
     public static InventoryAddResult TryAddItemToInventory(Inventory inventory, ItemInstance itemInstance, int slotIndex = -1, bool onlyVisibleSlots = false) {
+        if (inventory == inventories.stash) {
+            return TryAddItemToStash(itemInstance, onlyVisibleSlots);
+        }
+        return AddItemToInventorySlots(inventory, itemInstance, slotIndex, onlyVisibleSlots);
+    }
+
+    static InventoryAddResult AddItemToInventorySlots(Inventory inventory, ItemInstance itemInstance, int slotIndex, bool onlyVisibleSlots) {
         InventoryAddResult result = new() { type = InventoryAddResult.ResultType.Failure };
+        bool tweenSlots = inventory != inventories.stash; // The stash tweens after it re-sorts
         
         bool allowInfiniteStacking = inventory == inventories.trader;
         bool droppingItemInSpecificSlot = slotIndex != -1 && inventory != inventories.stash;
@@ -1053,7 +1064,7 @@ public static partial class Game {
             if (slot.itemInstance == null || slot.itemInstance.itemOrInstanceUuid != itemInstance.itemOrInstanceUuid) continue;
             if (slot.ui.disallowItemStacking || (!allowInfiniteStacking && slot.itemInstance.IsFullStack)) continue;
 
-            TweenItemMove(slot.ui.itemUI);
+            if (tweenSlots) TweenItemMove(slot.ui.itemUI);
                 
             if (allowInfiniteStacking) {
                 slot.itemInstance.count += itemInstance.count;
@@ -1098,13 +1109,36 @@ public static partial class Game {
             newItemInstance.count = newItemCount;
             slot.itemInstance = newItemInstance;
             
-            TweenItemMove(slot.ui.itemUI);
+            if (tweenSlots) TweenItemMove(slot.ui.itemUI);
             
             bool movedEntireStack = newItemCount == remainingItemCount;
             result.type = movedEntireStack ? InventoryAddResult.ResultType.Success : InventoryAddResult.ResultType.FailureToAddAll;
             
             return result;
         }
+        
+        return result;
+    }
+
+    // The stash re-sorts after adding, so the tween goes on the slot the item ends up in rather than the one it was added to
+    static InventoryAddResult TryAddItemToStash(ItemInstance itemInstance, bool onlyVisibleSlots) {
+        bool placingFullStack = itemInstance.IsFullStack;
+        InventoryAddResult result = AddItemToInventorySlots(inventories.stash, itemInstance, -1, onlyVisibleSlots);
+        if (result.addedCount == 0) {
+            return result;
+        }
+
+        SortStash();
+
+        // Stacks of the same item sit together, fullest first. A placed full stack reads as the first one,
+        // otherwise the last one is the stack that was topped up
+        InventorySlot tweenSlot = null;
+        foreach (InventorySlot slot in inventories.stash.slots) {
+            if (slot.itemInstance == null || slot.itemInstance.itemOrInstanceUuid != itemInstance.itemOrInstanceUuid) continue;
+            tweenSlot = slot;
+            if (placingFullStack) break;
+        }
+        TweenItemMove(tweenSlot.ui.itemUI);
         
         return result;
     }

@@ -62,25 +62,8 @@ public static partial class Game {
         public int intellectSkillLevel;
         public int lifeBloodSkillLevel;
         public int strengthSkillLevel;
-        // Xp into the current level
-        public int hasteSkillXp;
-        public int intellectSkillXp;
-        public int lifeBloodSkillXp;
-        public int strengthSkillXp;
-    }
-
-    // Skill xp earned in the raid, only counts when the player extracts
-    public struct RaidSkillXp {
-        public float earned;
-        // Filled in on extraction for the xp bar animation
-        public int startLevel, startXp, endLevel, endXp;
-    }
-
-    public struct SkillXpData {
-        public RaidSkillXp haste;
-        public RaidSkillXp intellect;
-        public RaidSkillXp lifeBlood;
-        public RaidSkillXp strength;
+        public int bankedSouls; // Souls carried out of raids, spent on skills
+        public int soulsToAnimateInHideout; // Not saved, banked souls that count up the next time the hideout shows
     }
 
     public enum PlayerStat {
@@ -161,7 +144,7 @@ public static partial class Game {
         foreach (Enemy enemy in entities.enemies) {
             if (enemy.health <= 0) continue; // Already dying, death gets handled in UpdateEnemies
             if (Vector2.Distance(portalPos, enemy.Center) > portalBlast.killRadius) continue;
-            DamageEnemy(enemy, enemy.health, isCriticalStrike: false, useEnemyDamageMultiplier: false);
+            DamageEnemy(enemy, enemy.health, isCriticalStrike: false, useEnemyDamageMultiplier: false, showPoisonColor: false);
         }
 
         if (!string.IsNullOrEmpty(portalBlast.activationPopUpText)) {
@@ -191,8 +174,6 @@ public static partial class Game {
             }
         }
         
-        AddRaidSkillXp(ref curRaid.data.skillXp.strength, config.gameplay.strengthXpPerKill);
-
         DemonEyeInstance eye = demonEye.equiped;
         const float explosionKillWindow = 0.3f; // Explosion damage lands 0.1s after the blast and deaths are picked up a little later
         bool killedByExplosion = enemy.explosionHitTime > 0f && Time.time - enemy.explosionHitTime < explosionKillWindow;
@@ -277,11 +258,7 @@ public static partial class Game {
         }
         
         player.position += player.velocity * Time.deltaTime;
-        float distanceMoved = Vector2.Distance(prevPos, player.position);
-        player.curStepDistance += distanceMoved;
-        if (distanceMoved > 0f) {
-            AddRaidSkillXp(ref curRaid.data.skillXp.strength, distanceMoved * GetOverweightCompletion() * config.gameplay.strengthXpPerOverweightDistance);
-        }
+        player.curStepDistance += Vector2.Distance(prevPos, player.position);
 
         // Update player's smooth velocity for velocity prediction
         {
@@ -481,7 +458,6 @@ public static partial class Game {
         if (MoveInputInTeleportDirection(inputs.move.ReadVector2())) {
             player.isSliding = true;
             player.slideStartTime = Time.time;
-            AddRaidSkillXp(ref curRaid.data.skillXp.haste, config.gameplay.hasteXpPerSlide);
         }
     }
 
@@ -871,9 +847,7 @@ public static partial class Game {
         if (duration <= 0f) {
             int healthBefore = player.health;
             player.health = Mathf.Clamp(player.health + healing, 0, FullPlayerHealth());
-            int healthRestored = player.health - healthBefore; // Healing past full doesn't count
-            thisFrame.data.healing += healthRestored;
-            AddRaidSkillXp(ref curRaid.data.skillXp.lifeBlood, healthRestored * config.gameplay.lifeBloodXpPerHealing);
+            thisFrame.data.healing += player.health - healthBefore; // What was actually restored, healing past full doesn't count
             return;
         }
         
@@ -939,9 +913,7 @@ public static partial class Game {
         
         PlayPlayerDamageFeedback(damage);
 
-        int healthBefore = player.health;
         player.health = Mathf.Clamp(player.health - damage, 0, int.MaxValue);
-        AddRaidSkillXp(ref curRaid.data.skillXp.lifeBlood, (healthBefore - player.health) * config.gameplay.lifeBloodXpPerDamageTaken);
         
         // Bleed checked after the damage is applied so a hit that takes the player under the auto stop threshold can't start a bleed
         bool cannotBleedRightNow = curRaid.map.playerCantBleed || curRaid.state == RaidState.BossFight || PlayerHealthIsAtAutoBleedStop() || player.bleeding;
@@ -1006,43 +978,10 @@ public static partial class Game {
         };
     }
 
-    static void AddRaidSkillXp(ref RaidSkillXp skillXp, float xp) {
-        if (!InRaid) return;
-        skillXp.earned += xp;
-    }
-
-    // Raid xp only counts when the player makes it out
-    static void ApplyRaidSkillXp() {
-        PlayerState state = player.state;
-        ref SkillXpData skillXp = ref curRaid.data.skillXp;
-        int prevFullPlayerHealth = FullPlayerHealth();
-
-        ApplySkillXp(ref skillXp.haste, skillUpgradePaths.haste, ref state.hasteSkillLevel, ref state.hasteSkillXp);
-        ApplySkillXp(ref skillXp.intellect, skillUpgradePaths.intellect, ref state.intellectSkillLevel, ref state.intellectSkillXp);
-        ApplySkillXp(ref skillXp.lifeBlood, skillUpgradePaths.lifeBlood, ref state.lifeBloodSkillLevel, ref state.lifeBloodSkillXp);
-        ApplySkillXp(ref skillXp.strength, skillUpgradePaths.strength, ref state.strengthSkillLevel, ref state.strengthSkillXp);
-
-        player.health += FullPlayerHealth() - prevFullPlayerHealth;
-    }
-
-    static void ApplySkillXp(ref RaidSkillXp raidXp, SkillUpgradePath path, ref int level, ref int xp) {
-        raidXp.startLevel = level;
-        raidXp.startXp = xp;
-
-        xp += Mathf.RoundToInt(raidXp.earned);
-        while (path.xpNeededPerLevel.IndexInRange(level) && xp >= path.xpNeededPerLevel[level]) {
-            xp -= path.xpNeededPerLevel[level];
-            level++;
-        }
-        if (level >= path.MaxLevel) {
-            xp = 0;
-        }
-
-        raidXp.endLevel = level;
-        raidXp.endXp = xp;
-        if (level > raidXp.startLevel) {
-            thisFrame.flags |= FrameFlags.SkillUpgraded;
-        }
+    // Souls only leave the raid when the player makes it out
+    static void BankRaidSouls() {
+        player.state.bankedSouls += curRaid.data.souls;
+        player.state.soulsToAnimateInHideout += curRaid.data.souls;
     }
 
     static float GetAbsoluteStat(PlayerStat stat) {

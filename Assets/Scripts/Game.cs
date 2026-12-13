@@ -97,7 +97,7 @@ public static partial class Game {
         UpdateGlobalShaders();
         ClearPerFrameData();
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (!RaidFrozen) {
             if (Mouse.current != null && Mouse.current.middleButton.isPressed) {
                 Time.timeScale = 4f;
@@ -120,6 +120,8 @@ public static partial class Game {
         
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         UpdateDebugOverlayToggle();
+        UpdateTrailerUIToggle();
+        UpdateTrailerForgeMontage();
 #endif
     }
     
@@ -262,7 +264,7 @@ public static partial class Game {
             persistentFlags |= PersistentFlags.DidTutorialExtraction;
         }
         FlagStashTransferButtonIfPocketsHaveItems();
-        ApplyRaidSkillXp();
+        BankRaidSouls();
         SaveGameState();
         AnimateEarlyExitSequence(() => states.gameStateMachine.SetStateIfNotCurrent(states.mainMenu));
         StopMusic(MusicOption.Fast); // Needs to be after animation sequence because it stops all tweens
@@ -289,7 +291,7 @@ public static partial class Game {
         
         persistentFlags |= PersistentFlags.DidTutorialExtraction;
         FlagStashTransferButtonIfPocketsHaveItems();
-        ApplyRaidSkillXp();
+        BankRaidSouls();
         SaveGameState();
         AnimateGameWinSequence(() => states.gameStateMachine.SetStateIfNotCurrent(states.mainMenu));
     }
@@ -626,7 +628,7 @@ public static partial class Game {
             camera.pixelPerfect.assetsPPU = (int)val;
         }, Ease.InOutQuad));
 
-        sequence.Group(Tween.Delay(0.25f, () => AnimateLargeRaidText(ColorText("YOU DIED", config.styles.decreaseDescColor), 1f)));
+        sequence.Group(Tween.Delay(0.25f, () => AnimateLargeRaidText(ColorText("YOU DIED", config.styles.decreaseDescColor), 1f, showWhenTrailerUIHidden: true)));
         
         sequence.ChainDelay(1f);
         
@@ -665,13 +667,9 @@ public static partial class Game {
         ui.animatedBgImage.gameObject.SetActive(true);
         ui.animatedBgImage.color = new(1f, 1f, 1f, 0f);
         sequence.Group(Tween.Alpha(ui.animatedBgImage, 0f, 1f, 1f, Ease.InCubic, startDelay: 0.1f));
-        const float timeBeforeHold = 0.5f + 0.15f + 0.75f; // Zoom, delay and wipe above
-        float skillXpTime = AnimateSkillXpBars(startDelay: 1.8f);
-        float holdTime = skillXpTime > 0f ? skillXpTime + skillXpReadTime - timeBeforeHold : 0.15f;
-        sequence.ChainDelay(holdTime);
+        sequence.ChainDelay(0.15f);
 
         sequence.OnComplete(() => {
-            ui.skillXpBarsGroup.gameObject.SetActive(false);
             player.gameObject.SetActive(true);
             camera.pixelPerfect.assetsPPU = initialPPU;
             onCompleteCallback?.Invoke();
@@ -697,18 +695,14 @@ public static partial class Game {
         SetDeathWipe(1f, 0f);
         sequence.Chain(TweenDeathWipeAlpha(0f, 1f, 0.75f, Ease.InOutQuad));
 
-        sequence.Group(Tween.Delay(0.35f, () => AnimateLargeRaidText(ColorText("SUCCESSFUL EXTRACT", config.styles.increaseDescColor), 3.8f)));
+        sequence.Group(Tween.Delay(0.35f, () => AnimateLargeRaidText(ColorText("SUCCESSFUL EXTRACT", config.styles.increaseDescColor), 3.8f, showWhenTrailerUIHidden: true)));
         
         ui.animatedBgImage.gameObject.SetActive(true);
         ui.animatedBgImage.color = new(1f, 1f, 1f, 0f);
         sequence.Group(Tween.Alpha(ui.animatedBgImage, 0f, 1f, 1f, Ease.InCubic, startDelay: 0.1f));
-        const float timeBeforeHold = 0.5f + 0.25f + 0.75f; // Zoom, delay and wipe above
-        float skillXpTime = AnimateSkillXpBars(startDelay: 2.4f);
-        float holdTime = skillXpTime > 0f ? skillXpTime + skillXpReadTime - timeBeforeHold : 1.6f;
-        sequence.ChainDelay(holdTime);
+        sequence.ChainDelay(1.6f);
 
         sequence.OnComplete(() => {
-            ui.skillXpBarsGroup.gameObject.SetActive(false);
             player.gameObject.SetActive(true);
             camera.pixelPerfect.assetsPPU = initialPPU;
             onCompleteCallback?.Invoke();

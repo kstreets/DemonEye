@@ -23,11 +23,11 @@ MonoBehaviour:
   - maxCount: 8
     speedMultiplier: 1
   - maxCount: 10
-    speedMultiplier: 0.5
+    speedMultiplier: 0.88
   - maxCount: 15
-    speedMultiplier: 0.25
+    speedMultiplier: 0.77
   - maxCount: 0
-    speedMultiplier: 0.1
+    speedMultiplier: 0.69
   phasePools:
   - name: Wave 1
     musicIntensity: 0

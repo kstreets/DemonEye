@@ -144,7 +144,9 @@ public static partial class Game {
         mainMenu.exitButton.AddListener(() => {
             ui.messagePopup.Show("Are you sure you would like to exit?", "Yes", "No", onYes: QuitGame);
         });
-        
+
+        mainMenu.discordButton.onClick.AddListener(() => Application.OpenURL(discordInviteUrl));
+
         settings.audioToggle.AddListener(() => ShowSettingsPage(settings.audioParent));
         settings.displayToggle.AddListener(() => ShowSettingsPage(settings.displayParent));
         settings.gameToggle.AddListener(() => ShowSettingsPage(settings.gameParent));
@@ -187,6 +189,18 @@ public static partial class Game {
             QuickFadeInHideout();
         });
 
+        SkillLevelUpRow hasteRow = skillsPanel.panel.hasteSkillRow;
+        hasteRow.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(hasteRow, skillUpgradePaths.haste, player.state.hasteSkillLevel));
+        
+        SkillLevelUpRow intellectRow = skillsPanel.panel.intellectSkillRow;
+        intellectRow.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(intellectRow, skillUpgradePaths.intellect, player.state.intellectSkillLevel));
+        
+        SkillLevelUpRow lifeBloodRow = skillsPanel.panel.lifeBloodSkillRow;
+        lifeBloodRow.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(lifeBloodRow, skillUpgradePaths.lifeBlood, player.state.lifeBloodSkillLevel));
+        
+        SkillLevelUpRow strengthRow = skillsPanel.panel.strengthSkillRow;
+        strengthRow.levelUpButton.AddListener(() => OnSkillLevelUpButtonPressed(strengthRow, skillUpgradePaths.strength, player.state.strengthSkillLevel));
+
         eyeForgePanel.forgeToggle.AddListener(OnPentagramForgeTogglePressed);
         eyeForgePanel.levelUpToggle.AddListener(OnPentagramLevelUpTogglePressed);
         eyeForgePanel.forgeButton.AddListener(OnForgeButtonPressed);
@@ -216,6 +230,11 @@ public static partial class Game {
         mapPanels.confirmationPanel.teleportButton.AddListener(() => {
             LoadMapAsync(mapPanels.confirmationPanel.selectedMap);
         });
+
+        // Game is static, so it can't be the target of an inspector event
+        traderPanel.shopTextTypewriter.onCharacterVisible.AddListener(_ => PlayTypewritterCharacterShowSound());
+        ui.openingDialogueTypewriter.onCharacterVisible.AddListener(_ => PlayTypewritterCharacterShowSound());
+        ui.traderTutorialTypewriter.onCharacterVisible.AddListener(_ => PlayTypewritterCharacterShowSound());
     }
 
     static void InitHotBar() {

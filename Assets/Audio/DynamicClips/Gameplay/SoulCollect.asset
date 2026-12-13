@@ -18,8 +18,8 @@ MonoBehaviour:
   rolloffMode: 0
   minDistance: 1
   maxDistance: 500
-  minPitch: 0.85
-  maxPitch: 1.15
+  minPitch: 1
+  maxPitch: 1
   maxSimultaneous: 1
   directionality: 0
   localAreaCooldownTime: 0.03

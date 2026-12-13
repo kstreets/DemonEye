@@ -94,7 +94,6 @@ public static partial class Game {
         if (gameState == null) {
             foreach (Quest quest in quests.graph.unorderedQuests) {
                 AssignNewEmptyState(quest);
-                quests.stateLookupFromUuid.Add(quest.uuid, quest.state);
             }
             return;
         }
@@ -112,12 +111,14 @@ public static partial class Game {
         }
     }
 
+    // Also used for quests missing from the save, like ones added since it was made
     static void AssignNewEmptyState(Quest quest) {
         quest.state = new() {
             associatedQuestUuid = quest.uuid,
             submitted = false,
             objectiveProgresses = new(),
         };
+        quests.stateLookupFromUuid.Add(quest.uuid, quest.state);
     }
 
     static void UpdateQuests() {

@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: BossBattleMap
   m_EditorClassIdentifier: Assembly-CSharp::MapData
   uuid: -645320849
-  displayName: Boss Battle
+  displayName: Ascension Gates
   sceneReference: BossBattle
   spawning: {fileID: 0}
+  bossFight: {fileID: 0}
   waterSettings: {fileID: 11400000, guid: 676006de863109d4a80692bac057a7c6, type: 2}
   minimapTexture: {fileID: 2800000, guid: b7c3794944198164b88e407509fa3d1d, type: 3}
   environmentMaterial: {fileID: 0}
+  characterTint: {r: 0, g: 0, b: 0, a: 0}
   icon: {fileID: 779084914, guid: fc22346a1d143684bbb07dbf4e628853, type: 3}
   previewImage: {fileID: 2800000, guid: 2721ae5008caad74fb4afe62b8858ad5, type: 3}
   difficultyText: Hard
-  unlockRequirement: Complete Swamp to unlock
+  unlockRequirement: Complete Core to unlock
   comingSoon: 1
   altarSoulPrice: 100
   exitPortalSoulPrice: 0

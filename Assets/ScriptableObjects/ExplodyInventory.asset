@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: ExplodyInventory
   m_EditorClassIdentifier: 
   demonEyeUpgrades:
-  - {fileID: 11400000, guid: 3505426df7dc8164caf246c28362eb53, type: 2}
+  - {fileID: 11400000, guid: ed899f52483f3d04b8c8eab5308f6ea5, type: 2}
   - {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
-  - {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
-  - {fileID: 11400000, guid: b1b3e21dc77ecd142825d6501ddef4a6, type: 2}
+  - {fileID: 11400000, guid: 879589b7002a56d4791affd28d5fb199, type: 2}
+  - {fileID: 11400000, guid: 0af55a7cffbed454b8ceb17698dda847, type: 2}
   - {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
   backpack: {fileID: 11400000, guid: 36ab1c5cc43a10640a391494ef0348a0, type: 2}
   trinket: {fileID: 11400000, guid: 02b630014f197cf49b8983f961cc9762, type: 2}

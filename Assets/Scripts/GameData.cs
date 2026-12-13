@@ -200,11 +200,6 @@ public class GameData {
         public TypewriterComponent smallRaidTextTypewriter;
         public TextMeshProUGUI largeRaidText;
         public TypewriterComponent largeRaidTextTypewriter;
-        public CanvasGroup skillXpBarsGroup;
-        public SkillXpBar hasteXpBar;
-        public SkillXpBar intellectXpBar;
-        public SkillXpBar lifeBloodXpBar;
-        public SkillXpBar strengthXpBar;
         public TypewriterComponent openingDialogueTypewriter;
         public TypewriterComponent traderTutorialTypewriter;
         public CanvasGroup traderTutorialDialogueCanvasGroup;
@@ -222,6 +217,7 @@ public class GameData {
         
         [NonSerialized] public ScreenScalingMaintainer[] screenScalingMaintainers;
         [NonSerialized] public float damageNumberFontSize; // Store to prevent scaling issues when other things borrow damage numbers (player healthbar damage)
+        [NonSerialized] public bool trailerUIHidden;
     }
     
     [Serializable]
@@ -282,7 +278,9 @@ public class GameData {
         public ButtonFeel hideoutButton;
         public ButtonFeel settingsButton;
         public ButtonFeel exitButton;
-    } 
+        public Button discordButton; // Plain button, the ButtonFeel press and hover effects don't suit a text link
+        public TextMeshProUGUI discordText;
+    }
     
     [Serializable]
     public class PauseMenu {
@@ -345,6 +343,9 @@ public class GameData {
         public ResourceRequirementList levelUpRequirementList;
         public ButtonFeel levelUpButton;
         public GameObject maxLevelReachedNotifier;
+        
+        [Tooltip("Trailer only (F10): the upgrade slots cycle through each inventory's Demon Eye upgrades while crafting")]
+        public List<TestingInventory> trailerForgeMontage;
         
         [NonSerialized] public Sequence animatingInUpgradesSequence;
         [NonSerialized] public int showingPentagramLevel;
@@ -770,7 +771,6 @@ public class GameData {
             public Limiter reteleportLimitter;
             public Limiter enemyRingLimiter;
             public int souls;
-            public SkillXpData skillXp;
         }
         public Data data;
     } 

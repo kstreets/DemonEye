@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   demonEyeUpgrades:
   - {fileID: 11400000, guid: 0f33211a66fc5f445945e18f3fbc6b77, type: 2}
-  - {fileID: 11400000, guid: 0af55a7cffbed454b8ceb17698dda847, type: 2}
-  - {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
-  - {fileID: 11400000, guid: f7c724c49aae4c04c96cab2b1076d025, type: 2}
-  - {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
+  - {fileID: 11400000, guid: 2222afe300196a64c93093e2ad73e149, type: 2}
+  - {fileID: 11400000, guid: ad2cf98c19dd0074ab6aa34fedf56f93, type: 2}
+  - {fileID: 11400000, guid: bf0c283509d72414ab1b53b96447b72d, type: 2}
+  - {fileID: 11400000, guid: ad2cf98c19dd0074ab6aa34fedf56f93, type: 2}
   backpack: {fileID: 11400000, guid: 36ab1c5cc43a10640a391494ef0348a0, type: 2}
   trinket: {fileID: 0}
   items:

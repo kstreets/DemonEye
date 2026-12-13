@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6be7b725e872d8544a676cc6767aad0a, type: 3}
   m_Name: SulfurFieldsWaves
   m_EditorClassIdentifier: 
-  timeBeforeFirstPhase: 10000000
+  timeBeforeFirstPhase: 10
   enemySeparationMultiplier: 1
   maxAccrueTime: 25
   accrueTimePerEnemy: 0.07
@@ -27,7 +27,7 @@ MonoBehaviour:
   - maxCount: 30
     speedMultiplier: 0.7
   - maxCount: 0
-    speedMultiplier: 0.6
+    speedMultiplier: 0.66
   phasePools:
   - name: Wave 1
     musicIntensity: 0
@@ -71,7 +71,7 @@ MonoBehaviour:
     - name: Variant 1
       enemyBatches:
       - enemyCount: 40
-        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
   - name: Wave 2
     musicIntensity: 0
     maxDuration: 83
@@ -108,7 +108,7 @@ MonoBehaviour:
     - name: Variant 0
       enemyBatches:
       - enemyCount: 50
-        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
       - enemyCount: 70
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
   - name: Wave 3
@@ -188,9 +188,11 @@ MonoBehaviour:
       - enemyCount: 80
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
       - enemyCount: 50
-        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
       - enemyCount: 40
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
+      - enemyCount: 10
+        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 5
     musicIntensity: 0
     maxDuration: 63
@@ -231,6 +233,8 @@ MonoBehaviour:
       - enemyCount: 30
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
       - enemyCount: 60
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
+      - enemyCount: 15
         enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 6
     musicIntensity: 0
@@ -270,9 +274,11 @@ MonoBehaviour:
       - enemyCount: 100
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
       - enemyCount: 70
-        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
       - enemyCount: 40
         enemyData: {fileID: 11400000, guid: 32cbf20c358e9904cacd9be297ab7e7f, type: 2}
+      - enemyCount: 20
+        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 7
     musicIntensity: 0
     maxDuration: 80
@@ -311,6 +317,8 @@ MonoBehaviour:
       - enemyCount: 60
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
       - enemyCount: 80
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
+      - enemyCount: 25
         enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 8
     musicIntensity: 0
@@ -348,11 +356,13 @@ MonoBehaviour:
     - name: Variant 0
       enemyBatches:
       - enemyCount: 90
-        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
       - enemyCount: 80
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
       - enemyCount: 160
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
+      - enemyCount: 35
+        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 9
     musicIntensity: 0
     maxDuration: 60
@@ -389,11 +399,13 @@ MonoBehaviour:
     - name: Variant 0
       enemyBatches:
       - enemyCount: 90
-        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
       - enemyCount: 80
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
       - enemyCount: 180
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
+      - enemyCount: 45
+        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   swarm:
     chance: 0.15
     waveRange: {x: 4, y: 8}

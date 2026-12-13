@@ -305,7 +305,7 @@ public static partial class Game {
 
         float semitones = interactions.soulCollectPitchStep * config.gameplay.soulCollectPitchStepSemitones;
         float pitch = Mathf.Pow(2f, semitones / 12f);
-        AudioClipHandle handle = PlayAudioClip(audio.soulPickupClip, player.position, pitch: pitch);
+        AudioClipHandle handle = PlayAudioClip(audio.soulPickupClip, player.position, pitch);
 
         // Only climbs on sounds that actually played, so the clip's per frame limit doesn't skip steps
         if (handle.audioSource) {
@@ -409,8 +409,7 @@ public static partial class Game {
 
             ItemInstance itemInstance = lootInventoryPtr.slots[discoverItemIndex].itemInstance;
             itemInstance.notDiscovered = false;
-            AddRaidSkillXp(ref curRaid.data.skillXp.haste, config.gameplay.hasteXpPerItemDiscovered);
-
+            
             thisFrame.data.foundSearchItem = itemInstance;
             
             InventorySlotUI slotUI = lootInventoryPtr.slots[discoverItemIndex].ui;

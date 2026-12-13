@@ -21,7 +21,6 @@ public static partial class Game {
 
     static void InitUI() {
         ui.bleedingNotifier.gameObject.SetActive(false);
-        ui.skillXpBarsGroup.gameObject.SetActive(false);
         Cursor.visible = ShowCursorInMenus;
         Cursor.SetCursor(config.styles.cursorTexture, Vector2.zero, CursorMode.Auto);
         ui.controllerCrosshair.texture = config.styles.openEyeCrosshair;
@@ -77,6 +76,7 @@ public static partial class Game {
     }
 
     static Sequence mainMenuSequence;
+    const string discordInviteUrl = "https://discord.gg/CFmHRqrrh5";
 
     static void AnimateInMainMenu() {
         if (mainMenuSequence.isAlive) return;
@@ -87,13 +87,15 @@ public static partial class Game {
         var hideoutButton = mainMenu.hideoutButton;
         var settingsButton = mainMenu.settingsButton;
         var exitButton = mainMenu.exitButton;
-        
+        var discordButton = (RectTransform)mainMenu.discordButton.transform;
+
         mainMenuSequence = Sequence.Create();
         mainMenuSequence.Group(Tween.UIAnchoredPositionY(logo, halfScreenHeight, logo.anchoredPosition.y, 0.8f, Ease.OutExpo));
         mainMenuSequence.Group(Tween.UIAnchoredPositionY(playButton.rectTransform, -halfScreenHeight, playButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo));
         mainMenuSequence.Group(Tween.UIAnchoredPositionY(hideoutButton.rectTransform, -halfScreenHeight, hideoutButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.1f));
         mainMenuSequence.Group(Tween.UIAnchoredPositionY(settingsButton.rectTransform, -halfScreenHeight, settingsButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.2f));
         mainMenuSequence.Group(Tween.UIAnchoredPositionY(exitButton.rectTransform, -halfScreenHeight, exitButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.3f));
+        mainMenuSequence.Group(Tween.UIAnchoredPositionY(discordButton, -halfScreenHeight, discordButton.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.4f));
 
         // Start everything off screen right away, in case the sequence is paused before it first updates
         logo.anchoredPosition = new(logo.anchoredPosition.x, halfScreenHeight);
@@ -101,6 +103,7 @@ public static partial class Game {
         hideoutButton.rectTransform.anchoredPosition = new(hideoutButton.rectTransform.anchoredPosition.x, -halfScreenHeight);
         settingsButton.rectTransform.anchoredPosition = new(settingsButton.rectTransform.anchoredPosition.x, -halfScreenHeight);
         exitButton.rectTransform.anchoredPosition = new(exitButton.rectTransform.anchoredPosition.x, -halfScreenHeight);
+        discordButton.anchoredPosition = new(discordButton.anchoredPosition.x, -halfScreenHeight);
     }
 
     static void ShowMainMenuUI() {
@@ -108,6 +111,7 @@ public static partial class Game {
         ui.animatedBgImage.gameObject.SetActive(true);
         mainMenu.parent.gameObject.SetActive(true);
         mainMenu.hideoutNotifier.SetActive(InTutorial && tutorial.stateMachine.PassedThisState(tutorial.inSlaughterMap));
+        mainMenu.discordText.text = new[] { "Have Feedback?", "Found a Bug?", "Need Friends?", "Balancing Issues?", "Join the Community" }.GetRandom();
         AnimateInMainMenu();
     }
 
@@ -163,7 +167,9 @@ public static partial class Game {
         ui.menuBackButton.gameObject.SetActive(true);
         inputPrompts.hideoutParent.gameObject.SetActive(!InMapSelection);
         playerInfo.coinsCurrencyParent.gameObject.SetActive(true);
-        playerInfo.soulsCurrencyParent.gameObject.SetActive(false); // Souls don't leave the raid
+        playerInfo.soulsCurrencyParent.gameObject.SetActive(true); // Shows the banked souls
+        SnapSoulsDisplay();
+        AnimateBankedSoulsCountUp();
         playerInfo.healthBarParent.gameObject.SetActive(false);
         playerInfo.weightBarParent.gameObject.SetActive(false);
         playerInfo.parent.gameObject.SetActive(true);
@@ -450,7 +456,8 @@ public static partial class Game {
     static Sequence soulCurrencySequence;
     static Sequence coinCurrencySequence;
 
-    static int DisplayedSouls => curRaid.data.souls;
+    // The hideout shows the banked souls, a raid shows the souls carried in it
+    static int DisplayedSouls => InHideout ? player.state.bankedSouls : curRaid.data.souls;
 
     static void InitCurrencyNumbers() {
         SnapSoulsDisplay();
@@ -478,14 +485,27 @@ public static partial class Game {
         prevCoinCurrency = player.state.coinCurrency;
     }
     
-    public static Sequence AnimateCurrency(TextMeshProUGUI textMesh, int previous, int current) {
-        const float duration = 0.25f;
+    public static Sequence AnimateCurrency(TextMeshProUGUI textMesh, int previous, int current, float duration = 0.25f, float startDelay = 0f) {
         Sequence seq = Sequence.Create();
-        seq.Group(Tween.Custom(textMesh, previous, current, duration, static (textMesh, val) => {
+        seq.ChainDelay(startDelay);
+        seq.Chain(Tween.Custom(textMesh, previous, current, duration, static (textMesh, val) => {
             textMesh.text = val.ToString("N0");
         }));
         seq.Group(Tween.PunchScale(textMesh.transform, Vector3.one * 0.35f, duration * 0.75f));
         return seq;
+    }
+
+    // Souls extracted with count up into the bank the first time the hideout shows after the raid
+    static void AnimateBankedSoulsCountUp() {
+        int souls = player.state.soulsToAnimateInHideout;
+        if (souls <= 0) return;
+        player.state.soulsToAnimateInHideout = 0;
+
+        const float startDelay = 0.5f; // Lets the hideout fade in first
+        int banked = player.state.bankedSouls;
+        playerInfo.soulsCurrencyText.text = (banked - souls).ToString("N0");
+        soulCurrencySequence = AnimateCurrency(playerInfo.soulsCurrencyText, banked - souls, banked, duration: 1f, startDelay: startDelay);
+        Tween.Delay(startDelay, () => PlayAudioClip(audio.soulPickupClip));
     }
 
     static int displayedWaveNumber;
@@ -760,69 +780,13 @@ public static partial class Game {
         }
     }
 
-    // Time to read the xp bars once they're finished, before leaving the raid
-    const float skillXpReadTime = 1f;
-
-    // Returns how long until the bars have finished animating, 0 when no xp was earned
-    static float AnimateSkillXpBars(float startDelay) {
-        ref SkillXpData skillXp = ref curRaid.data.skillXp;
-        bool earnedXp = Mathf.RoundToInt(skillXp.haste.earned) > 0 || Mathf.RoundToInt(skillXp.intellect.earned) > 0 ||
-                        Mathf.RoundToInt(skillXp.lifeBlood.earned) > 0 || Mathf.RoundToInt(skillXp.strength.earned) > 0;
-        if (!earnedXp) {
-            return 0f;
-        }
-
-        CanvasGroup group = ui.skillXpBarsGroup;
-        group.gameObject.SetActive(true);
-        group.alpha = 0f;
-
-        const float fadeDuration = 0.25f;
-        const float fillDuration = 1.2f;
-        Tween.Alpha(group, 0f, 1f, fadeDuration, startDelay: startDelay);
-
-        float fillDelay = startDelay + fadeDuration;
-        AnimateSkillXpBar(ui.hasteXpBar, skillUpgradePaths.haste, skillXp.haste, fillDelay, fillDuration);
-        AnimateSkillXpBar(ui.intellectXpBar, skillUpgradePaths.intellect, skillXp.intellect, fillDelay, fillDuration);
-        AnimateSkillXpBar(ui.lifeBloodXpBar, skillUpgradePaths.lifeBlood, skillXp.lifeBlood, fillDelay, fillDuration);
-        AnimateSkillXpBar(ui.strengthXpBar, skillUpgradePaths.strength, skillXp.strength, fillDelay, fillDuration);
-        return fillDelay + fillDuration;
-    }
-
-    static void AnimateSkillXpBar(SkillXpBar bar, SkillUpgradePath path, RaidSkillXp xp, float startDelay, float duration) {
-        // Progress counted in levels, 2.5 is halfway through level 2
-        float startProgress = SkillLevelProgress(path, xp.startLevel, xp.startXp);
-        float endProgress = SkillLevelProgress(path, xp.endLevel, xp.endXp);
-        SetSkillXpBar(bar, path, startProgress);
-
-        int gained = Mathf.RoundToInt(xp.earned);
-        bar.xpGainedText.text = gained > 0 ? $"+{gained:N0} XP" : "";
-        if (endProgress <= startProgress) return;
-
-        int shownLevel = xp.startLevel;
-        Tween.Custom(startProgress, endProgress, duration, ease: Ease.OutQuad, startDelay: startDelay, onValueChange: progress => {
-            SetSkillXpBar(bar, path, progress);
-            int level = Mathf.FloorToInt(progress);
-            if (level > shownLevel) {
-                shownLevel = level;
-                Tween.PunchScale(bar.levelText.transform, Vector3.one * 0.3f, 0.3f);
-            }
-        });
-    }
-
-    static float SkillLevelProgress(SkillUpgradePath path, int level, int xp) {
-        if (level >= path.MaxLevel) return path.MaxLevel;
-        return level + xp / (float)path.xpNeededPerLevel[level];
-    }
-
-    static void SetSkillXpBar(SkillXpBar bar, SkillUpgradePath path, float progress) {
-        int level = Mathf.Min(Mathf.FloorToInt(progress), path.MaxLevel);
-        bool atMax = level >= path.MaxLevel;
-        bar.fillImage.fillAmount = atMax ? 1f : progress - level;
-        bar.levelText.text = atMax ? $"Lv {level} (Max)" : $"Lv {level}";
-    }
-
-    static void AnimateLargeRaidText(string text, float typewriterSpeed) {
+    static void AnimateLargeRaidText(string text, float typewriterSpeed, bool showWhenTrailerUIHidden = false) {
         ui.largeRaidText.gameObject.SetActive(true);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (ui.largeRaidText.TryGetComponent(out CanvasGroup trailerGroup)) { // Added by the trailer UI toggle
+            trailerGroup.alpha = ui.trailerUIHidden && !showWhenTrailerUIHidden ? 0f : 1f;
+        }
+#endif
         ui.largeRaidText.characterSpacing = 0;
         
         ui.largeRaidTextTypewriter.ShowText($"{{incr}}{{fade}}{{wave}}{{#fade}}{{#wave}}{text}");
@@ -1473,5 +1437,60 @@ public static partial class Game {
     public static void PlayTypewritterCharacterShowSound() {
         PlayAudioClip(audio.textCharAppearClip);
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // For recording trailers, hides most raid and hideout UI but keeps the crosshair
+    static void UpdateTrailerUIToggle() {
+        UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
+        if (keyboard == null) return;
+        
+        if (keyboard.f9Key.wasPressedThisFrame) {
+            ui.trailerUIHidden = !ui.trailerUIHidden;
+            RefreshTrailerUI();
+        }
+
+        // The tabs are hidden, so the number row switches them instead
+        ToggleButtonGroup tabGroup = hideoutTabs.toggleGroup;
+        if (!ui.trailerUIHidden || !InHideout || !tabGroup.TogglesUsable) return;
+        for (int i = 0; i < tabGroup.toggles.Count; i++) {
+            ToggleButton tab = tabGroup.toggles[i];
+            if (keyboard[UnityEngine.InputSystem.Key.Digit1 + i].wasPressedThisFrame && !tabGroup.IsSelected(tab)) {
+                tabGroup.ManualyToggle(tab);
+            }
+        }
+    }
+
+    static void RefreshTrailerUI() {
+        // Raid
+        SetTrailerUIHidden(raidInfo.parent); // Minimap, wave text, found exit portal
+        SetTrailerUIHidden(playerInfo.parent); // Health, souls, weight, coins, in-raid controls
+        SetTrailerUIHidden(ui.hotBarParent.gameObject);
+        SetTrailerUIHidden(raidInfo.swarmText.gameObject);
+        SetTrailerUIHidden(ui.smallRaidText.gameObject);
+        SetTrailerUIHidden(ui.largeRaidText.gameObject);
+        SetTrailerUIHidden(ui.notificationParent.gameObject);
+        SetTrailerUIHidden(ui.itemDescPopupPickup.gameObject);
+        SetTrailerUIHidden(ui.itemDescPopupInv.gameObject);
+        // The boss bar fades its own CanvasGroup, so its children are hidden instead
+        foreach (Transform child in bossBar.parent.transform) {
+            SetTrailerUIHidden(child.gameObject);
+        }
+
+        // Hideout
+        SetTrailerUIHidden(inputPrompts.hideoutParent.gameObject);
+        SetTrailerUIHidden(ui.menuBackButton.gameObject);
+        SetTrailerUIHidden(hideoutTabs.parent.gameObject);
+        SetTrailerUIHidden(ui.currencyForSmallScreensParent.gameObject);
+    }
+
+    // Alpha instead of SetActive, so it doesn't fight the game turning these on and off
+    static void SetTrailerUIHidden(GameObject target) {
+        if (!target.TryGetComponent(out CanvasGroup group)) {
+            group = target.AddComponent<CanvasGroup>();
+        }
+        group.alpha = ui.trailerUIHidden ? 0f : 1f;
+        group.blocksRaycasts = !ui.trailerUIHidden;
+    }
+#endif
 
 }

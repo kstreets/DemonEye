@@ -44,6 +44,7 @@ public class CoolerGrid : MonoBehaviour {
     Vector2[] bucketedPositions = Array.Empty<Vector2>();
     Vector2 gridGameObjectPosition;
     Vector2 predictedPlayerPos;
+    int lastReachableSourceIndex;
     JobHandle? flowFieldJobHandle;
 
     // Job inputs that are either fully static (positions) or only change when an obstacle
@@ -75,6 +76,7 @@ public class CoolerGrid : MonoBehaviour {
 
     public void Init(Vector2 startingPlayerPos) {
         predictedPlayerPos = startingPlayerPos;
+        lastReachableSourceIndex = -1;
         gridGameObjectPosition = transform.position;
 
         int cellCount = precomputedCells.Count;
@@ -184,9 +186,6 @@ public class CoolerGrid : MonoBehaviour {
         UpdateFlowFieldFromPreviousJob();
         if (flowFieldJobHandle.HasValue) return;
 
-        int sourceIndex = GetCellIndexAtPosition(sourcePosition);
-        if (sourceIndex < 0 || sourceIndex >= gridCells.Length) return;
-
         // Positions are static and results are fully overwritten by the job, so the only
         // per-schedule input work is refreshing traversability after an obstacle changed.
         if (traversablesDirty) {
@@ -195,6 +194,14 @@ public class CoolerGrid : MonoBehaviour {
             }
             traversablesDirty = false;
         }
+
+        // Off the walkable grid nothing can path to the source, so keep using the last cell that was walkable
+        int sourceIndex = GetCellIndexAtPosition(sourcePosition);
+        if (!gridCells.IndexInRange(sourceIndex) || !nativeTraversables[sourceIndex]) {
+            sourceIndex = lastReachableSourceIndex;
+        }
+        if (sourceIndex == -1) return;
+        lastReachableSourceIndex = sourceIndex;
 
         int writeBufferIndex = 1 - readBufferIndex;
         FlowFieldBuffers write = buffers[writeBufferIndex];

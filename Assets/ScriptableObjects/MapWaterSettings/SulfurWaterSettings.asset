@@ -12,12 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ace8ef8f705feeb43a7ee25e0c6dcb9a, type: 3}
   m_Name: SulfurWaterSettings
   m_EditorClassIdentifier: Assembly-CSharp::MapWaterSettings
-  waveSpeed: 15
-  waveStride: 2
-  waveHeight: 2
+  waveSpeed: 20
+  waveStride: 5
+  waveHeight: 1
+  secondWaveSpeed: 10
+  secondWaveStride: 2
+  secondWaveHeight: 1
+  noiseSpeed: 0
+  noiseScale: 0
+  noiseHeight: 0
   waterLineLength: 1
   waterFillColor: {r: 1, g: 1, b: 1, a: 1}
   reflectionLength: 0
   reflectionOffset: 0
-  startReflectionFade: 0.614
+  startReflectionFade: 0.347
   endReflectionFade: 1

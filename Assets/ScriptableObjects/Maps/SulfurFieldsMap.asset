@@ -22,9 +22,9 @@ MonoBehaviour:
   environmentMaterial: {fileID: 2100000, guid: 18a6d0c4c06e8d143a01003c406249d4, type: 2}
   characterTint: {r: 1, g: 0.2288624, b: 0, a: 0.3647059}
   icon: {fileID: 779084914, guid: fc22346a1d143684bbb07dbf4e628853, type: 3}
-  previewImage: {fileID: 2800000, guid: f31c16a440e5c414fa0b2771fac280b9, type: 3}
-  difficultyText: Difficult
-  unlockRequirement: Complete Woods to Unlock
+  previewImage: {fileID: 2800000, guid: c8f182de98698494888070dac7948fa3, type: 3}
+  difficultyText: High
+  unlockRequirement: Complete The Outlands to Unlock
   comingSoon: 0
   altarSoulPrice: 100
   exitPortalSoulPrice: 0

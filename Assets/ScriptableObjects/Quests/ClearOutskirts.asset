@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -880105398
   title: Clearing Outskirts
-  description: Now that you've gotten the feel for extracting, the next step is to
-    become strong enough to survive all the waves on Outskirts. Once you clear all
-    the waves I'll grant you portal privlages to a better raid.
+  description: Now that you've gotten the feel for extracting, the next step is to become strong enough to survive all the waves on Outskirts. Once you clear all the waves I'll grant you portal privlages to a better raid.
   traderReputationReward: 250
   objectives:
   - id: 1
@@ -28,3 +26,4 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 11400000, guid: a084d4e7745af28498dbdbe8ced97dd5, type: 2}
     keepFetchedItems: 0
+    requiredCount: 0

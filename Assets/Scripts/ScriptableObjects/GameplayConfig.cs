@@ -90,16 +90,6 @@ public class GameplayConfig : ScriptableObject {
     public float movementSpeedIncPerLevel;
     public float projectileCountIncPerLevel;
 
-    [Header("Skill Xp")]
-    public float hasteXpPerItemDiscovered = 5f;
-    public float hasteXpPerSlide = 1f;
-    public float intellectXpPerCrit = 3f;
-    public float lifeBloodXpPerDamageTaken = 0.5f;
-    public float lifeBloodXpPerHealing = 0.5f;
-    public float strengthXpPerDamageDealt = 0.1f;
-    public float strengthXpPerKill = 2f;
-    public float strengthXpPerOverweightDistance = 3f; // At fully overweight, scaled down by how overweight
-
     [Header("Soul Drops")]
     public int maxSoulsPerDrop = 5;
     public float soulPickupRadius = 0.6f;

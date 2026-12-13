@@ -25,9 +25,9 @@ public class MapConfirmationPanel : MonoBehaviour {
         mapPreviewImage.texture = map.previewImage;
         
         QueueAllInfoLines();
-        reservedInfoLines.PopLast().Show(difficultyIcon, $"{map.difficultyText} Difficulty");
+        reservedInfoLines.PopLast().Show(difficultyIcon, $"{map.difficultyText} Threat Level");
         reservedInfoLines.PopLast().Show(waveIcon, $"{map.spawning.phasePools.Count} Waves");
-        reservedInfoLines.PopLast().Show(extractionIcon, $"{map.exitPortalsCount} Extraction Portals");
+        reservedInfoLines.PopLast().Show(extractionIcon, $"{map.exitPortalsCount} Extraction Portal{(map.exitPortalsCount == 1 ? "" : "s")}");
         DisplayLootIncrease(map.uncommonLootRarityIncrease, Item.Rarity.Uncommon);
         DisplayLootIncrease(map.rareLootRarityIncrease, Item.Rarity.Rare);
         DisplayLootIncrease(map.epicLootRarityIncrease, Item.Rarity.Epic);
@@ -37,8 +37,8 @@ public class MapConfirmationPanel : MonoBehaviour {
     void DisplayLootIncrease(float lootIncrease, Item.Rarity rarityType) {
         if (lootIncrease <= 0f) return;
         Color rarityColor = Game.config.styles.GetTextColorForRarity(rarityType);
-        string text = $"+{lootIncrease * 100f:0.#}% {rarityType.ToString()} Item Drops";
-        reservedInfoLines.PopLast().Show(lootIcon, Game.ColorText(text, rarityColor));
+        string text = $"+{lootIncrease * 100f:0.#}% {Game.ColorText(rarityType.ToString(), rarityColor)} Item Drops";
+        reservedInfoLines.PopLast().Show(lootIcon, text);
     }
 
     void QueueAllInfoLines() {

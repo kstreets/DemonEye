@@ -26,17 +26,12 @@ public static partial class Game {
         public Vector2 velocity;
     }
 
-    static void DamageEnemy(Enemy enemy, int damage, bool isCriticalStrike, bool useEnemyDamageMultiplier = true, DamageBloodParams? damageBlood = default) {
-        bool poisonBoosted = useEnemyDamageMultiplier && IsPoisonDamageBoosted(enemy);
+    static void DamageEnemy(Enemy enemy, int damage, bool isCriticalStrike, bool useEnemyDamageMultiplier = true, DamageBloodParams? damageBlood = default, bool showPoisonColor = true) {
+        bool poisonBoosted = showPoisonColor && IsPoisonDamageBoosted(enemy); // Projectile hits apply the multiplier before this, so check the enemy, not the flag
         if (useEnemyDamageMultiplier) {
             damage = Mathf.RoundToInt(damage * GetDamageMultiplierOnEnemy(enemy));
         }
-        int damageDealt = Mathf.Clamp(damage, 0, Mathf.Max(enemy.health, 0)); // Overkill doesn't count
         enemy.health -= damage;
-        AddRaidSkillXp(ref curRaid.data.skillXp.strength, damageDealt * config.gameplay.strengthXpPerDamageDealt);
-        if (isCriticalStrike && damageDealt > 0) {
-            AddRaidSkillXp(ref curRaid.data.skillXp.intellect, config.gameplay.intellectXpPerCrit);
-        }
         HitStopEnemy(enemy);
         AddFlashHitEffect(enemy);
         SpawnDamageNumber(EnemyDamageNumberSpawnPos(enemy), damage, isCriticalStrike ? DamageColor.Crit : poisonBoosted ? DamageColor.Poison : DamageColor.Normal);
@@ -314,11 +309,15 @@ public static partial class Game {
             }    
         }
             
+        // Evenly spaced angles with some jitter so multiple drops never land on top of each other
+        float startAngle = Random.Range(0f, 360f);
+        float angleStep = 360f / dropCount;
         for (int i = 0; i < dropCount; i++) {
             Item dropItem = GetItemFromDropPool(dropPools.rockStones);
             Entity rockDropEntity = SpawnItemAsEntity(dropItem, 1, entity.position, Quaternion.identity);
 
-            Vector3 endPos = entity.position + RotationVector(Random.Range(0f, 360f), 0.18f, 0.25f);
+            float angle = startAngle + i * angleStep + Random.Range(-0.2f, 0.2f) * angleStep;
+            Vector3 endPos = entity.position + RotationVector(angle, 0.18f, 0.25f);
             AddBounceEffect(rockDropEntity, endPos, 0.8f);
         }
     }

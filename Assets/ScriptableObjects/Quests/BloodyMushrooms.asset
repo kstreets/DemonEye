@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -1434879377
   title: Mushroom Farming
-  description: If you can't tell I'm a big fan of mushrooms. I'm in need for some
-    blood mushrooms that only grow when the ground is exposed to blood. If you make
-    demons bleed and go back to the same spot later, you'll find some have grown.
+  description: If you can't tell I'm a big fan of mushrooms. I'm in need for some blood mushrooms that only grow when the ground is exposed to blood. If you make demons bleed and go back to the same spot later, you'll find some have grown.
   traderReputationReward: 100
   objectives:
   - id: 1
@@ -28,6 +26,7 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
   - id: 2
     type: 10
     description: 
@@ -37,3 +36,4 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0

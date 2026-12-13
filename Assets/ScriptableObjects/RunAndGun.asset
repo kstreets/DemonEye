@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be8fcd3f2b02a184c999b8d09be226d3, type: 3}
+  m_Name: RunAndGun
+  m_EditorClassIdentifier: 
+  demonEyeUpgrades:
+  - {fileID: 11400000, guid: e1e42a9d7c0cabf4ba49e19cccc03bbe, type: 2}
+  - {fileID: 11400000, guid: 1ffb69b33b4601b498dcd0b64810bc67, type: 2}
+  - {fileID: 11400000, guid: 46bc77161ec1a57499c06e08b0614e7c, type: 2}
+  - {fileID: 11400000, guid: e1a77d7c6733e3c40b3774f28d4b7b94, type: 2}
+  - {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
+  backpack: {fileID: 0}
+  trinket: {fileID: 11400000, guid: c5e8a2f4b7d14c9e8a6f3b2d1e7c9a5f, type: 2}
+  items: []

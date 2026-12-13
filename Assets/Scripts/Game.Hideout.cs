@@ -710,6 +710,61 @@ public static partial class Game {
         forgeMode = ForgeMode.PostForgeOrUpgrade;
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // For trailers, crafts the eye in the forge while the upgrade slots cycle through each testing inventory's upgrades
+    static void UpdateTrailerForgeMontage() {
+        UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
+        if (keyboard == null || !keyboard.f10Key.wasPressedThisFrame) return;
+
+        List<TestingInventory> montage = eyeForgePanel.trailerForgeMontage;
+        ItemInstance eyeSlotItemInstance = inventories.eyeForge.slots[0].itemInstance;
+        if (!OnEyeForgeTab || !ForgeIsOnCrafting || PlayingForgeAnimation || montage.Count == 0) return;
+        if (eyeSlotItemInstance == null || eyeSlotItemInstance.isDemonEye) return;
+
+        SetForgeUpgradesFromTestingInventory(montage[0], punch: false);
+        forgeMode = ForgeMode.Forging; // The forge state only catches up next frame
+        OnForgeButtonPressed();
+
+        // Swaps spread across the pentagram fill, which takes 5.5s
+        const float firstSwapTime = 1f;
+        const float lastSwapTime = 3.5f;
+        float swapInterval = (lastSwapTime - firstSwapTime) / Mathf.Max(montage.Count - 2, 1);
+        for (int i = 1; i < montage.Count; i++) {
+            Tween.Delay(montage[i], firstSwapTime + (i - 1) * swapInterval, static testingInventory => SetForgeUpgradesFromTestingInventory(testingInventory, punch: true));
+        }
+    }
+
+    // Only swaps the items, so the forge animation tweens on the slots keep running
+    static void SetForgeUpgradesFromTestingInventory(TestingInventory testingInventory, bool punch) {
+        using var _ = ListPool<int>.Get(out var uuids);
+        InventorySlot[] slots = inventories.eyeForge.slots;
+        for (int i = 1; i < slots.Length; i++) {
+            UuidScriptableObject upgrade = testingInventory.demonEyeUpgrades[i - 1];
+            InventorySlot slot = slots[i];
+            slot.itemInstance = upgrade != null ? new(upgrade) : null;
+            if (slot.itemInstance == null) {
+                slot.ui.ClearItem();
+                continue;
+            }
+            
+            slot.ui.SetItem(slot.itemInstance);
+            uuids.Add(slot.itemInstance.itemOrInstanceUuid);
+            if (punch) {
+                Tween.PunchScale(slot.ui.rectTransform, Vector3.one * 0.15f, 0.2f);
+            }
+        }
+
+        // The details panel stops updating while the forge animation plays, so it's set here without the slide animations
+        if (ShowingPlayerPanel) { // Just the eye in the forge shows the player panel instead
+            ToggleHideoutPanels(eyeForgeDetailsPanel.panel, eyeForgePanel.panel, stashPanel.panel);
+        }
+        Color countColor = uuids.Count == Config.demonEyeCoreUpgradeCount ? config.styles.increaseDescColor : config.styles.decreaseDescColor;
+        eyeForgeDetailsPanel.panelHeaderText.text = $"Previewing Upgrades {ColorText(uuids.Count.ToString(), countColor)}/{Config.demonEyeCoreUpgradeCount}";
+        eyeForgeDetailsPanel.upgradeHeader.SetActive(false);
+        eyeForgeDetailsPanel.demonEyeDesc.UpdateDisplay(EyeUpgradeSetFromIds(uuids), showCountsAsIncrease: false, animateChanges: false);
+    }
+#endif
+
     static Sequence eyeForgeSequence;
     static bool PlayingForgeAnimation => eyeForgeSequence.isAlive || eyeForgePanel.forgeButton.beingKeptPressed;
 
@@ -1061,6 +1116,52 @@ public static partial class Game {
         );
     }
 
+    static void OnSkillLevelUpButtonPressed(SkillLevelUpRow skillRow, SkillUpgradePath upgradePath, int playerStatLevel) {
+        UpgradeStatResult result = CanUpgradeSkill(upgradePath, playerStatLevel);
+        if (result == UpgradeStatResult.CantAfford || result == UpgradeStatResult.AtMaxLevel) return;
+        
+        thisFrame.flags |= FrameFlags.SkillUpgraded;
+        player.state.bankedSouls -= upgradePath.soulsNeededPerLevel[playerStatLevel];
+        
+        skillRow.levelUpButton.KeepPressed();
+        string restoreText = skillRow.levelUpButton.text.text;
+        skillRow.levelUpButton.text.text = "Leveling...";
+        
+        const float burnAnimationTime = 1.5f;
+        skillRow.Burn(burnAnimationTime, curves.skillBurn, curves.skillBurnEmbers);
+        PlayAudioClip(audio.burnClip);
+        
+        const float delayBeforeUpgradeHappens = burnAnimationTime * 0.23f;
+        Tween.Delay(delayBeforeUpgradeHappens, () => 
+        {
+            if (upgradePath == skillUpgradePaths.haste) {
+                player.state.hasteSkillLevel++;
+            }
+            else if (upgradePath == skillUpgradePaths.intellect) {
+                player.state.intellectSkillLevel++;
+            }
+            else if (upgradePath == skillUpgradePaths.lifeBlood) {
+                int prevFullPlayerHealth = FullPlayerHealth();
+                player.state.lifeBloodSkillLevel++;
+                int newFullPlayerHealth = FullPlayerHealth();
+                player.health += newFullPlayerHealth - prevFullPlayerHealth;
+            }
+            else if (upgradePath == skillUpgradePaths.strength) {
+                player.state.strengthSkillLevel++;
+            }
+        
+            SaveGameState();
+            RefreshSkillsPanel();
+        });
+        
+        const float delayBetweenRapidUpgrades = burnAnimationTime * 0.65f;
+        Tween.Delay(delayBetweenRapidUpgrades, () => 
+        {
+            skillRow.levelUpButton.StopKeepPressed();
+            skillRow.levelUpButton.text.text = restoreText;
+        });
+    }
+
     static void RefreshSkillsPanel() {
         PlayerStatsPanel pStats = skillsPanel.playerStatsPanel;
         SkillsPanel skills = skillsPanel.panel;
@@ -1077,15 +1178,34 @@ public static partial class Game {
         pStats.movementSpeedRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.MovementSpeedPercentage));
         pStats.projectileCountRow.statValueText.text = DisplayNumberNoColor(GetPlayerStat(PlayerStat.ProjectileCount));
         
-        RefreshSkillRow(skills.hasteSkillRow, skillUpgradePaths.haste, player.state.hasteSkillLevel, player.state.hasteSkillXp);
-        RefreshSkillRow(skills.intellectSkillRow, skillUpgradePaths.intellect, player.state.intellectSkillLevel, player.state.intellectSkillXp);
-        RefreshSkillRow(skills.lifeBloodSkillRow, skillUpgradePaths.lifeBlood, player.state.lifeBloodSkillLevel, player.state.lifeBloodSkillXp);
-        RefreshSkillRow(skills.strengthSkillRow, skillUpgradePaths.strength, player.state.strengthSkillLevel, player.state.strengthSkillXp);
+        RefreshSkillRow(skills.hasteSkillRow, skillUpgradePaths.haste, player.state.hasteSkillLevel);
+        RefreshSkillRow(skills.intellectSkillRow, skillUpgradePaths.intellect, player.state.intellectSkillLevel);
+        RefreshSkillRow(skills.lifeBloodSkillRow, skillUpgradePaths.lifeBlood, player.state.lifeBloodSkillLevel);
+        RefreshSkillRow(skills.strengthSkillRow, skillUpgradePaths.strength, player.state.strengthSkillLevel);
     }
 
-    static void RefreshSkillRow(SkillLevelUpRow row, SkillUpgradePath path, int level, int xp) {
-        int xpNeeded = path.xpNeededPerLevel.IndexInRange(level) ? path.xpNeededPerLevel[level] : 0;
-        row.Refresh(level, path.MaxLevel, xp, xpNeeded);
+    static void RefreshSkillRow(SkillLevelUpRow skillLevelRow, SkillUpgradePath upgradePath, int playerStatLevel) {
+        UpgradeStatResult result = CanUpgradeSkill(upgradePath, playerStatLevel);
+        if (result == UpgradeStatResult.AtMaxLevel) {
+            skillLevelRow.RefreshAtMaxLevel(upgradePath.MaxLevel);
+            return;
+        }
+
+        int soulsRequired = upgradePath.soulsNeededPerLevel[playerStatLevel];
+        bool enableButton = result == UpgradeStatResult.Affordable;
+        skillLevelRow.Refresh(playerStatLevel, upgradePath.MaxLevel, soulsRequired, enableButton);
+    }
+
+    enum UpgradeStatResult { CantAfford, Affordable, AtMaxLevel }
+
+    static UpgradeStatResult CanUpgradeSkill(SkillUpgradePath upgradePath, int playerSkillLevel) {
+        if (!upgradePath.soulsNeededPerLevel.IndexInRange(playerSkillLevel)) {
+            return UpgradeStatResult.AtMaxLevel;
+        }
+        if (player.state.bankedSouls >= upgradePath.soulsNeededPerLevel[playerSkillLevel]) {
+            return UpgradeStatResult.Affordable;    
+        }
+        return UpgradeStatResult.CantAfford;
     }
     
     public static string[] traderGreetings = new[] {

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be8fcd3f2b02a184c999b8d09be226d3, type: 3}
+  m_Name: SoulInventory
+  m_EditorClassIdentifier: 
+  demonEyeUpgrades:
+  - {fileID: 11400000, guid: 904779801fb43c244922f9a62af19ba6, type: 2}
+  - {fileID: 11400000, guid: 88609fe4c2f95d148be3247d72995531, type: 2}
+  - {fileID: 11400000, guid: 46bc77161ec1a57499c06e08b0614e7c, type: 2}
+  - {fileID: 11400000, guid: 79df0072d2c02034d80ce34423f2a809, type: 2}
+  - {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
+  backpack: {fileID: 0}
+  trinket: {fileID: 11400000, guid: c5e8a2f4b7d14c9e8a6f3b2d1e7c9a5f, type: 2}
+  items: []
