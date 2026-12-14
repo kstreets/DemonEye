@@ -13,27 +13,27 @@ MonoBehaviour:
   m_Name: OutskirtWaves
   m_EditorClassIdentifier: 
   timeBeforeFirstPhase: 10
-  enemySeparationMultiplier: 1.25
-  maxAccrueTime: 20
-  accrueTimePerEnemy: 0.3
-  maxTimeFromActions: 8
+  enemySeparationMultiplier: 1
+  maxAccrueTime: 25
+  accrueTimePerEnemy: 0.065
+  maxTimeFromActions: 12
   minTimeBetweenRangedAttacks: 1.5
   maxTimeBetweenRangedAttacks: 2.5
   rings:
   - maxCount: 8
     speedMultiplier: 1
   - maxCount: 10
-    speedMultiplier: 0.88
-  - maxCount: 15
-    speedMultiplier: 0.77
+    speedMultiplier: 0.92
+  - maxCount: 20
+    speedMultiplier: 0.85
   - maxCount: 0
-    speedMultiplier: 0.69
+    speedMultiplier: 0.75
   phasePools:
   - name: Wave 1
     musicIntensity: 0
     maxDuration: 30
     spawnDuration: 10
-    startNextPhaseEarlyDelay: 10
+    startNextPhaseEarlyDelay: 12
     spawnCellRange: {x: 13, y: 17}
     reteleportCount: 2
     reteleportInterval: 1
@@ -69,9 +69,9 @@ MonoBehaviour:
   - name: Wave 2
     musicIntensity: 0
     maxDuration: 30
-    spawnDuration: 10
-    startNextPhaseEarlyDelay: 10
-    spawnCellRange: {x: 8, y: 10}
+    spawnDuration: 12
+    startNextPhaseEarlyDelay: 12
+    spawnCellRange: {x: 13, y: 18}
     reteleportCount: 2
     reteleportInterval: 1
     spawnRateCurve:
@@ -108,7 +108,7 @@ MonoBehaviour:
     maxDuration: 30
     spawnDuration: 15
     startNextPhaseEarlyDelay: 10
-    spawnCellRange: {x: 11, y: 17}
+    spawnCellRange: {x: 13, y: 21}
     reteleportCount: 2
     reteleportInterval: 1
     spawnRateCurve:
@@ -144,12 +144,14 @@ MonoBehaviour:
       enemyBatches:
       - enemyCount: 20
         enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
+      - enemyCount: 15
+        enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
   - name: Wave 4
     musicIntensity: 1
     maxDuration: 35
     spawnDuration: 20
     startNextPhaseEarlyDelay: 10
-    spawnCellRange: {x: 14, y: 26}
+    spawnCellRange: {x: 14, y: 22}
     reteleportCount: 2
     reteleportInterval: 1.5
     spawnRateCurve:
@@ -186,11 +188,11 @@ MonoBehaviour:
   - name: Wave 5
     musicIntensity: 2
     maxDuration: 32
-    spawnDuration: 20
+    spawnDuration: 25
     startNextPhaseEarlyDelay: 10
-    spawnCellRange: {x: 14, y: 25}
-    reteleportCount: 3
-    reteleportInterval: 1.5
+    spawnCellRange: {x: 16, y: 22}
+    reteleportCount: 8
+    reteleportInterval: 0.7
     spawnRateCurve:
       serializedVersion: 2
       m_Curve:
@@ -218,24 +220,18 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 60
+      - enemyCount: 50
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 40
+      - enemyCount: 50
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-    - name: Variant 1
-      enemyBatches:
-      - enemyCount: 20
-        enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 22
-        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
   - name: Wave 6
     musicIntensity: 2
-    maxDuration: 22
-    spawnDuration: 22
-    startNextPhaseEarlyDelay: 10
-    spawnCellRange: {x: 15, y: 26}
-    reteleportCount: 3
-    reteleportInterval: 1.5
+    maxDuration: 25
+    spawnDuration: 25
+    startNextPhaseEarlyDelay: 0
+    spawnCellRange: {x: 16, y: 22}
+    reteleportCount: 8
+    reteleportInterval: 0.8
     spawnRateCurve:
       serializedVersion: 2
       m_Curve:
@@ -263,16 +259,12 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 85
+      - enemyCount: 100
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 60
+      - enemyCount: 70
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-    - name: Variant 1
-      enemyBatches:
-      - enemyCount: 30
-        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
       - enemyCount: 25
-        enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
+        enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
   swarm:
     chance: 0
     waveRange: {x: 1, y: 1}

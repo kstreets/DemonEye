@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: LavaWaterSettings
   m_EditorClassIdentifier: Assembly-CSharp::MapWaterSettings
   waveSpeed: 4
-  waveStride: 23.25
+  waveStride: 2.42
   waveHeight: 1.13
-  secondWaveSpeed: 1.22
-  secondWaveStride: 64
-  secondWaveHeight: -0.53
+  secondWaveSpeed: 5
+  secondWaveStride: 5.26
+  secondWaveHeight: 1.6
   noiseSpeed: 0
   noiseScale: 0
   noiseHeight: 0

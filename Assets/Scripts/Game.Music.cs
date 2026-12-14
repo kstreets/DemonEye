@@ -36,25 +36,22 @@ public static partial class Game {
         }
         
         bool inBetweenWaves = spawnManager.FinishedSpawningThisWave && entities.enemies.Count <= 0;
-        
-        int loopsDone = 0;
-        if (PlayingMusic && !MusicIsTransitioning && !FadingMusicOut) {
-            loopsDone = Mathf.FloorToInt((Time.time - music.timeCurSongStarted) / music.source.clip.length); 
-        }
-        
-        bool shouldFadeOutTrack = loopsDone >= 2 && inBetweenWaves; 
-        if (shouldFadeOutTrack && !MusicIsTransitioning && !FadingMusicOut) {
-            music.lastGameplaySong = music.source.clip;
-            StopMusic(MusicOption.Smooth);
-        }
-        
         MusicIntensity intensity = CurWaveMusicIntensity;
         bool waveStarted = spawnManager.waveStartedThisFrame;
-        
-        bool forceSwitch = loopsDone >= 2;
-        if (forceSwitch && PlayingMusic && !MusicIsTransitioning && !FadingMusicOut) {
+
+        // A song plays twice, then slowly fades out, timed to finish as its second play ends instead of fading over it restarting
+        const int playsPerSong = 2;
+        float songFadeOutDuration = GetMusicFadeSpeed(MusicOption.Smooth);
+        bool songIsEnding = PlayingMusic && !MusicIsTransitioning && !FadingMusicOut &&
+            Time.time >= music.timeCurSongStarted + playsPerSong * music.source.clip.length - songFadeOutDuration;
+        if (songIsEnding) {
             music.lastGameplaySong = music.source.clip;
-            TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Medium);
+            if (inBetweenWaves) {
+                StopMusic(MusicOption.Smooth);
+            }
+            else {
+                TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Medium, fadeOutOption: MusicOption.Smooth);
+            }
         }
 
         // Here we check to see if we need a new intensity song, and we do different things depending on what state the music is in
@@ -73,7 +70,7 @@ public static partial class Game {
             }
             else if (PlayingMusic && !FadingMusicOut && !SongHasIntensity(music.source.clip, intensity)) {
                 music.lastGameplaySong = music.source.clip;
-                TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Medium);
+                TransitionToSong(PickGameplaySong(intensity, exclude: music.lastGameplaySong), MusicOption.Medium, fadeOutOption: MusicOption.Medium);
             }
         }
 
@@ -223,15 +220,15 @@ public static partial class Game {
         public Tween tween;
     }
 
-    static void TransitionToSong(AudioClip song, MusicOption option) {
+    static void TransitionToSong(AudioClip song, MusicOption option, MusicOption fadeOutOption = MusicOption.Fast) {
         if (MusicIsTransitioning) return;
-        
+
         if (!PlayingMusic) {
             PlayMusic(song, option);
             return;
         }
-        
-        float fadeoutDuration = GetMusicFadeSpeed(MusicOption.Fast);
+
+        float fadeoutDuration = GetMusicFadeSpeed(fadeOutOption);
         FadeOutMusic(fadeoutDuration);
         
         music.songTransition.song = song;

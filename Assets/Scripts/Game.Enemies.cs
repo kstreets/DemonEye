@@ -46,6 +46,9 @@ public static partial class Game {
         public List<AttackSpawnPoint> attackSpawnPoints;
         
         public float flowFieldAcc;
+        public float lane; // -1 to 1, which side of its path this enemy walks
+        public bool hasStraightPathToPlayer;
+        public float nextStraightPathCheckTime;
         public float lastTeleportTime;
         public float curDistFromPlayer;
         public int ring;
@@ -128,6 +131,9 @@ public static partial class Game {
         enemy.separationVel = Vector2.zero;
         
         enemy.flowFieldAcc = Random.Range(2.5f, 3.5f);
+        enemy.lane = Random.Range(-1f, 1f);
+        enemy.hasStraightPathToPlayer = false;
+        enemy.nextStraightPathCheckTime = Time.time + Random.Range(0f, straightPathCheckInterval); // Spread the checks across frames
         enemy.rigidbody.mass = data.defaultMass;
         enemy.rigidbody.simulated = true; // Turned off by the boss death cutscene
         enemy.collider.enabled = true;
@@ -1231,6 +1237,19 @@ public static partial class Game {
         }
     }
 
+    const float straightPathCheckInterval = 0.25f;
+
+    // Bends the direction to the enemy's lane side, less the closer it is to the player, and not at all when that would walk into a wall
+    static Vector3 ApplyEnemyLane(Enemy enemy, CoolerGrid grid, Vector3 dir) {
+        GameplayConfig gameplay = config.gameplay;
+        float strength = Mathf.Clamp01(enemy.curDistFromPlayer / gameplay.laneFullStrengthDistance);
+        Vector3 bentDir = Quaternion.AngleAxis(enemy.lane * gameplay.laneMaxAngle * strength, Vector3.forward) * dir;
+        if (!grid.IsWalkable((Vector2)enemy.position + (Vector2)bentDir * gameplay.laneWallCheckDistance)) {
+            return dir;
+        }
+        return bentDir;
+    }
+
     static void MoveEnemy(Enemy enemy, bool canMove) {
         float speed = enemy.data.speed * EnemyRingSpeedMultiplier(enemy);
         
@@ -1269,14 +1288,18 @@ public static partial class Game {
             CoolerGrid grid = curRaid.mapInstance.grid;
             targetDir = grid.GetFlowFieldDirection(enemy.position);
 
-            // Since flow field is using predicted player position, close enemies might move away from the player.
-            // If thats the case then we just make them move directly to the player, unless a rock or something is in the way
-            Vector2 dirToPlayer = (player.position - enemy.position).normalized;
-            if (Vector2.Dot(targetDir, dirToPlayer) < 0f) {
-                bool straightPathIsBlocked = grid.LineCast(enemy.position, player.position, enemy.worldCollider.radius);
-                if (!straightPathIsBlocked) {
-                    targetDir = dirToPlayer;
-                }
+            // The flow field heads for the predicted player position and bends around obstacles.
+            // With nothing in the way, enemies go straight for the player instead
+            if (Time.time >= enemy.nextStraightPathCheckTime) {
+                enemy.nextStraightPathCheckTime = Time.time + straightPathCheckInterval;
+                enemy.hasStraightPathToPlayer = !grid.LineCast(enemy.position, player.position, enemy.worldCollider.radius);
+            }
+            if (enemy.hasStraightPathToPlayer) {
+                targetDir = (player.position - enemy.position).normalized;
+            }
+
+            if (targetDir != Vector3.zero) {
+                targetDir = ApplyEnemyLane(enemy, grid, targetDir);
             }
         }
         
