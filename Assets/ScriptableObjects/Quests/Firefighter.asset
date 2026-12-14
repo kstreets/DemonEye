@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -298922143
   title: Firefighter
-  description: There's a sorcerer at the end of the Outlands setting everything on fire, and it's terrible for business. Somebody has to put it out, and I'm certainly not doing it.
+  description: There's a sorcerer at the end of The Outlands setting everything on fire, and it's terrible for business. Somebody has to put it out, and I'm certainly not doing it.
   traderReputationReward: 250
   objectives:
   - id: 1

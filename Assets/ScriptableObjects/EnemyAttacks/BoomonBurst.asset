@@ -29,7 +29,7 @@ MonoBehaviour:
   projectileSpeed: 0.7
   projectileLifetime: 2
   leadTarget: 0
-  usesRangedAttackManager: 0
+  usesRangedAttackManager: 1
   rangedPriority: 1
   ringProjectileCount: 6
   ringAngleJitter: 0.15

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -615806876
   title: Soul Stocks
-  description: Get some extra souls so you can start investing in different skills. Head into the Outlands and stock up. Whatever you extract with goes straight to your soul bank. You can trust the bank, I'm the district manager.
+  description: Get some extra souls so you can start investing in different skills. Head into The Outlands and stock up. Whatever you extract with goes straight to your soul bank. You can trust the bank, I'm the district manager.
   traderReputationReward: 250
   objectives:
   - id: 1

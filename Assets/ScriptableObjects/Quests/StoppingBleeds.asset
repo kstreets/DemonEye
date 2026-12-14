@@ -14,12 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: 389751253
   title: Stopping Bleeds
-  description: 'Sometimes you really get hit hard and start to bleed. Not to worry
-    though, you won''t bleed out, but you''ll keep taking damage if you don''t stop
-    it.
-
-    Just whip out a bandage when this happens, you''ll be fine, unless you
-    forget to bring them. Then you might die.'
+  description: Sometimes you really get hit hard and start to bleed. Not to worry though, you won't bleed out, but you'll keep taking damage if you don't stop it, but thats what a bandage is for.
   traderReputationReward: 100
   objectives:
   - id: 1
@@ -31,3 +26,4 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0

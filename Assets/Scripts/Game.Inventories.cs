@@ -177,8 +177,7 @@ public static partial class Game {
     static void InitInventoryItems(List<ItemInstance> itemInstances, Inventory inventory) {
         if (itemInstances == null) return;
 
-        bool resizable = inventory == inventories.player || inventory == inventories.trader;
-        if (resizable && itemInstances.Count != inventory.slots.Length) {
+        if (inventory == inventories.player && itemInstances.Count != inventory.slots.Length) {
             ChangeInventorySize(inventory, itemInstances.Count);
         }
         

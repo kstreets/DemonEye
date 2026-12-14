@@ -1913,16 +1913,20 @@ public static partial class Game {
         List<Vector2> enemyPositions = GatherEnemyPositions();
 
         while (spawnEvents.IndexInRange(spawnTimeIndex) && spawnEvents[spawnTimeIndex].time <= time) {
-            Vector2 randomSpawnPos = curRaid.mapInstance.grid.GetSpawnPosition(player.position, spawnCellRange.x, spawnCellRange.y, false, enemyPositions);
-            enemyPositions.Add(randomSpawnPos);
-
-            EnemyData enemyToSpawn = spawnEvents[spawnTimeIndex].enemy;
-            Enemy enemy = SpawnEntity<Enemy>(enemyToSpawn.enemyPrefab, randomSpawnPos, Quaternion.identity, data: enemyToSpawn);
+            Enemy enemy = SpawnEnemyAroundPlayer(spawnEvents[spawnTimeIndex].enemy, spawnCellRange, enemyPositions);
             enemy.isBossTrash = isBossTrash;
-
-            TeleportEnemy(enemy, randomSpawnPos, TeleportType.Spawn);
             spawnTimeIndex++;
         }
+    }
+
+    // Teleports in at a free spot within the cell range of the player
+    static Enemy SpawnEnemyAroundPlayer(EnemyData enemyData, Vector2Int spawnCellRange, List<Vector2> enemyPositions) {
+        Vector2 randomSpawnPos = curRaid.mapInstance.grid.GetSpawnPosition(player.position, spawnCellRange.x, spawnCellRange.y, false, enemyPositions);
+        enemyPositions.Add(randomSpawnPos);
+
+        Enemy enemy = SpawnEntity<Enemy>(enemyData.enemyPrefab, randomSpawnPos, Quaternion.identity, data: enemyData);
+        TeleportEnemy(enemy, randomSpawnPos, TeleportType.Spawn);
+        return enemy;
     }
 
     static readonly List<Vector2> _gatheredEnemyPositions = new();

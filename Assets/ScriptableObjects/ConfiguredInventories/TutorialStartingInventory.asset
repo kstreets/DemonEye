@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb58136b5f76e47408d402428fad0ee1, type: 3}
   m_Name: TutorialStartingInventory
   m_EditorClassIdentifier: Assembly-CSharp::StartingItemsConfig
+  coinCurrency: 0
   itemsWithCounts:
   - item: {fileID: 11400000, guid: 813a59de02795ad40bfd5fccf7ddc415, type: 2}
     count: 1
@@ -20,6 +21,8 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 879589b7002a56d4791affd28d5fb199, type: 2}
     count: 1
   - item: {fileID: 11400000, guid: 5208da11a0273eb40938911e8a5feefc, type: 2}
-    count: 2
+    count: 1
   - item: {fileID: 11400000, guid: 0af55a7cffbed454b8ceb17698dda847, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: 3505426df7dc8164caf246c28362eb53, type: 2}
     count: 1

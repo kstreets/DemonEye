@@ -29,6 +29,8 @@ public class GameData {
         public DemonEyeLevels demonEyeLevels;
         public UpgradePath eyeForgeUpgradePath;
         public MapData tutorialSlaughterMap;
+        public string tutorialIntroScene; // Loads with the slaughter map, the tutorial raid starts here
+        public List<RaidSpawnPattern.EnemyBatch> tutorialIntroPortalEnemies; // Teleport in when the intro portal is summoned
         public List<MapData> maps;
         public const int demonEyeCoreUpgradeCount = 5;
     }
@@ -178,6 +180,7 @@ public class GameData {
         public RectTransform mainCanvasRectTransform;
         public CanvasScaler mainCanvasScaler;
         public InputPrompt interactionPrompt;
+        public InputPrompt tutorialTooltipPopup;
         public RawImage controllerCrosshair;
         public Minimap minimap;
         public ItemDescPopup itemDescPopupInv;
@@ -276,6 +279,11 @@ public class GameData {
         public GameObject hideoutNotifier;
         public ButtonFeel playButton;
         public ButtonFeel hideoutButton;
+        public GameObject hideoutLockIcon; // Shown while the tutorial keeps the hideout locked
+        public Image hideoutBurnEffectImage;
+        public Image hideoutScortchedImage;
+        public BurnEdgeEmberSpawner hideoutEmberSpawner;
+        [NonSerialized] public UIBurnEffect hideoutBurnEffect;
         public ButtonFeel settingsButton;
         public ButtonFeel exitButton;
         public Button discordButton; // Plain button, the ButtonFeel press and hover effects don't suit a text link
@@ -453,6 +461,7 @@ public class GameData {
         public DynamicClip bossEnterRumbleClip;
         public DynamicClip bossKillDropClip;
         public DynamicClip bossSpawnClip;
+        public DynamicClip tutorialCountdownStingerClip;
 
         public Dictionary<EntityId, List<DynamicClipRecord>> records = new(50);
         public Dictionary<AudioSource, int> generationLookup = new();
@@ -750,6 +759,7 @@ public class GameData {
         public MapData map;
         public MapInstance mapInstance; // Swapped to the boss map instance once the player teleports there
         public MapInstance bossMapInstance;
+        public MapInstance tutorialSlaughterMapInstance; // The tutorial raid starts on its intro map, this waits behind the intro portal
         public MapLoadingState mapLoadingState;
         public bool skipToBossFight; // For testing, set before the raid loads
 
@@ -768,6 +778,7 @@ public class GameData {
             public InteractionData interactions;
             public TrinketData trinkets;
             public RaidCutsceneData raidCutscene;
+            public TutorialTooltipData tutorialTooltips;
             public Limiter reteleportLimitter;
             public Limiter enemyRingLimiter;
             public int souls;
@@ -854,6 +865,7 @@ public class GameData {
         public State equipingDemonEyeState;
         public State waitingToEnterSlaughterMap;
         
+        public State inIntroMap;
         public State inSlaughterMap;
         public State diedInSlaughterMap;
         public State firstTraderMeeting;

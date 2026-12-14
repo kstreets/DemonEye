@@ -13,16 +13,23 @@ MonoBehaviour:
   m_Name: MeatbalmonSwipe
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
   kind: 0
-  range: 0.21
+  range: 0.17
   cooldown: 0
   requireFacingPlayer: 1
-  faceTargetOnStart: 0
+  startClip: {fileID: 0}
+  snapFaceTargetOnStart: 0
   trackTargetUntilRelease: 0
   damage: 20
+  releaseClip: {fileID: 11400000, guid: 3388fcd103b4f3044aceb34770208a9f, type: 2}
+  diesOnRelease: 0
   bleedChance: 0.15
   damageFrameEffect: 0
+  projectilePattern: 0
   projectilePrefab: {fileID: 0}
   projectileSpeed: 0
   projectileLifetime: 0
   leadTarget: 1
+  usesRangedAttackManager: 1
   rangedPriority: 1
+  ringProjectileCount: 8
+  ringAngleJitter: 0

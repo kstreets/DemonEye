@@ -129,6 +129,8 @@ public static partial class Game {
                 LoadMapAsync(config.tutorialSlaughterMap);
                 return;
             }
+            // After the tutorial raid the trader sends you to the hideout first
+            if (InTutorialBeforeFirstHideoutVisit) return;
             State destination = InTutorialFirstForge ? states.hideout : states.mapSelection;
             states.gameStateMachine.SetStateIfNotCurrent(destination);
         });

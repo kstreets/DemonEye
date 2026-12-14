@@ -157,7 +157,7 @@ public static partial class Game {
         // Game Settings
         {
             settings.autoShoot.Init(2, loadedSettings?.autoShootIndex)
-            .OnDefault(() => 1)
+            .OnDefault(() => 0)
             .OnChange(i => {
                 settings.autoShoot.Display(i == 0 ? "Off" : "On");
                 settings.curSettingsState.autoShootIndex = i;

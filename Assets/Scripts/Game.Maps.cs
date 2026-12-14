@@ -54,18 +54,23 @@ public static partial class Game {
         // Loaded with the raid map so teleporting to the boss doesn't hitch
         BossFight bossFight = mapData.bossFight;
         AsyncOperation bossLoadOperation = bossFight ? SceneManager.LoadSceneAsync(bossFight.sceneReference, LoadSceneMode.Additive) : null;
+        
+        bool withIntroMap = mapData == config.tutorialSlaughterMap;
+        AsyncOperation introLoadOperation = withIntroMap ? SceneManager.LoadSceneAsync(config.tutorialIntroScene, LoadSceneMode.Additive) : null;
 
         curRaid.mapLoadingState = MapLoadingState.Loading;
         runner.StartCoroutine(WaitForSceneToLoad());
 
         IEnumerator WaitForSceneToLoad() {
-            while (!loadOperation.isDone || (bossLoadOperation != null && !bossLoadOperation.isDone)) {
+            while (!loadOperation.isDone || (bossLoadOperation != null && !bossLoadOperation.isDone) || (introLoadOperation != null && !introLoadOperation.isDone)) {
                 yield return null;
             }
             
             curRaid.mapLoadingState = MapLoadingState.Loaded;
             curRaid.map = mapData;
-            curRaid.mapInstance = FindMapInstance(mapData.sceneReference);
+            MapInstance mapInstance = FindMapInstance(mapData.sceneReference);
+            curRaid.tutorialSlaughterMapInstance = withIntroMap ? mapInstance : null;
+            curRaid.mapInstance = withIntroMap ? FindMapInstance(config.tutorialIntroScene) : mapInstance;
             curRaid.bossMapInstance = bossFight ? FindMapInstance(bossFight.sceneReference) : null;
             
             WaterFeature.waterSettings = curRaid.map.waterSettings;
@@ -117,15 +122,17 @@ public static partial class Game {
         
         BossFight bossFight = curRaid.map.bossFight;
         AsyncOperation bossUnloadOperation = bossFight ? SceneManager.UnloadSceneAsync(bossFight.sceneReference) : null;
+        AsyncOperation introUnloadOperation = curRaid.tutorialSlaughterMapInstance ? SceneManager.UnloadSceneAsync(config.tutorialIntroScene) : null;
 
         curRaid.mapLoadingState = MapLoadingState.Unloading;
         curRaid.map = null;
         curRaid.bossMapInstance = null;
+        curRaid.tutorialSlaughterMapInstance = null;
         
         runner.StartCoroutine(WaitForSceneToLoad());
 
         IEnumerator WaitForSceneToLoad() {
-            while (!unloadOperation.isDone || (bossUnloadOperation != null && !bossUnloadOperation.isDone)) {
+            while (!unloadOperation.isDone || (bossUnloadOperation != null && !bossUnloadOperation.isDone) || (introUnloadOperation != null && !introUnloadOperation.isDone)) {
                 yield return null;
             }
             curRaid.mapLoadingState = MapLoadingState.Unloaded;
@@ -260,6 +267,7 @@ public static partial class Game {
     }
 
     static Portal GetExitPortalFromTransform(Transform trans) {
+        if (OnTutorialIntroMap) return trans.GetComponent<Portal>(); // The intro map's only portal
         foreach (Portal portal in curRaid.activeExitPortals) {
             if (portal.transform == trans) {
                 return portal;

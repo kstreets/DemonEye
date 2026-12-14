@@ -12,6 +12,7 @@ using Object = UnityEngine.Object;
 public class GameAction {
     
     public readonly string name;
+    public readonly string steamName;
     public readonly InputAction unityInputAction;
     public readonly bool isAnalog;
 
@@ -42,8 +43,9 @@ public class GameAction {
     readonly EInputActionOrigin[] steamOrigins = new EInputActionOrigin[Constants.STEAM_INPUT_MAX_ORIGINS];
     int steamOriginCount;
 
-    public GameAction(string name) {
+    public GameAction(string name, string steamName) {
         this.name = name;
+        this.steamName = steamName ?? name;
         label = MakeLabel(name);
         unityInputAction = InputSystem.actions.FindAction(name, throwIfNotFound: true);
         isAnalog = unityInputAction.expectedControlType == "Vector2";
@@ -144,10 +146,10 @@ public class GameAction {
     
     public void BindSteamActionHandle() {
         if (isAnalog) {
-            steamAnalogHandle = SteamInput.GetAnalogActionHandle(name); 
+            steamAnalogHandle = SteamInput.GetAnalogActionHandle(steamName);
             return;
         }
-        steamDigitalHandle = SteamInput.GetDigitalActionHandle(name);
+        steamDigitalHandle = SteamInput.GetDigitalActionHandle(steamName);
     }
     
     public void UpdateUnityInputGlyphs(InputGlyphSheet keyboardMouseSheet, InputGlyphSheet curGamepadSheet) {

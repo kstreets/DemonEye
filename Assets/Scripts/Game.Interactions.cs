@@ -85,10 +85,15 @@ public static partial class Game {
                 int portalSoulsPrice = curRaid.map.exitPortalSoulPrice;
                 EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Summon Portal", portalSoulsPrice);
                 if (inputs.interact.IsPressed() && curRaid.data.souls >= portalSoulsPrice) {
-                    portal.StartOpenCloseSequence(config.gameplay.portalPostSummonDelay, config.gameplay.portalActiveDuration, player.position);
+                    // The intro portal can't be summoned again, so it stays open or the tutorial would be stuck
+                    float activeDuration = OnTutorialIntroMap ? 10000f : config.gameplay.portalActiveDuration;
+                    portal.StartOpenCloseSequence(config.gameplay.portalPostSummonDelay, activeDuration, player.position);
                     SpawnEntityOneShot(entityPools.altarSoulSwirl, portal.crystalSpriteRenderer.bounds.center, Quaternion.identity);
                     PlayAudioClip(audio.altarSoulsClip, portal.crystalTrans.position);
                     curRaid.data.souls -= portalSoulsPrice;
+                    if (OnTutorialIntroMap) {
+                        SpawnTutorialIntroPortalEnemies();
+                    }
                 }
             }
             
@@ -96,7 +101,13 @@ public static partial class Game {
                 EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Use Portal");
                 if (inputs.interact.WasPressedThisFrame()) {
                     portal.OnPlayerTook();
-                    sequences.bossTeleportSequence.Stop();
+                    if (OnTutorialIntroMap) {
+                        if (!sequences.mapTeleportSequence.isAlive) { 
+                            AnimateTutorialSlaughterMapTeleportSequence();
+                        }
+                        return;
+                    }
+                    sequences.mapTeleportSequence.Stop();
                     bool winExit = curRaid.state == RaidState.PostFinalWave && !BossFightPending;
                     states.gameStateMachine.SetStateIfNotCurrent(winExit ? states.winExit : states.earlyExit);
                     thisFrame.flags |= winExit ? GameData.FrameFlags.ExitTaken : GameData.FrameFlags.EarlyExitTaken;
@@ -112,7 +123,7 @@ public static partial class Game {
                 Shadow shadow = col.GetComponentInChildren<Shadow>();
                 Tween.StopAll(onTarget: shadow); // It can still be growing if the portal is taken right after it opens
                 Tween.Custom(shadow, shadow.currentRadius, 0f, shadowShrinkTime, static (shadow, radius) => shadow.SetRadius(radius));
-                sequences.bossTeleportSequence.Stop();
+                sequences.mapTeleportSequence.Stop();
                 bool winExit = curRaid.state == RaidState.PostFinalWave && !BossFightPending;
                 states.gameStateMachine.SetStateIfNotCurrent(winExit ? states.winExit : states.earlyExit);
                 thisFrame.flags |= winExit ? GameData.FrameFlags.ExitTaken : GameData.FrameFlags.EarlyExitTaken;

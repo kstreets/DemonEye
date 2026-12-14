@@ -1,0 +1,448 @@
+"controller_mappings"
+{
+	"version"		"3"
+	"revision"		"1"
+	"title"		"#title"
+	"description"		"#description"
+	"export_type"		"official"
+	"controller_type"		"controller_neptune"
+	"major_revision"		"0"
+	"minor_revision"		"0"
+	"actions"
+	{
+		"Gameplay"
+		{
+			"title"		"#Set_Gameplay"
+			"StickPadGyro"
+			{
+				"Move"
+				{
+					"title"			"#Action_Move"
+					"input_mode"	"joystick_move"
+				}
+				"Aim"
+				{
+					"title"			"#Action_Aim"
+					"input_mode"	"joystick_move"
+				}
+			}
+			"AnalogTrigger"
+			{
+			}
+			"Button"
+			{
+				"Back"					"#Action_Back"
+				"Pause"					"#Action_Pause"
+				"Inventory"				"#Action_Inventory"
+				"Dash"					"#Action_Dash"
+				"Interact"				"#Action_Interact"
+				"QuickUse1"				"#Action_QuickUse1"
+				"QuickUse2"				"#Action_QuickUse2"
+				"QuickUse3"				"#Action_QuickUse3"
+				"QuickUse4"				"#Action_QuickUse4"
+				"QuickUseSelected"		"#Action_QuickUseSelected"
+				"QuickUsePrevious"		"#Action_QuickUsePrevious"
+				"QuickUseNext"			"#Action_QuickUseNext"
+				"Select"				"#Action_Select"
+				"MenuTabLeft"			"#Action_MenuTabLeft"
+				"MenuTabRight"			"#Action_MenuTabRight"
+				"MenuSecondaryTabLeft"	"#Action_MenuSecondaryTabLeft"
+				"MenuSecondaryTabRight"	"#Action_MenuSecondaryTabRight"
+				"QuickMove"				"#Action_QuickMove"
+				"SplitStack"			"#Action_SplitStack"
+				"UseItem"				"#Action_UseItem"
+				"QuickDrop"				"#Action_QuickDrop"
+				"Place"					"#Action_Place"
+				"PlaceSingle"			"#Action_PlaceSingle"
+				"Cancel"				"#Action_Cancel"
+				"SellSingle"			"#Action_SellSingle"
+				"SellStack"				"#Action_SellStack"
+				"QuickSell"				"#Action_QuickSell"
+				"TradeItems"			"#Action_TradeItems"
+				"Purchase"				"#Action_Purchase"
+				"AdvanceDialogue"		"#Action_AdvanceDialogue"
+				"CancelRebind"			"#Action_CancelRebind"
+				"Unbind"				"#Action_Unbind"
+			}
+		}
+	}
+	"localization"
+	{
+		"english"
+		{
+			"title"		"Demon Eye Default"
+			"description"		"Default Demon Eye controls."
+			"Set_Gameplay"					"Demon Eye"
+			"Action_Move"					"Move / Menu Navigate"
+			"Action_Aim"					"Aim"
+			"Action_Back"					"Back"
+			"Action_Pause"					"Pause"
+			"Action_Inventory"				"Inventory"
+			"Action_Dash"					"Dash"
+			"Action_Interact"				"Interact"
+			"Action_QuickUse1"				"Quick Use 1"
+			"Action_QuickUse2"				"Quick Use 2"
+			"Action_QuickUse3"				"Quick Use 3"
+			"Action_QuickUse4"				"Quick Use 4"
+			"Action_QuickUseSelected"		"Quick Use Selected"
+			"Action_QuickUsePrevious"		"Quick Use Previous"
+			"Action_QuickUseNext"			"Quick Use Next"
+			"Action_Select"					"Menu - Select"
+			"Action_MenuTabLeft"			"Menu - Previous Tab"
+			"Action_MenuTabRight"			"Menu - Next Tab"
+			"Action_MenuSecondaryTabLeft"	"Menu - Previous Sub-Tab"
+			"Action_MenuSecondaryTabRight"	"Menu - Next Sub-Tab"
+			"Action_QuickMove"				"Inventory - Quick Move Stack"
+			"Action_SplitStack"				"Inventory - Split Stack"
+			"Action_UseItem"				"Inventory - Use Item"
+			"Action_QuickDrop"				"Inventory - Quick Drop"
+			"Action_Place"					"Inventory - Place Held Item"
+			"Action_PlaceSingle"			"Inventory - Place Single Item"
+			"Action_Cancel"					"Inventory - Cancel Held Item"
+			"Action_SellSingle"				"Shop - Sell Single"
+			"Action_SellStack"				"Shop - Sell Stack"
+			"Action_QuickSell"				"Shop - Quick Sell"
+			"Action_TradeItems"				"Shop - Trade Items"
+			"Action_Purchase"				"Shop - Purchase"
+			"Action_AdvanceDialogue"		"Dialogue - Advance"
+			"Action_CancelRebind"			"Rebinding - Cancel"
+			"Action_Unbind"					"Rebinding - Unbind"
+		}
+	}
+	"group"
+	{
+		"id"		"0"
+		"mode"		"four_buttons"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"button_a"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay QuickUseSelected, Quick Use Selected, , "
+							"binding"		"game_action Gameplay Select, Menu - Select, , "
+							"binding"		"game_action Gameplay Place, Inventory - Place Held Item, , "
+							"binding"		"game_action Gameplay SellSingle, Shop - Sell Single, , "
+							"binding"		"game_action Gameplay AdvanceDialogue, Dialogue - Advance, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_B"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Back, Back, , "
+							"binding"		"game_action Gameplay Cancel, Inventory - Cancel Held Item, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_X"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Interact, Interact, , "
+							"binding"		"game_action Gameplay QuickMove, Inventory - Quick Move Stack, , "
+							"binding"		"game_action Gameplay QuickDrop, Inventory - Quick Drop, , "
+							"binding"		"game_action Gameplay SellStack, Shop - Sell Stack, , "
+							"binding"		"game_action Gameplay Purchase, Shop - Purchase, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_y"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Inventory, Inventory, , "
+							"binding"		"game_action Gameplay SplitStack, Inventory - Split Stack, , "
+							"binding"		"game_action Gameplay QuickSell, Shop - Quick Sell, , "
+							"binding"		"game_action Gameplay TradeItems, Shop - Trade Items, , "
+							"binding"		"game_action Gameplay PlaceSingle, Inventory - Place Single Item, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"1"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay UseItem, Inventory - Use Item, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"Move"
+		}
+	}
+	"group"
+	{
+		"id"		"2"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"Aim"
+		}
+	}
+	"group"
+	{
+		"id"		"3"
+		"mode"		"joystick_move"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+
+		}
+		"settings"
+		{
+			"virtual_mode"		"1"
+		}
+		"gameactions"
+		{
+			"Gameplay"		"Move"
+		}
+	}
+	"group"
+	{
+		"id"		"4"
+		"mode"		"trigger"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay MenuSecondaryTabLeft, Menu - Previous Sub-Tab, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"5"
+		"mode"		"trigger"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Dash, Dash, , "
+							"binding"		"game_action Gameplay MenuSecondaryTabRight, Menu - Next Sub-Tab, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"6"
+		"mode"		"switches"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"button_escape"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Pause, Pause, , "
+							"binding"		"game_action Gameplay CancelRebind, Rebinding - Cancel, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"button_menu"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay Unbind, Rebinding - Unbind, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"left_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay QuickUsePrevious, Quick Use Previous, , "
+							"binding"		"game_action Gameplay MenuTabLeft, Menu - Previous Tab, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+			"right_bumper"
+			{
+				"activators"
+				{
+					"Full_Press"
+					{
+						"bindings"
+						{
+							"binding"		"game_action Gameplay QuickUseNext, Quick Use Next, , "
+							"binding"		"game_action Gameplay MenuTabRight, Menu - Next Tab, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"group"
+	{
+		"id"		"7"
+		"mode"		"absolute_mouse"
+		"name"		""
+		"description"		""
+		"inputs"
+		{
+			"click"
+			{
+				"activators"
+				{
+					"Soft_Press"
+					{
+						"bindings"
+						{
+							"binding"		"mouse_button LEFT, , "
+						}
+					}
+				}
+				"disabled_activators"
+				{
+				}
+			}
+		}
+	}
+	"preset"
+	{
+		"id"		"0"
+		"name"		"Gameplay"
+		"group_source_bindings"
+		{
+			"0"		"button_diamond active"
+			"1"		"joystick active"
+			"2"		"right_joystick active"
+			"3"		"dpad active"
+			"4"		"left_trigger active"
+			"5"		"right_trigger active"
+			"6"		"switch active"
+			"7"		"right_trackpad active"
+		}
+	}
+	"settings"
+	{
+		"left_trackpad_mode"		"0"
+		"right_trackpad_mode"		"0"
+	}
+}

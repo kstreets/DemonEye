@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SulfurBoss.unity
     guid: 6b73c58f0dc205346a8ebe43c8c3dd29
+  - enabled: 1
+    path: Assets/Scenes/Tutorial.unity
+    guid: e67ee9ff35d164746b9f34ff4289a186
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: a532c4d929d3a764a805933affb91304, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

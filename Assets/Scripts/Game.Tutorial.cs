@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -8,9 +9,11 @@ public static partial class Game {
     
     static bool InTutorial => tutorial.stateMachine != null && !tutorial.stateMachine.OnLastState;
     static bool InTutorialFirstForge => InTutorial && tutorial.stateMachine.NotPassedThisState(tutorial.waitingToEnterSlaughterMap);
+    static bool OnTutorialIntroMap => curRaid.tutorialSlaughterMapInstance && curRaid.mapInstance != curRaid.tutorialSlaughterMapInstance;
     static bool InTutorialSlaughterMap => InTutorial && !InTutorialFirstForge && tutorial.stateMachine.NotPassedThisState(tutorial.diedInSlaughterMap);
     static bool InTutorialFirstTraderMeeting => InTutorial && !InTutorialSlaughterMap && tutorial.stateMachine.NotPassedThisState(tutorial.firstTraderMeeting);
     static bool InTutorialHideoutTour => InTutorial && !InTutorialFirstTraderMeeting && !tutorial.stateMachine.OnLastState;
+    static bool InTutorialBeforeFirstHideoutVisit => InTutorial && tutorial.stateMachine.PassedThisState(tutorial.diedInSlaughterMap) && tutorial.stateMachine.NotPassedThisState(tutorial.firstHideoutVisit);
 
     // Set from the Gameplay Testing window
     public const string skipTutorialEditorPrefKey = "DemonEye_SkipTutorial";
@@ -32,6 +35,7 @@ public static partial class Game {
         ClearInventory(inventories.eyeForge);
 
         mainMenu.hideoutButton.SetClickableState(false);
+        mainMenu.hideoutLockIcon.SetActive(true);
         tutorial.dialogueTypewriter = ui.openingDialogueTypewriter;
         
         int restoreHideoutInputPadding = inputPrompts.hideoutParent.GetComponent<HorizontalLayoutGroup>().padding.left;
@@ -108,31 +112,33 @@ public static partial class Game {
             Sequence countdown = Sequence.Create();
             for (int secondsLeft = countdownSeconds; secondsLeft > 0; secondsLeft--) {
                 string text = $"Teleporting into Raid in {secondsLeft}";
-                countdown.ChainCallback(() => headerText.text = text);
+                countdown.ChainCallback(() => {
+                    headerText.text = text;
+                    PlayAudioClip(audio.tutorialCountdownStingerClip);
+                });
                 countdown.Chain(Tween.Scale(headerText.rectTransform, 1.1f, 1f, 1.2f, Ease.OutQuad));
             }
             countdown.ChainCallback(() => {
                 Tween.Scale(headerText.rectTransform, 1.1f, 1f, 1.2f, Ease.OutQuad);
+                PlayAudioClip(audio.tutorialCountdownStingerClip);
                 headerText.text = restoreTeleportingIntoRaidText; // Map selection uses the same header
                 LoadMapAsync(config.tutorialSlaughterMap);
                 SaveGameState();
             });
         });
         
-        tutorial.inSlaughterMap = tutorial.stateMachine.CreateState(enter: () => {
+        tutorial.inIntroMap = tutorial.stateMachine.CreateState(enter: () => {
             inventories.player.isLocked = false;
             inventories.stash.isLocked = false;
             inventories.eyeForge.isLocked = false;
             inputPrompts.hideoutParent.gameObject.GetComponent<HorizontalLayoutGroup>().padding.left = restoreHideoutInputPadding;
         });
+        tutorial.inSlaughterMap = tutorial.stateMachine.CreateState();
         tutorial.diedInSlaughterMap = tutorial.stateMachine.CreateState();
         tutorial.firstTraderMeeting = tutorial.stateMachine.CreateState(enter: () => {
             mainMenuSequence.Complete();
             ShowMainMenuUI();
-            
-            mainMenu.playButton.SetClickableState(false);
-            mainMenu.hideoutButton.SetClickableState(true);
-            
+
             mainMenuSequence.isPaused = true;
             states.gameStateMachine.Pause();
             
@@ -144,6 +150,7 @@ public static partial class Game {
                     ui.traderTutorialDialogueBox.SetActive(false);
                     mainMenuSequence.isPaused = false;
                     states.gameStateMachine.UnPause();
+                    AnimateHideoutUnlock();
                 },
                 Line("Well... you're not going to get far when your raids look like that one. I think you could benefit from my services..."),
                 Line("I run a business where I help Sinoculus Demons reach ascension."),
@@ -153,8 +160,8 @@ public static partial class Game {
         });
         tutorial.firstHideoutVisit = tutorial.stateMachine.CreateState(enter: () => {
             mainMenu.hideoutButton.SetClickableState(true);
+            mainMenu.hideoutLockIcon.SetActive(false);
             mainMenu.hideoutNotifier.SetActive(true);
-            mainMenu.playButton.SetClickableState(false);
             GiveStarterStashItems(); // Give starting items here so they don't make a sound when they are added to stash
         });
         tutorial.hideoutCharacter = tutorial.stateMachine.CreateState(enter: () => {
@@ -206,7 +213,6 @@ public static partial class Game {
             ui.traderTutorialDialogueBox.gameObject.SetActive(false);
             inputPrompts.hideoutParent.gameObject.SetActive(true);
             ui.menuBackButton.gameObject.SetActive(true);
-            mainMenu.playButton.SetClickableState(true);
             persistentFlags |= PersistentFlags.TutorialCompleted;
             SaveGameState();
         });
@@ -216,7 +222,8 @@ public static partial class Game {
         tutorial.firstCraftingState.To(tutorial.craftingDemonEyeState).When(() => PlayingForgeAnimation);
         tutorial.craftingDemonEyeState.To(tutorial.equipingDemonEyeState).When(() => !PlayingForgeAnimation).WithDelay(0.5f);
         tutorial.equipingDemonEyeState.To(tutorial.waitingToEnterSlaughterMap).When(() => inventories.player.slots[0].itemInstance?.isDemonEye ?? false);
-        tutorial.waitingToEnterSlaughterMap.To(tutorial.inSlaughterMap).When(() => curRaid.mapLoadingState is MapLoadingState.Loading or MapLoadingState.Loaded);
+        tutorial.waitingToEnterSlaughterMap.To(tutorial.inIntroMap).When(() => curRaid.mapLoadingState is MapLoadingState.Loading or MapLoadingState.Loaded);
+        tutorial.inIntroMap.To(tutorial.inSlaughterMap).When(() => curRaid.tutorialSlaughterMapInstance && curRaid.mapInstance == curRaid.tutorialSlaughterMapInstance);
         tutorial.inSlaughterMap.To(tutorial.diedInSlaughterMap).When(() => player.health <= 0f);
         tutorial.diedInSlaughterMap.To(tutorial.firstTraderMeeting).When(() => ShowingMainMenu);
         tutorial.firstTraderMeeting.To(tutorial.firstHideoutVisit).When(() => tutorial.dialogue.Finished).WithDelay(1f);
@@ -235,6 +242,82 @@ public static partial class Game {
     }
 #endif
     
+    static void AnimateTutorialSlaughterMapTeleportSequence() {
+        Sequence sequence = sequences.mapTeleportSequence = Sequence.Create();
+        ChainMapTeleport(sequence, enterMap: static () => {
+            EnterTutorialSlaughterMap();
+            camera.pixelPerfect.assetsPPU = ZoomedInCameraPPU;
+        }, onArrive: null);
+        sequence.ChainDelay(0.6f);
+        sequence.Chain(TweenCameraZoomOutOnArrival());
+        sequence.ChainCallback(ResumePlayer);
+    }
+
+    // The waves were held on the intro map, so they start from the beginning here
+    static void EnterTutorialSlaughterMap() {
+        SwapToMapInstance(curRaid.tutorialSlaughterMapInstance);
+        player.position = RandomPlayerSpawnPos();
+        WarpCameraToPlayer();
+        InitMapGrid();
+        InitRaidBlood();
+        InitMinimap();
+        SpawnInitialExitPortals(curRaid.mapInstance.exitPortalsParent, curRaid.map.exitPortalsCount);
+        SpawnMapResources(curRaid.mapInstance.resourceParent);
+    }
+
+    static void SpawnTutorialIntroPortalEnemies() {
+        Tween.Delay(0.6f, static () => {
+            List<Vector2> enemyPositions = GatherEnemyPositions();
+            foreach (RaidSpawnPattern.EnemyBatch batch in config.tutorialIntroPortalEnemies) {
+                for (int i = 0; i < batch.enemyCount; i++) {
+                    SpawnEnemyAroundPlayer(batch.enemyData, new Vector2Int(13, 18), enemyPositions);
+                }
+            }
+        });
+    }
+
+    public struct TutorialTooltipData {
+        public TutorialTooltip[] tooltips;
+        public TutorialTooltip shown;
+    }
+
+    // Gathered whenever the raid's map changes
+    static void InitTutorialTooltips() {
+        curRaid.data.tutorialTooltips.tooltips = curRaid.mapInstance.GetComponentsInChildren<TutorialTooltip>();
+        curRaid.data.tutorialTooltips.shown = null;
+        CloseTutorialTooltipPopup();
+    }
+
+    // The popup opens over the closest tooltip the player is in range of
+    static void UpdateTutorialTooltips() {
+        ref TutorialTooltipData data = ref curRaid.data.tutorialTooltips;
+
+        TutorialTooltip closest = null;
+        float closestDist = float.MaxValue;
+        foreach (TutorialTooltip tooltip in data.tooltips) {
+            float dist = Vector2.Distance(player.position, tooltip.transform.position);
+            if (dist <= tooltip.showRadius && dist < closestDist) {
+                closest = tooltip;
+                closestDist = dist;
+            }
+        }
+
+        if (closest != data.shown) {
+            if (closest) ShowTutorialTooltipPopup(closest.text);
+            else CloseTutorialTooltipPopup();
+            data.shown = closest;
+        }
+        if (!closest) return;
+
+        GameAction action = closest.input switch {
+            TutorialTooltip.Input.Attack => UsingController ? inputs.aim : inputs.attack, // Aiming is what shoots on a controller
+            TutorialTooltip.Input.Dash => inputs.dash,
+            TutorialTooltip.Input.Interact => inputs.interact,
+            _ => null,
+        };
+        RefreshTutorialTooltipPopup(action, closest.popupAnchor.position);
+    }
+
     // Only given before the tutorial is completed, so once per save
     static void GiveStarterStashItems() {
         player.state.coinCurrency = config.starterStashInventory.coinCurrency;

@@ -57,7 +57,8 @@ public static partial class Game {
         inputs.quickUsePrevious = AddAction("QuickUsePrevious");
         inputs.quickUseNext = AddAction("QuickUseNext");
         inputs.dash = AddAction("Dash");
-        inputs.menuMove = AddAction("MenuMove");
+        // A Steam stick drives one action, so menus read Move. Gameplay and Menu are never on the layer stack together.
+        inputs.menuMove = AddAction("MenuMove", steamName: "Move");
         inputs.menuTabLeft = AddAction("MenuTabLeft");
         inputs.menuTabRight = AddAction("MenuTabRight");
         inputs.menuSecondaryTabLeft = AddAction("MenuSecondaryTabLeft");
@@ -68,18 +69,19 @@ public static partial class Game {
         // The Steam Deck starts on the controller, its touchpad switches to the cursor once it's used
         inputs.device = OnSteamDeck ? Inputs.Device.ControllerWithMouse : Inputs.Device.KeyboardMouse;
 
-        if (OnSteam) {
-            inputs.steamInputInitalized = SteamInput.Init(true);
-            if (!inputs.steamInputInitalized) {
-                Debug.Log("Steam Input failed to initialize");
-            }
-        }
+        // Steam Input is off for launch until its default layouts are tested. Unity reads controllers instead.
+        // if (OnSteam) {
+        //     inputs.steamInputInitalized = SteamInput.Init(true);
+        //     if (!inputs.steamInputInitalized) {
+        //         Debug.Log("Steam Input failed to initialize");
+        //     }
+        // }
         
         LoadBindingOverrides();
         UpdateUnityInputGlyphs();
 
-        GameAction AddAction(string actionName) {
-            GameAction action = new(actionName);
+        GameAction AddAction(string actionName, string steamName = null) {
+            GameAction action = new(actionName, steamName);
             inputs.all.Add(action);
             inputs.gameActionLookup.Add(action.unityInputAction.id, action);
             return action;

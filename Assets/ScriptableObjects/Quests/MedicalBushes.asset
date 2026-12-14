@@ -14,10 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -538733016
   title: The Bushes Provide
-  description: Other demons use the bushes to stash their medical supplies for later.
-    Sometimes they forget where they stashed it, or that they stashed it, so it just
-    gets left there. They also sometimes die before retrieving it... I guess my point
-    is look in bushes for medical supplies.
+  description: Other demons use the bushes to stash their medical supplies for later. Sometimes they forget where they stashed it, They also sometimes die before retrieving it... I guess my point is look in bushes for medical supplies.
   traderReputationReward: 100
   objectives:
   - id: 1
@@ -29,3 +26,4 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0

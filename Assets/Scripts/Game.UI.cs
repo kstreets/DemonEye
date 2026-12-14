@@ -42,7 +42,7 @@ public static partial class Game {
         ui.openingDialogueTypewriter.gameObject.SetActive(false);
         ui.traderTutorialDialogueBox.SetActive(false);
         mainMenu.hideoutNotifier.SetActive(false);
-        
+
         ui.screenScalingMaintainers = ui.mainCanvasRectTransform.GetComponentsInChildren<ScreenScalingMaintainer>(includeInactive: true);
         ui.damageNumberFontSize = prefabs.damageNumber.GetComponent<TextMeshProUGUI>().fontSize;
     }
@@ -81,7 +81,7 @@ public static partial class Game {
     static void AnimateInMainMenu() {
         if (mainMenuSequence.isAlive) return;
         
-        float halfScreenHeight = Screen.height / 2f;
+        float offScreenDist = Screen.height / 2f;
         var logo = mainMenu.logo;
         var playButton = mainMenu.playButton;
         var hideoutButton = mainMenu.hideoutButton;
@@ -90,27 +90,27 @@ public static partial class Game {
         var discordButton = (RectTransform)mainMenu.discordButton.transform;
 
         mainMenuSequence = Sequence.Create();
-        mainMenuSequence.Group(Tween.UIAnchoredPositionY(logo, halfScreenHeight, logo.anchoredPosition.y, 0.8f, Ease.OutExpo));
-        mainMenuSequence.Group(Tween.UIAnchoredPositionY(playButton.rectTransform, -halfScreenHeight, playButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo));
-        mainMenuSequence.Group(Tween.UIAnchoredPositionY(hideoutButton.rectTransform, -halfScreenHeight, hideoutButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.1f));
-        mainMenuSequence.Group(Tween.UIAnchoredPositionY(settingsButton.rectTransform, -halfScreenHeight, settingsButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.2f));
-        mainMenuSequence.Group(Tween.UIAnchoredPositionY(exitButton.rectTransform, -halfScreenHeight, exitButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.3f));
-        mainMenuSequence.Group(Tween.UIAnchoredPositionY(discordButton, -halfScreenHeight, discordButton.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.4f));
+        mainMenuSequence.Group(Tween.UIAnchoredPositionY(logo, offScreenDist, logo.anchoredPosition.y, 0.8f, Ease.OutExpo));
+        mainMenuSequence.Group(Tween.UIAnchoredPositionY(playButton.rectTransform, -offScreenDist, playButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo));
+        mainMenuSequence.Group(Tween.UIAnchoredPositionY(hideoutButton.rectTransform, -offScreenDist, hideoutButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.1f));
+        mainMenuSequence.Group(Tween.UIAnchoredPositionY(settingsButton.rectTransform, -offScreenDist, settingsButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.2f));
+        mainMenuSequence.Group(Tween.UIAnchoredPositionY(exitButton.rectTransform, -offScreenDist, exitButton.rectTransform.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.3f));
+        mainMenuSequence.Group(Tween.UIAnchoredPositionY(discordButton, -offScreenDist, discordButton.anchoredPosition.y, 0.8f, Ease.OutExpo, startDelay: 0.4f));
 
         // Start everything off screen right away, in case the sequence is paused before it first updates
-        logo.anchoredPosition = new(logo.anchoredPosition.x, halfScreenHeight);
-        playButton.rectTransform.anchoredPosition = new(playButton.rectTransform.anchoredPosition.x, -halfScreenHeight);
-        hideoutButton.rectTransform.anchoredPosition = new(hideoutButton.rectTransform.anchoredPosition.x, -halfScreenHeight);
-        settingsButton.rectTransform.anchoredPosition = new(settingsButton.rectTransform.anchoredPosition.x, -halfScreenHeight);
-        exitButton.rectTransform.anchoredPosition = new(exitButton.rectTransform.anchoredPosition.x, -halfScreenHeight);
-        discordButton.anchoredPosition = new(discordButton.anchoredPosition.x, -halfScreenHeight);
+        logo.anchoredPosition = new(logo.anchoredPosition.x, offScreenDist);
+        playButton.rectTransform.anchoredPosition = new(playButton.rectTransform.anchoredPosition.x, -offScreenDist);
+        hideoutButton.rectTransform.anchoredPosition = new(hideoutButton.rectTransform.anchoredPosition.x, -offScreenDist);
+        settingsButton.rectTransform.anchoredPosition = new(settingsButton.rectTransform.anchoredPosition.x, -offScreenDist);
+        exitButton.rectTransform.anchoredPosition = new(exitButton.rectTransform.anchoredPosition.x, -offScreenDist);
+        discordButton.anchoredPosition = new(discordButton.anchoredPosition.x, -offScreenDist);
     }
 
     static void ShowMainMenuUI() {
         ui.hideoutParent.gameObject.SetActive(true);
         ui.animatedBgImage.gameObject.SetActive(true);
         mainMenu.parent.gameObject.SetActive(true);
-        mainMenu.hideoutNotifier.SetActive(InTutorial && tutorial.stateMachine.PassedThisState(tutorial.inSlaughterMap));
+        mainMenu.hideoutNotifier.SetActive(InTutorial && tutorial.stateMachine.PassedThisState(tutorial.inSlaughterMap) && !mainMenu.hideoutLockIcon.activeSelf); // Shares the lock's spot
         mainMenu.discordText.text = new[] { "Have Feedback?", "Found a Bug?", "Need Friends?", "Balancing Issues?", "Join the Community" }.GetRandom();
         AnimateInMainMenu();
     }
@@ -214,18 +214,19 @@ public static partial class Game {
         ui.hotBarParent.gameObject.SetActive(true);
         
         inputPrompts.inRaidParent.SetActive(true);
+        InitMinimap();
+    }
 
-        // Initialize minimap for this raid (Tilemap GameObject must be active)
-        {
-            Tilemap tilemap = curRaid.mapInstance.mainTilemapRenderer.GetComponent<Tilemap>();
-            tilemap.CompressBounds();
-    
-            Vector3 worldCenter = tilemap.LocalToWorld(tilemap.localBounds.center); 
-            Vector3 worldSize = (Vector3)tilemap.cellBounds.size * tilemap.cellSize.x; 
-    
-            ui.minimap.Init(curRaid.map.minimapTexture, worldCenter, worldSize);
-            ui.minimap.gameObject.SetActive(true);
-        }
+    // The map's tilemap GameObject must be active
+    static void InitMinimap() {
+        Tilemap tilemap = curRaid.mapInstance.mainTilemapRenderer.GetComponent<Tilemap>();
+        tilemap.CompressBounds();
+
+        Vector3 worldCenter = tilemap.LocalToWorld(tilemap.localBounds.center); 
+        Vector3 worldSize = (Vector3)tilemap.cellBounds.size * tilemap.cellSize.x; 
+
+        ui.minimap.Init(curRaid.map.minimapTexture, worldCenter, worldSize);
+        ui.minimap.gameObject.SetActive(true);
     }
 
     // The boss map has no waves or exit portals to find, and no minimap
@@ -560,11 +561,11 @@ public static partial class Game {
             if (curRaid.state == RaidState.InitialWaves) {
                 waveTextSequence.Stop();
                 raidInfo.waveText.transform.localScale = Vector3.one;
-                raidInfo.waveText.gameObject.SetActive(true);
+                raidInfo.waveText.gameObject.SetActive(!InTutorialSlaughterMap); // The tutorial doesn't let on that its waves end
                 raidInfo.waveText.text = WaveCountText();
                 displayedWaveNumber = spawnManager.CurWaveNumber;
             }
-            else if (curRaid.state == RaidState.FinalWave) {
+            else if (curRaid.state == RaidState.FinalWave && !InTutorialSlaughterMap) {
                 AnimateWaveTextChange("Final Wave");
                 AnimateSmallRaidText(ColorText("Final Wave", config.styles.inRaidRedColor));
             }
@@ -1043,6 +1044,22 @@ public static partial class Game {
         }
     }
     
+    // Same burn as a map unlocking, the lock is gone once the burn reveals the button
+    static void AnimateHideoutUnlock() {
+        Tween.Delay(0.5f, static () => { // Give the player a moment to see it start happening
+            const float burnTime = 1.5f;
+            const float revealTime = burnTime * 0.25f;
+
+            mainMenu.hideoutBurnEffect ??= new(mainMenu.hideoutBurnEffectImage, mainMenu.hideoutEmberSpawner, mainMenu.hideoutScortchedImage, emberStopPoint: 0.45f);
+            mainMenu.hideoutBurnEffect.Burn(burnTime, curves.skillBurn, curves.skillBurnEmbers);
+            PlayAudioClip(audio.burnClip);
+            Tween.Delay(revealTime, static () => {
+                mainMenu.hideoutLockIcon.SetActive(false);
+                mainMenu.hideoutButton.SetClickableState(true);
+            });
+        });
+    }
+
     public class UIHints {
         public readonly List<RectTransform> hoverableRectTransforms = new();
         public readonly List<InventorySlot> hoverableInventorySlots = new();
@@ -1323,7 +1340,7 @@ public static partial class Game {
     static void EnableInteractionPrompt(Vector3 position, string interactionText, int soulsPrice = 0) {
         if (soulsPrice > 0) {
             Color soulsTextColor = curRaid.data.souls >= soulsPrice ? config.styles.soulCurrencyColor : config.styles.outOfStockCountColor;
-            string soulCostString = $"<sprite=1>{ColorText(soulsPrice.ToString("N0"), soulsTextColor)}";
+            string soulCostString = $" <sprite=1>{ColorText(soulsPrice.ToString("N0"), soulsTextColor)}";
             interactionText += soulCostString;
         }
         
@@ -1336,6 +1353,29 @@ public static partial class Game {
 
     static void DisableInteractionPrompt() {
         ui.interactionPrompt.gameObject.SetActive(false);
+    }
+
+    static void ShowTutorialTooltipPopup(string text) {
+        InputPrompt popup = ui.tutorialTooltipPopup;
+        popup.SetLabel(text);
+        popup.gameObject.SetActive(true);
+        Tween.StopAll(onTarget: popup.transform);
+        Tween.Scale(popup.transform, 0.6f, 1f, 0.2f, Ease.OutBack);
+    }
+
+    static void CloseTutorialTooltipPopup() {
+        InputPrompt popup = ui.tutorialTooltipPopup;
+        if (!popup.gameObject.activeSelf) return;
+        Tween.StopAll(onTarget: popup.transform);
+        Tween.Scale(popup.transform, 0f, 0.15f, Ease.InBack).OnComplete(popup, static popup => popup.gameObject.SetActive(false));
+    }
+
+    // Each frame while open, so the glyph follows the input device and the popup stays over its tooltip
+    static void RefreshTutorialTooltipPopup(GameAction action, Vector3 worldPosition) {
+        InputPrompt popup = ui.tutorialTooltipPopup;
+        popup.primaryGlyphImage.gameObject.SetActive(action != null);
+        if (action != null) popup.Set(action.GetCurrentDisplayGlyphs());
+        popup.transform.position = camera.main.WorldToScreenPoint(worldPosition);
     }
     
     // Multiply canvas units (sizes and offsets authored at 1080p) by this to get screen pixels

@@ -230,16 +230,17 @@ public static partial class Game {
     }
 
     static void OnRaidStateUpdate() {
-        UpdateRaidState();
+        if (!OnTutorialIntroMap) UpdateRaidState(); // No waves until the intro portal is taken
         UpdateMapGrid();
         UpdateTimers();
         CheckForInteractions();
+        UpdateTutorialTooltips();
         CheckForHotBarInteractions();
         UpdateInventory();
         UpdatePlayer();
         UpdateProjectiles();
         UpdateHazards();
-        UpdateSpawnManager();
+        if (!OnTutorialIntroMap) UpdateSpawnManager();
         UpdateEnemies();
         UpdateSoulDrops();
         RefreshAllInventoryDisplays();
@@ -336,10 +337,7 @@ public static partial class Game {
         ClearDamageVignette();
         curRaid.mapInstance.gameObject.SetActive(true);
 
-        int randomSpawnIndex = Random.Range(0, curRaid.mapInstance.spawnPositionsParent.childCount);
-        Vector2 randomSpawnPos = curRaid.mapInstance.spawnPositionsParent.GetChild(randomSpawnIndex).position;
-        
-        player.position = randomSpawnPos;
+        player.position = RandomPlayerSpawnPos();
         player.gameObject.SetActive(false);
         WarpCameraToPlayer();
         
@@ -352,8 +350,15 @@ public static partial class Game {
             curRaid.skipToBossFight = false;
             EndAllWaves(spawnManager);
         }
-        SpawnInitialExitPortals(curRaid.mapInstance.exitPortalsParent, curRaid.map.exitPortalsCount);
+        if (OnTutorialIntroMap) {
+            HideRaidMapUI();
+            curRaid.mapInstance.GetComponentInChildren<Portal>().Init(); // The intro map's only portal, placed in the scene
+        }
+        else {
+            SpawnInitialExitPortals(curRaid.mapInstance.exitPortalsParent, curRaid.map.exitPortalsCount);
+        }
         SpawnMapResources(curRaid.mapInstance.resourceParent); // After portals since some resources depend on which portals spawned
+        InitTutorialTooltips();
         AnimateRaidEnterSequence();
 
         PlayAudioClip(audio.ambientClip, Vector2.zero, loop: true);
@@ -371,13 +376,23 @@ public static partial class Game {
         camera.cinemachine.Follow = player.trans;
     }
 
-    static void EnterBossMap() {
+    static Vector2 RandomPlayerSpawnPos() {
+        Transform spawnPositions = curRaid.mapInstance.spawnPositionsParent;
+        return spawnPositions.GetChild(Random.Range(0, spawnPositions.childCount)).position;
+    }
+
+    static void SwapToMapInstance(MapInstance mapInstance) {
         DeinitMapGrid();
         curRaid.mapInstance.gameObject.SetActive(false);
         ClearRaidEntities();
 
-        curRaid.mapInstance = curRaid.bossMapInstance;
+        curRaid.mapInstance = mapInstance;
         curRaid.mapInstance.gameObject.SetActive(true);
+        InitTutorialTooltips();
+    }
+
+    static void EnterBossMap() {
+        SwapToMapInstance(curRaid.bossMapInstance);
         player.position = curRaid.mapInstance.playerSpawn.position;
         
         WarpCameraToPlayer();
@@ -404,7 +419,10 @@ public static partial class Game {
 
         curRaid.stateSwitchedThisFrame = prevState != curRaid.state;
         
-        if (curRaid.stateSwitchedThisFrame && curRaid.state == RaidState.FinalWave) {
+        if (InTutorialSlaughterMap) {
+            // The tutorial doesn't let on that its waves end
+        }
+        else if (curRaid.stateSwitchedThisFrame && curRaid.state == RaidState.FinalWave) {
             PlayAudioClip(audio.finalWaveStingerClip, player.position, cannotInterrupt: true);
         }
         else if (spawnManager.waveStartedThisFrame) {
@@ -455,10 +473,16 @@ public static partial class Game {
     
     public class AnimationSequences {
         public Sequence raidEnterSequence;
-        public Sequence bossTeleportSequence;
+        public Sequence mapTeleportSequence;
     }
     
     static int ZoomedInCameraPPU => Mathf.RoundToInt(camera.defaultPPU * 1.6f);
+
+    static Tween TweenCameraZoomOutOnArrival() {
+        return Tween.Custom(ZoomedInCameraPPU, camera.defaultPPU, 0.25f, ease: Ease.OutQuad, onValueChange: static val => {
+            camera.pixelPerfect.assetsPPU = (int)val;
+        });
+    }
 
     static void AnimateRaidEnterSequence() {
         PausePlayer();
@@ -484,23 +508,12 @@ public static partial class Game {
         sequence.Chain(Tween.Scale(player.trans, 0f, 1f, 0.2f, Ease.InOutBack));
             
         sequence.ChainDelay(0.6f);
-        sequence.Chain(Tween.Custom(camera.pixelPerfect.assetsPPU, camera.defaultPPU, 0.25f, ease: Ease.OutQuad, onValueChange: val => {
-            camera.pixelPerfect.assetsPPU = (int)val;
-        }));
+        sequence.Chain(TweenCameraZoomOutOnArrival());
         sequence.ChainCallback(ResumePlayer);
     }
 
-    static void AnimateBossMapTeleportSequence() {
-        TransitionToSong(music.bossIntroMusic, MusicOption.Medium);
-        Sequence sequence = sequences.bossTeleportSequence = Sequence.Create();
-        sequence.ChainDelay(3f);
-        sequence.ChainCallback(static () => {
-            ShakeCamera(10f, 0.05f, 1.5f, CameraShake.Ramping.Up);
-            EnemyData boss = curRaid.map.bossFight.wave.raidBoss;
-            if (boss.bossCallClip) PlayAudioClip(boss.bossCallClip, player.position); // Not every boss has one yet
-            PlayAudioClip(audio.bossEnterRumbleClip, player.position);
-        });
-        sequence.ChainDelay(1.5f);
+    // Teleports the player out, swaps maps behind the death wipe, and teleports them back in
+    static void ChainMapTeleport(Sequence sequence, Action enterMap, Action onArrive) {
         sequence.ChainCallback(static () => {
             Entity outTeleportFxEntity = SpawnEntityOneShot(entityPools.teleportOut, player.position, Quaternion.identity);
             PlayAudioClip(audio.teleportOutClip, outTeleportFxEntity.position);
@@ -514,10 +527,7 @@ public static partial class Game {
 
         SetDeathWipe(1f, 0f);
         sequence.Chain(TweenDeathWipeAlpha(0f, 1f, 1f, Ease.InCubic));
-        sequence.ChainCallback(static () => {
-            EnterBossMap();
-            camera.pixelPerfect.assetsPPU = ZoomedInCameraPPU;
-        });
+        sequence.ChainCallback(enterMap);
         sequence.ChainDelay(0.3f);
         sequence.Chain(TweenDeathWipeAlpha(1f, 0f, 1f, Ease.OutCubic));
 
@@ -527,15 +537,34 @@ public static partial class Game {
             ShakeCamera(10f, 0.04f, 0.8f);
         });
         sequence.ChainDelay(0.35f);
-        sequence.ChainCallback(static () => {
+        sequence.ChainCallback(() => {
             player.gameObject.SetActive(true);
+            onArrive?.Invoke();
+        });
+        sequence.Chain(Tween.Scale(player.trans, 0f, 1f, 0.2f, Ease.InOutBack));
+    }
+
+    static void AnimateBossMapTeleportSequence() {
+        TransitionToSong(music.bossIntroMusic, MusicOption.Medium);
+        Sequence sequence = sequences.mapTeleportSequence = Sequence.Create();
+        sequence.ChainDelay(3f);
+        sequence.ChainCallback(static () => {
+            ShakeCamera(10f, 0.05f, 1.5f, CameraShake.Ramping.Up);
+            EnemyData boss = curRaid.map.bossFight.wave.raidBoss;
+            if (boss.bossCallClip) PlayAudioClip(boss.bossCallClip, player.position); // Not every boss has one yet
+            PlayAudioClip(audio.bossEnterRumbleClip, player.position);
+        });
+        sequence.ChainDelay(1.5f);
+        ChainMapTeleport(sequence, enterMap: static () => {
+            EnterBossMap();
+            camera.pixelPerfect.assetsPPU = ZoomedInCameraPPU;
+        }, onArrive: static () => {
             // Faces the boss. Facing is rebuilt from these every frame, so setting the sprite's flip alone gets overwritten.
             player.nextIdleDir = 1;
             player.nextIdleAnimHash = PlayerAnimations.idleSide;
             player.spriteRenderer.flipX = false;
             player.animator.Play(PlayerAnimations.idleSide);
         });
-        sequence.Chain(Tween.Scale(player.trans, 0f, 1f, 0.2f, Ease.InOutBack));
 
         // The cutscene pauses the raid, so the boss can't attack while the camera is away from the player
         const float panTime = 1.2f;
