@@ -51,7 +51,7 @@ MonoBehaviour:
   weight: 0
   description: 
   placeholderSprite: {fileID: 391737851, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
-  probability: 0.25
+  probability: 0.35
   shardsCount: 6
   perShardDamageMulti: 0.35
   projectileLifetime: 0.5

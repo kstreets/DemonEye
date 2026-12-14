@@ -50,12 +50,24 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5395410728115875330, guid: afdf8245c74212145bf95fa82c9d4eb5, type: 3}
       propertyPath: m_Name
-      value: BushSulfur Variant
+      value: BushSulfur
       objectReference: {fileID: 0}
     - target: {fileID: 6315091851968372700, guid: afdf8245c74212145bf95fa82c9d4eb5, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -3269280799127852029, guid: 46c792b052ee9ed44a647719355ecc41, type: 3}
+    - target: {fileID: 6368492767995393536, guid: afdf8245c74212145bf95fa82c9d4eb5, type: 3}
+      propertyPath: m_Radius
+      value: 0.15214676
+      objectReference: {fileID: 0}
+    - target: {fileID: 6368492767995393536, guid: afdf8245c74212145bf95fa82c9d4eb5, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.0058655143
+      objectReference: {fileID: 0}
+    - target: {fileID: 6368492767995393536, guid: afdf8245c74212145bf95fa82c9d4eb5, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.099999994
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
