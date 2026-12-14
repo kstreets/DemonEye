@@ -188,6 +188,7 @@ public static partial class Game {
         ref int consecutiveCriticalHits = ref curRaid.data.damaging.consecutiveCriticalHits;
         if (isCriticalStrike) {
             consecutiveCriticalHits++;
+            thisFrame.critStreaks.Add(consecutiveCriticalHits);
         }
         else {
             consecutiveCriticalHits = 0;

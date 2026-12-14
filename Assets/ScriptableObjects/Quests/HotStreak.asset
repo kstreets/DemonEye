@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d4d20277d10e0489f4a0bf8ac49946, type: 3}
+  m_Name: HotStreak
+  m_EditorClassIdentifier: Assembly-CSharp::Quest
+  uuid: -1717099386
+  title: Hot Streak
+  description: Any demon gets lucky once in a while. I want to see you get lucky five times in a row, and then keep doing it until it stops being luck. Fifteen streaks ought to convince me.
+  traderReputationReward: 250
+  objectives:
+  - id: 1
+    type: 260
+    description: 
+    targetValue: 15
+    targetEnemy: {fileID: 0}
+    targetItem: {fileID: 0}
+    targetItemType: {fileID: 0}
+    targetMap: {fileID: 0}
+    keepFetchedItems: 0
+    requiredCount: 5
+    retroactive: 0

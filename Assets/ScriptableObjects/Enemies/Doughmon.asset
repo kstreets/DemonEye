@@ -29,7 +29,7 @@ MonoBehaviour:
   speed: 0.46
   health: 100
   collisionDamage: 10
-  soulWorthPerKill: 3
+  soulWorthPerKill: 5
   xpWorthPerKill: 15
   bossCallClip: {fileID: 0}
   bossSpawnGruntClip: {fileID: 0}

@@ -29,9 +29,9 @@ MonoBehaviour:
   speed: 0.45
   health: 50
   collisionDamage: 8
-  soulWorthPerKill: 2
+  soulWorthPerKill: 4
   xpWorthPerKill: 10
   bossCallClip: {fileID: 0}
   bossSpawnGruntClip: {fileID: 0}
   bossDeathClip: {fileID: 0}
-  defaultMass: 12.000006
+  defaultMass: 25.750006

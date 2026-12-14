@@ -180,6 +180,9 @@ public static partial class Game {
         if (!thisFrame.enemyKillCount.TryAdd(deadEnemy.data, 1)) {
             thisFrame.enemyKillCount[deadEnemy.data]++;
         }
+        if (Vector2.Distance(player.Center, deadEnemy.Center) > longRangeKillDistance) {
+            thisFrame.data.longRangeKills++;
+        }
         
         if (deadEnemy.attackSpawnPoints != null) {
             ListPool<AttackSpawnPoint>.Release(deadEnemy.attackSpawnPoints);
@@ -1731,7 +1734,6 @@ public static partial class Game {
         if (startNextWave && !sm.OnLastWave) {
             sm.curPhaseIndex++;
             sm.waveStartedThisFrame = true;
-            // sm.startNextWaveDelay = sm.CurEarlyDelay;
             sm.startNextWaveDelay = 0f;
             sm.timeAddedThroughActions = 0f;
             BeginSpawningVariant(sm, sm.CurPhasePool, sm.CurVariant);
@@ -1755,6 +1757,10 @@ public static partial class Game {
         if (justHitTimeLimit || justKilledLastEnemiesInWave) {
             sm.startNextWaveDelay += sm.timeAccruedDuringWave;
             sm.timeAccruedDuringWave = 0f;
+        }
+        // Clearing a wave before its time limit earns a breather, otherwise small waves roll straight into the next
+        if (justKilledLastEnemiesInWave && !timeLimitExceeded) {
+            sm.startNextWaveDelay += sm.CurPhasePool.startNextPhaseEarlyDelay + sm.extraEarlyDelay;
         }
 
         bool notFinishedWithWave = !sm.FinishedSpawningThisWave;
@@ -1837,6 +1843,7 @@ public static partial class Game {
         };
         SetFacingTowardsPlayer(enemy);
         entities.boss = enemy;
+        curRaid.data.quests.bossSpawnTime = Time.time;
         
         PlayAudioClip(audio.bossSpawnClip, spawnPos);
         if (bossEnemy.bossSpawnGruntClip) {

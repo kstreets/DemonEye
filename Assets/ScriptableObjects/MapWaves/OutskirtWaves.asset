@@ -15,7 +15,7 @@ MonoBehaviour:
   timeBeforeFirstPhase: 10
   enemySeparationMultiplier: 1.25
   maxAccrueTime: 20
-  accrueTimePerEnemy: 0.1
+  accrueTimePerEnemy: 0.3
   maxTimeFromActions: 8
   minTimeBetweenRangedAttacks: 1.5
   maxTimeBetweenRangedAttacks: 2.5
@@ -31,7 +31,7 @@ MonoBehaviour:
   phasePools:
   - name: Wave 1
     musicIntensity: 0
-    maxDuration: 20
+    maxDuration: 30
     spawnDuration: 10
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 13, y: 17}
@@ -68,7 +68,7 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
   - name: Wave 2
     musicIntensity: 0
-    maxDuration: 20
+    maxDuration: 30
     spawnDuration: 10
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 8, y: 10}
@@ -105,7 +105,7 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
   - name: Wave 3
     musicIntensity: 1
-    maxDuration: 20
+    maxDuration: 30
     spawnDuration: 15
     startNextPhaseEarlyDelay: 10
     spawnCellRange: {x: 11, y: 17}

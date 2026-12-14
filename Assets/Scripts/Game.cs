@@ -140,6 +140,7 @@ public static partial class Game {
     static void ClearPerFrameData() {
         thisFrame.flags = FrameFlags.None;
         thisFrame.enemyKillCount.Clear();
+        thisFrame.critStreaks.Clear();
         thisFrame.data.Reset();
     }
 

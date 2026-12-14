@@ -70,7 +70,7 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
     - name: Variant 1
       enemyBatches:
-      - enemyCount: 40
+      - enemyCount: 24
         enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
   - name: Wave 2
     musicIntensity: 0
@@ -107,9 +107,9 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 50
+      - enemyCount: 54
         enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
-      - enemyCount: 70
+      - enemyCount: 64
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
   - name: Wave 3
     musicIntensity: 0
@@ -146,10 +146,12 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 100
+      - enemyCount: 90
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
       - enemyCount: 25
         enemyData: {fileID: 11400000, guid: 32cbf20c358e9904cacd9be297ab7e7f, type: 2}
+      - enemyCount: 18
+        enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 4
     musicIntensity: 0
     maxDuration: 75
@@ -185,13 +187,13 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 80
+      - enemyCount: 61
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
-      - enemyCount: 50
+      - enemyCount: 38
         enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
-      - enemyCount: 40
+      - enemyCount: 31
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 10
+      - enemyCount: 8
         enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 5
     musicIntensity: 0
@@ -228,13 +230,13 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 30
+      - enemyCount: 25
         enemyData: {fileID: 11400000, guid: 32cbf20c358e9904cacd9be297ab7e7f, type: 2}
-      - enemyCount: 30
+      - enemyCount: 25
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 60
+      - enemyCount: 49
         enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
-      - enemyCount: 15
+      - enemyCount: 12
         enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 6
     musicIntensity: 0
@@ -271,13 +273,13 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 100
+      - enemyCount: 119
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
-      - enemyCount: 70
+      - enemyCount: 83
         enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
-      - enemyCount: 40
+      - enemyCount: 48
         enemyData: {fileID: 11400000, guid: 32cbf20c358e9904cacd9be297ab7e7f, type: 2}
-      - enemyCount: 20
+      - enemyCount: 24
         enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 7
     musicIntensity: 0
@@ -314,11 +316,11 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 60
+      - enemyCount: 72
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 80
+      - enemyCount: 95
         enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
-      - enemyCount: 25
+      - enemyCount: 30
         enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 8
     musicIntensity: 0
@@ -355,13 +357,13 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 90
+      - enemyCount: 93
         enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
-      - enemyCount: 80
+      - enemyCount: 83
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 160
+      - enemyCount: 166
         enemyData: {fileID: 11400000, guid: 53c3cf128195d3c44872f0d25801891a, type: 2}
-      - enemyCount: 35
+      - enemyCount: 36
         enemyData: {fileID: 11400000, guid: 279414ac67a0fa94e8cccc1b91783ca3, type: 2}
   - name: Wave 9
     musicIntensity: 0

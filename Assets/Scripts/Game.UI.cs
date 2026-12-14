@@ -42,6 +42,7 @@ public static partial class Game {
         ui.openingDialogueTypewriter.gameObject.SetActive(false);
         ui.traderTutorialDialogueBox.SetActive(false);
         mainMenu.hideoutNotifier.SetActive(false);
+        mainMenu.hideoutLockIcon.SetActive(InTutorial); // Only the tutorial locks the hideout
 
         ui.screenScalingMaintainers = ui.mainCanvasRectTransform.GetComponentsInChildren<ScreenScalingMaintainer>(includeInactive: true);
         ui.damageNumberFontSize = prefabs.damageNumber.GetComponent<TextMeshProUGUI>().fontSize;

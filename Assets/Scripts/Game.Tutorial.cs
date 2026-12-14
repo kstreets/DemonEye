@@ -35,7 +35,6 @@ public static partial class Game {
         ClearInventory(inventories.eyeForge);
 
         mainMenu.hideoutButton.SetClickableState(false);
-        mainMenu.hideoutLockIcon.SetActive(true);
         tutorial.dialogueTypewriter = ui.openingDialogueTypewriter;
         
         int restoreHideoutInputPadding = inputPrompts.hideoutParent.GetComponent<HorizontalLayoutGroup>().padding.left;

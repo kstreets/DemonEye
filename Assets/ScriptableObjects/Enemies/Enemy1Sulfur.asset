@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Lesser Spawn
   type: 0
+  isBoss: 0
   enemyPrefab: {fileID: 7814119993517076521, guid: 952371080981be242a30fd4061fd4934, type: 3}
   animatorOverride: {fileID: 22100000, guid: 67ba03f72d5d50749bdc6dc339915615, type: 2}
   dropPool: {fileID: 11400000, guid: 9eeed80dc208fd04986551102c8859ff, type: 2}
@@ -25,11 +26,12 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   attack: {fileID: 11400000, guid: bb074490463236844bc632ae446f84c9, type: 2}
-  attackDistance: 0.21
-  damage: 12
   speed: 0.47
-  health: 30
+  health: 25
   collisionDamage: 5
-  soulWorthPerKill: 1
+  soulWorthPerKill: 2
   xpWorthPerKill: 5
-  defaultMass: 2.4256005
+  bossCallClip: {fileID: 0}
+  bossSpawnGruntClip: {fileID: 0}
+  bossDeathClip: {fileID: 0}
+  defaultMass: 16.840002

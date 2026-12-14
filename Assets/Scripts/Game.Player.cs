@@ -729,7 +729,7 @@ public static partial class Game {
             DamageEnemy(enemy, damage, isCriticalStrike: false); // DamageEnemy applies the enemy damage multiplier
 
             DemonEyeInstance eye = demonEye.equiped;
-            if (eye.heavyImpactAugment.TryGetValue(out var heavyImpact)) {
+            if (eye.heavyImpactAugment.TryGetValue(out var heavyImpact) && RollProbability(heavyImpact.probability)) {
                 enemy.knockBack = new KnockBackAugment.InstanceData {
                     knockBackDist = heavyImpact.knockBackDist,
                     knockBackSpeed = heavyImpact.knockBackSpeed,

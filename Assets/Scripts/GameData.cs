@@ -779,6 +779,7 @@ public class GameData {
             public TrinketData trinkets;
             public RaidCutsceneData raidCutscene;
             public TutorialTooltipData tutorialTooltips;
+            public QuestRaidData quests;
             public Limiter reteleportLimitter;
             public Limiter enemyRingLimiter;
             public int souls;
@@ -823,11 +824,13 @@ public class GameData {
     public class PerFrameData {
         public FrameFlags flags;
         public Dictionary<EnemyData, int> enemyKillCount = new();
+        public List<int> critStreaks = new(); // Streak length after each crit
         
         // Data to auto reset every frame
         public struct Data {
             public int healing;
             public int enemyBloodDropped;
+            public int longRangeKills;
             public ItemInstance foundSearchItem;
             public ItemInstance forgedDemonEye; // Crafted or upgraded at the forge this frame
         }

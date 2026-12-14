@@ -338,15 +338,24 @@ public static partial class Game {
         if (curRaid.mapInstance.isBossMap) return;
         if (!persistentFlags.HasFlag(PersistentFlags.BloodMushroomsUnlocked)) return;
         
-        const float chanceToPlant = 0.067f;
-        if (!RollProbability(chanceToPlant)) return;
-        
-        const float minSpacing = 0.25f;
+        const int maxPerMap = 8;
         List<Vector2> spawns = curRaid.map.state.bloodMushroomSpawns;
+        if (spawns.Count >= maxPerMap) return;
+        
+        // Blood near an existing mushroom plants more readily, so they grow in clumps
+        const float minSpacing = 0.08f;
+        const float clumpRadius = 0.6f;
+        bool nearMushroom = false;
         foreach (Vector2 spawn in spawns) {
-            if (Vector2.SqrMagnitude(spawn - pos) < minSpacing) return;
+            float dist = Vector2.Distance(spawn, pos);
+            if (dist < minSpacing) return;
+            nearMushroom |= dist < clumpRadius;
         }
-        spawns.Add(pos);
+        
+        const float chanceToPlant = 0.03f;
+        const float chanceToPlantInClump = 0.2f;
+        if (!RollProbability(nearMushroom ? chanceToPlantInClump : chanceToPlant)) return;
+        spawns.Add(pos + (Vector2)RotationVector360(0f, 0.1f));
     }
 
     static Vector2 ClampPositionToMap(Vector2 origin, Vector2 target, float bufferRadius) {

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d4d20277d10e0489f4a0bf8ac49946, type: 3}
+  m_Name: UnderFire
+  m_EditorClassIdentifier: Assembly-CSharp::Quest
+  uuid: 1136213629
+  title: Under Fire
+  description: Anyone can patch themselves up hiding behind a rock. Real demons drink their potions with a crowd clawing at them. Get surrounded, properly surrounded, and heal through it.
+  traderReputationReward: 250
+  objectives:
+  - id: 1
+    type: 250
+    description: 
+    targetValue: 100
+    targetEnemy: {fileID: 0}
+    targetItem: {fileID: 0}
+    targetItemType: {fileID: 0}
+    targetMap: {fileID: 0}
+    keepFetchedItems: 0
+    requiredCount: 8
+    retroactive: 0

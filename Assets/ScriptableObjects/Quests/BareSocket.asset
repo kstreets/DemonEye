@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d4d20277d10e0489f4a0bf8ac49946, type: 3}
+  m_Name: BareSocket
+  m_EditorClassIdentifier: Assembly-CSharp::Quest
+  uuid: 1767004623
+  title: Bare Socket
+  description: You've gotten soft. Leaning on that Demon Eye like a crutch. Pop it out, leave it in the stash, and clear Outskirts with nothing but an empty socket. If you can't, you never really earned the eye in the first place.
+  traderReputationReward: 250
+  objectives:
+  - id: 1
+    type: 190
+    description: 
+    targetValue: 1
+    targetEnemy: {fileID: 0}
+    targetItem: {fileID: 0}
+    targetItemType: {fileID: 0}
+    targetMap: {fileID: 11400000, guid: a084d4e7745af28498dbdbe8ced97dd5, type: 2}
+    keepFetchedItems: 0
+    requiredCount: 0

@@ -28,6 +28,19 @@ public static partial class Game {
         MultiKill              = 160,
         CraftEyeWithStacks     = 170,
         CraftEyeWithUpgrades   = 180,
+        ClearingMapWithoutEye  = 190,
+        ExtractSurrounded      = 200,
+        PentagramLevel         = 210,
+        DemonEyeLevel          = 220,
+        LongRangeKill          = 230,
+        TimedBossKill          = 240,
+        HealingSurrounded      = 250,
+        CritStreak             = 260,
+    }
+
+    public struct QuestRaidData {
+        public bool demonEyeUsed; // Equipped at any point this raid
+        public float bossSpawnTime;
     }
     
     [Serializable]
@@ -41,16 +54,26 @@ public static partial class Game {
         public ItemType targetItemType;
         public MapData targetMap;
         public bool keepFetchedItems;
-        [Tooltip("Multi kill: kills at once. Extract after wave: the wave to reach. Craft eye: stacks of one upgrade, or different upgrades")]
+        [Tooltip("Multi kill: kills at once. Extract after wave: the wave to reach. Extract and healing surrounded: enemies close by. Pentagram and Demon Eye level: the level to reach. Crit streak: crits in a row. Timed boss kill: seconds, any boss without a target enemy. Craft eye: stacks of one upgrade, or different upgrades")]
         public int requiredCount;
+        [Tooltip("Makes progress before the quest unlocks")]
+        public bool retroactive;
     }
     
     public static string GetObjectiveDescription(ObjectiveData obj) {
         return obj.type switch {
-            QuestObjectiveTypes.Kill when obj.targetValue == 1 && obj.targetEnemy.isBoss => $"Kill the {obj.targetEnemy.displayName}",
-            QuestObjectiveTypes.Kill        => $"Kill {obj.targetValue} {obj.targetEnemy.displayName}s",
+            QuestObjectiveTypes.Kill when obj.targetValue == 1 && obj.targetEnemy.isBoss => $"Kill the {obj.targetEnemy.displayName}{OnMap()}",
+            QuestObjectiveTypes.Kill        => $"Kill {obj.targetValue} {obj.targetEnemy.displayName}s{OnMap()}",
             QuestObjectiveTypes.SoulsBanked => $"Bank {obj.targetValue} souls from one extraction{OnMap()}",
             QuestObjectiveTypes.ExtractAfterWave => $"Reach wave {obj.requiredCount}{OnMap()} and extract",
+            QuestObjectiveTypes.ClearingMapWithoutEye => $"Clear all waves{OnMap()} without a Demon Eye equipped",
+            QuestObjectiveTypes.ExtractSurrounded => $"Extract with {obj.requiredCount} enemies close by{OnMap()}",
+            QuestObjectiveTypes.PentagramLevel => $"Upgrade the Pentagram to level {obj.requiredCount}",
+            QuestObjectiveTypes.DemonEyeLevel  => $"Upgrade a Demon Eye to level {obj.requiredCount}",
+            QuestObjectiveTypes.LongRangeKill  => $"Kill {obj.targetValue} enemies from long range",
+            QuestObjectiveTypes.HealingSurrounded => $"Restore {obj.targetValue} health with {obj.requiredCount} enemies close by",
+            QuestObjectiveTypes.CritStreak => $"Land {obj.requiredCount} critical strikes in a row" + (obj.targetValue > 1 ? $", {obj.targetValue} times" : ""),
+            QuestObjectiveTypes.TimedBossKill  => $"Kill {(obj.targetEnemy ? $"the {obj.targetEnemy.displayName}" : "a boss")} within {obj.requiredCount} seconds of it appearing",
             QuestObjectiveTypes.MultiKill   => $"Kill {obj.requiredCount} enemies at once" + (obj.targetValue > 1 ? $", {obj.targetValue} times" : ""),
             QuestObjectiveTypes.CraftEyeWithStacks   => $"Craft a Demon Eye with {obj.requiredCount} of the same upgrade",
             QuestObjectiveTypes.CraftEyeWithUpgrades => $"Craft a Demon Eye with {obj.requiredCount} different upgrades",
@@ -124,7 +147,10 @@ public static partial class Game {
     static void UpdateQuests() {
         if (InTutorial) return;
         UpdateRecentKills();
-        
+        if (InRaid && demonEye.equiped != demonEye.empty) {
+            curRaid.data.quests.demonEyeUsed = true;
+        }
+
         foreach (QuestPackage questsActivePkg in quests.activePkgs) {
             Quest quest = questsActivePkg.questNode.curQuest;
             bool wasComplete = QuestIsComplete(quest);
@@ -138,12 +164,22 @@ public static partial class Game {
                 PushNotification($"Quest Completed\n {quest.title}");
             }
         }
+
+        // Retroactive objectives make progress before their quest unlocks
+        foreach (Quest quest in quests.graph.unorderedQuests) {
+            if (quest.state.submitted || QuestIsActive(quest)) continue;
+            foreach (ObjectiveData obj in quest.objectives) {
+                if (obj.retroactive) {
+                    UpdateQuestObjective(quest, obj);
+                }
+            }
+        }
     }
 
     static void UpdateQuestObjective(Quest quest, ObjectiveData obj) {
         switch (obj.type) {
             case QuestObjectiveTypes.Kill: {
-                if (thisFrame.enemyKillCount.TryGetValue(obj.targetEnemy, out int kills)) {
+                if (OnTargetMap(obj) && thisFrame.enemyKillCount.TryGetValue(obj.targetEnemy, out int kills)) {
                     IncreaseProgressValue(quest, obj, kills);
                 }
                 break;
@@ -168,6 +204,12 @@ public static partial class Game {
                 if (curRaid.state == RaidState.PostFinalWave && curRaid.stateSwitchedThisFrame) {
                     int increase = curRaid.map == obj.targetMap ? 1 : 0;
                     IncreaseProgressValue(quest, obj, increase);
+                }
+                break;
+            }
+            case QuestObjectiveTypes.ClearingMapWithoutEye: {
+                if (curRaid.state == RaidState.PostFinalWave && curRaid.stateSwitchedThisFrame && OnTargetMap(obj) && !curRaid.data.quests.demonEyeUsed) {
+                    IncreaseProgressValue(quest, obj, 1);
                 }
                 break;
             }
@@ -227,6 +269,53 @@ public static partial class Game {
                 }
                 break;
             }
+            case QuestObjectiveTypes.ExtractSurrounded: {
+                if (JustExtracted() && OnTargetMap(obj) && CountEnemiesNearPlayer(surroundedRadius) >= obj.requiredCount) {
+                    IncreaseProgressValue(quest, obj, 1);
+                }
+                break;
+            }
+            case QuestObjectiveTypes.PentagramLevel: {
+                if (hideoutState.pentagramLevelIndex + 1 >= obj.requiredCount) {
+                    SetProgressValue(quest, obj, obj.targetValue);
+                }
+                break;
+            }
+            case QuestObjectiveTypes.DemonEyeLevel: {
+                ItemInstance forgedEye = thisFrame.data.forgedDemonEye;
+                if (forgedEye != null && forgedEye.DemonEyeLevel >= obj.requiredCount) {
+                    IncreaseProgressValue(quest, obj, 1);
+                }
+                break;
+            }
+            case QuestObjectiveTypes.LongRangeKill: {
+                IncreaseProgressValue(quest, obj, thisFrame.data.longRangeKills);
+                break;
+            }
+            case QuestObjectiveTypes.HealingSurrounded: {
+                int healing = thisFrame.data.healing;
+                if (InRaid && healing > 0 && CountEnemiesNearPlayer(surroundedRadius) >= obj.requiredCount) {
+                    IncreaseProgressValue(quest, obj, healing);
+                }
+                break;
+            }
+            case QuestObjectiveTypes.CritStreak: {
+                foreach (int streak in thisFrame.critStreaks) {
+                    if (streak == obj.requiredCount) {
+                        IncreaseProgressValue(quest, obj, 1);
+                    }
+                }
+                break;
+            }
+            case QuestObjectiveTypes.TimedBossKill: {
+                if (Time.time - curRaid.data.quests.bossSpawnTime > obj.requiredCount) break;
+                foreach (EnemyData killed in thisFrame.enemyKillCount.Keys) {
+                    if (killed.isBoss && (obj.targetEnemy == null || killed == obj.targetEnemy)) {
+                        IncreaseProgressValue(quest, obj, 1);
+                    }
+                }
+                break;
+            }
             case QuestObjectiveTypes.ExtractAfterWave: {
                 if (JustExtracted() && OnTargetMap(obj) && spawnManager.CurWaveNumber >= obj.requiredCount) {
                     IncreaseProgressValue(quest, obj, 1);
@@ -264,6 +353,19 @@ public static partial class Game {
 
     static bool JustExtracted() => thisFrame.flags.HasAnyFlag(FrameFlags.ExitTaken | FrameFlags.EarlyExitTaken);
     static bool OnTargetMap(ObjectiveData obj) => obj.targetMap == null || curRaid.map == obj.targetMap;
+
+    const float surroundedRadius = 2f;
+    const float longRangeKillDistance = 2f; // Most of the way to the screen's top and bottom edges
+
+    static int CountEnemiesNearPlayer(float radius) {
+        int count = 0;
+        foreach (Enemy enemy in entities.enemies) {
+            if (enemy.gameObject.activeInHierarchy && Vector2.Distance(player.Center, enemy.Center) <= radius) {
+                count++;
+            }
+        }
+        return count;
+    }
 
     // Kills spread over a few frames, like an explosion's, still count as at once
     const float multiKillWindow = 0.25f;

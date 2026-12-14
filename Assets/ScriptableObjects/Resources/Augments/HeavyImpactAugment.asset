@@ -26,3 +26,4 @@ MonoBehaviour:
     barterRequirements: []
   knockBackDist: 0.7
   knockBackSpeed: 2
+  probability: 0.2
