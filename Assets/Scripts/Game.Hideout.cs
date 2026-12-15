@@ -141,7 +141,7 @@ public static partial class Game {
             while (weightedUpperRange < maxUpperRange && RollProbability(stockCountSkew)) {
                 weightedUpperRange++;
             }
-            int stackCount = Random.Range(lowerRange, weightedUpperRange); 
+            int stackCount = Random.Range(lowerRange, weightedUpperRange + 1); // Int Random.Range excludes the max
             TryAddItemToInventory(inventories.trader, item, stackCount);
         }
         
@@ -225,6 +225,14 @@ public static partial class Game {
         ClearInventory(inventories.transaction);
     }
 
+    // A controller has no way to click the buy tab while moving around, so landing on a trader item switches to buying
+    static void CheckToSwitchToBuying(InventoryHoverInfo hoverInfo) {
+        if (!UsingControllerAsPointer || !OnTradingTab || transactionState != TransactionState.Selling || IsDraggingItem) return;
+        if (hoverInfo.inventory != inventories.trader || !PlayerMovedPointerThisFrame()) return;
+        if (!TryGetItemFromHoverInfo(hoverInfo, out _)) return;
+        SetTradingSlot(hoverInfo.inventory.slots[hoverInfo.slotIndex], tweenSize: false);
+    }
+
     static void OnSellTogglePressed() {
         transactionState = TransactionState.Selling;
         transactionPanel.inventoryParent.gameObject.SetActive(true);
@@ -244,18 +252,6 @@ public static partial class Game {
         SuppressInventoryPopup();
         PlayAudioClip(audio.cashRegisterClip);
         thisFrame.flags |= FrameFlags.SoldToTrader;
-
-        { // For Trailer
-            traderDialogueTween.Stop();
-            traderPanel.shopTextTypewriter.gameObject.SetActive(false);
-            traderDialogueTween = Tween.Delay(0.1f, () => {
-                var typewriter = traderPanel.shopTextTypewriter;
-                string dialogue = traderGreetings.GetRandom(prevTraderDialogue);
-                prevTraderDialogue = dialogue;
-                typewriter.ShowText("{ffade}{shake}" + "Are you finished with those quests yet?");
-                typewriter.gameObject.SetActive(true);
-            });
-        }
     }
 
     static void OnMoneyPurchaseButtonPressed() {
@@ -925,15 +921,25 @@ public static partial class Game {
             ReleaseQuestPackage(CreateQuestPackage());
         }
         
-        HashSet<QuestGraphRuntime.Node> initialQuestNodes = new();
+        FillActiveQuests();
+        RefreshQuestDisplays();
+    }
+
+    // More than this pushes the controller input prompts off the quest panel
+    const int maxActiveQuests = 4;
+
+    // Unlocked quests past the limit wait until one is submitted
+    static void FillActiveQuests() {
+        HashSet<QuestGraphRuntime.Node> unlockedQuestNodes = new();
         foreach (QuestGraphRuntime.Node node in quests.graph.rootNode.nextNodes) {
-            FindStartingQuestNodes(initialQuestNodes, node);
+            FindStartingQuestNodes(unlockedQuestNodes, node);
         }
         
-        foreach (QuestGraphRuntime.Node questNode in initialQuestNodes) {
-            AddQuestToDisplay(questNode); 
+        foreach (QuestGraphRuntime.Node questNode in unlockedQuestNodes) {
+            if (quests.activePkgs.Count >= maxActiveQuests) break;
+            if (QuestIsActive(questNode.curQuest)) continue;
+            AddQuestToDisplay(questNode);
         }
-        RefreshQuestDisplays();
     }
 
     static void FindStartingQuestNodes(HashSet<QuestGraphRuntime.Node> nodes, QuestGraphRuntime.Node curNode) {
@@ -1033,17 +1039,14 @@ public static partial class Game {
         // if there is none because RefreshQuestDisplays() will handle the null for us
         quests.presentingPkg = null;
         
-        if (questPackage.questNode.nextNodes != null) {
-            foreach (QuestGraphRuntime.Node nextQuestNode in compQuestNode.nextNodes) {
-                Quest nextQuest = nextQuestNode.curQuest;
-                if (nextQuest.state.submitted || QuestIsActive(nextQuest)) continue;
-                AddQuestToDisplay(nextQuestNode);
-                quests.presentingPkg ??= quests.activePkgs[^1];
-            }
-        }
-        
-        // Remove from active list so RefreshQuestDisplays() doesn't choose this one.
+        // Removed first so it frees its spot and RefreshQuestDisplays() doesn't choose it
         quests.activePkgs.Remove(questPackage);
+        
+        int activeCountBeforeFill = quests.activePkgs.Count;
+        FillActiveQuests();
+        if (quests.activePkgs.Count > activeCountBeforeFill) {
+            quests.presentingPkg = quests.activePkgs[^1];
+        }
         
         RefreshQuestDisplays();
         SaveGameState();
@@ -1095,8 +1098,7 @@ public static partial class Game {
         );
         skillsPanel.panel.intellectSkillRow.Init(skillUpgradePaths.intellect.MaxLevel, 
             $"{DisplayProbIncrease(config.gameplay.critChanceIncPerLevel)} Critical Strike Chance\n" +
-            $"{DisplayMultiplierIncrease(config.gameplay.critMultiplierIncPerLevel)} Critical Strike Multiplier\n" +
-            $"{DisplayIncrease(config.gameplay.projectileCountIncPerLevel)} Projectile Count"
+            $"{DisplayMultiplierIncrease(config.gameplay.critMultiplierIncPerLevel)} Critical Strike Multiplier"
         );
         skillsPanel.panel.lifeBloodSkillRow.Init(skillUpgradePaths.lifeBlood.MaxLevel, 
             $"{DisplayIncrease(config.gameplay.healthIncPerLevel)} Max Health\n" +
@@ -1170,7 +1172,6 @@ public static partial class Game {
         pStats.itemHealingRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.ItemHealing));
         pStats.lootingSpeedRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.LootingSpeed));
         pStats.movementSpeedRow.statValueText.text = DisplayProbNoColor(GetPlayerStat(PlayerStat.MovementSpeedPercentage));
-        pStats.projectileCountRow.statValueText.text = DisplayNumberNoColor(GetPlayerStat(PlayerStat.ProjectileCount));
         
         RefreshSkillRow(skills.hasteSkillRow, skillUpgradePaths.haste, player.state.hasteSkillLevel);
         RefreshSkillRow(skills.intellectSkillRow, skillUpgradePaths.intellect, player.state.intellectSkillLevel);

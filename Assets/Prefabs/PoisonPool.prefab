@@ -257,7 +257,7 @@ Animator:
   m_WriteDefaultValuesOnDisable: 0
 --- !u!212 &6428618780364786475
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -314,6 +314,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
+  m_BlendShapeWeights: []
 --- !u!114 &175106112392851441
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -331,7 +332,7 @@ MonoBehaviour:
   radius: 0
   size: {x: 0.37, y: 0.21}
   capsuleDirection: 1
-  damageFrame: 0
+  damageFrame: 7
   attackDir: 0
   mirrorForLeft: 0
 --- !u!114 &6315926762380109213
@@ -348,7 +349,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BubbleSpawner
   bubblePrefab: {fileID: 3572148981998031263, guid: e29fec99904275c41922f28ea1eb3efa, type: 3}
   bubbleClip: {fileID: 11400000, guid: a2e971548a9c443478fee1284bc5c6b9, type: 2}
-  tint: {r: 0.5240189, g: 1, b: 0.19182372, a: 1}
+  tint: {r: 1, g: 0.9757306, b: 0.19215685, a: 1}
   spawnPoints:
   - {fileID: 2779547679458077285}
   - {fileID: 7531477507815321236}

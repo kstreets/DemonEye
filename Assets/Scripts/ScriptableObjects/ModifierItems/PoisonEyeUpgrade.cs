@@ -8,11 +8,9 @@ public class PoisonEyeUpgrade : EyeUpgrade {
         public float probability;
         public float damageMulti;
         public float minHealthPercentForMulti;
-        public float radius;
     }
     
     public float probability;
-    public float radius;
     public float damageMulti;
     public float minHealthPercentForMulti; 
 
@@ -21,7 +19,6 @@ public class PoisonEyeUpgrade : EyeUpgrade {
             probability = GetProbability(stackCount),
             damageMulti = GetDamageMulti(stackCount),
             minHealthPercentForMulti = minHealthPercentForMulti,
-            radius = radius,
         };
     }
 

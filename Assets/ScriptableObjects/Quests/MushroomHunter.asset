@@ -14,10 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: 737720791
   title: Mushroom Hunter
-  description: I've been experimenting with black truffles recently to try and deduce
-    their alchemical potential but have ran out. The only thing I've discovered about
-    them so far is that they taste good, but there must be something useful I can
-    make from it.
+  description: I've been experimenting with black truffles recently to try and deduce their alchemical potential but have run out. The only thing I've discovered about them so far is that they taste good, but there must be something useful I can make from them.
   traderReputationReward: 100
   objectives:
   - id: 1
@@ -29,3 +26,5 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
+    retroactive: 0

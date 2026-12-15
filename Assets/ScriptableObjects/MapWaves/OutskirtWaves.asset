@@ -187,9 +187,9 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
   - name: Wave 5
     musicIntensity: 2
-    maxDuration: 32
-    spawnDuration: 25
-    startNextPhaseEarlyDelay: 10
+    maxDuration: 30
+    spawnDuration: 30
+    startNextPhaseEarlyDelay: 7
     spawnCellRange: {x: 16, y: 22}
     reteleportCount: 8
     reteleportInterval: 0.7
@@ -226,10 +226,10 @@ MonoBehaviour:
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
   - name: Wave 6
     musicIntensity: 2
-    maxDuration: 25
-    spawnDuration: 25
+    maxDuration: 33
+    spawnDuration: 33
     startNextPhaseEarlyDelay: 0
-    spawnCellRange: {x: 16, y: 22}
+    spawnCellRange: {x: 17, y: 23}
     reteleportCount: 8
     reteleportInterval: 0.8
     spawnRateCurve:
@@ -259,11 +259,11 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 100
+      - enemyCount: 80
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 70
+      - enemyCount: 65
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 25
+      - enemyCount: 22
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
   swarm:
     chance: 0

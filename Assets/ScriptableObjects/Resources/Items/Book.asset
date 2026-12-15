@@ -20,7 +20,7 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: 3aa9d6e5cf74e89469679d25c1a431eb, type: 2}
   priceCategory: {fileID: 0}
   buyPrice: 0
-  sellPrice: 6000
+  sellPrice: 4000
   mapSpawning:
     spawnsOnAll: 1
     firstSpawnMap: {fileID: 0}

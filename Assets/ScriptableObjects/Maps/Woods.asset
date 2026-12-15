@@ -26,8 +26,8 @@ MonoBehaviour:
   difficultyText: Medium
   unlockRequirement: Complete Outskirts to unlock
   comingSoon: 0
-  altarSoulPrice: 75
-  exitPortalSoulPrice: 200
+  altarSoulPrice: 50
+  exitPortalSoulPrice: 300
   exitPortalsCount: 1
   minExtractionDist: 7.5
   playerCantBleed: 0

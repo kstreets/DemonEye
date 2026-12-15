@@ -216,7 +216,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8881878
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -273,6 +273,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &8881879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -290,8 +291,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &20968248
 GameObject:
   m_ObjectHideFlags: 0
@@ -327,7 +328,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &20968250
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -384,6 +385,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &20968251
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -399,6 +401,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.5
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &30367752
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1240,7 +1244,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &142216183
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1297,6 +1301,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &142216184
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1312,6 +1317,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &144439836
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1408,7 +1415,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &169990337
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1465,6 +1472,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &173499571
 GameObject:
   m_ObjectHideFlags: 0
@@ -1500,7 +1508,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &173499573
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1557,6 +1565,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &173499574
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1574,8 +1583,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &195718835
 GameObject:
   m_ObjectHideFlags: 0
@@ -1626,11 +1635,11 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!212 &195718838
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1687,6 +1696,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &197692727
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2027,7 +2037,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &260268444
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2084,6 +2094,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &260268445
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2099,6 +2110,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 0.5
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &265070535
 GameObject:
   m_ObjectHideFlags: 0
@@ -2134,7 +2147,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &265070537
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2191,6 +2204,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &265070538
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2206,6 +2220,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &275320051
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2365,7 +2381,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &278407727
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2422,6 +2438,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &278407728
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2437,6 +2454,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 0.5
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &287544110
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2534,7 +2553,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &297802488
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2591,6 +2610,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &297802489
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2606,6 +2626,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &303682091
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2770,7 +2792,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &343224804
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -2827,6 +2849,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &343224805
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2842,6 +2865,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &356562030
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3001,7 +3026,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &374091961
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3058,6 +3083,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &374091962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3073,6 +3099,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &375587349
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3170,7 +3198,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &376213301
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3227,6 +3255,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &376213302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3242,6 +3271,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 5684300478470835813, guid: 9a1d6fd835fa2474a9cdbed7d6ada3f8, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &378785993
 GameObject:
   m_ObjectHideFlags: 0
@@ -3277,7 +3308,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &378785995
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3334,6 +3365,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &378785996
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3349,6 +3381,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &379145137
 GameObject:
   m_ObjectHideFlags: 0
@@ -3384,7 +3418,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &379145139
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3441,6 +3475,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &379145140
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3456,6 +3491,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 5684300478470835813, guid: 9a1d6fd835fa2474a9cdbed7d6ada3f8, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &381874970
 GameObject:
   m_ObjectHideFlags: 0
@@ -3491,7 +3528,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &381874972
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3548,6 +3585,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &381874973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3563,6 +3601,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &392492130
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3660,7 +3700,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &395370448
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -3717,6 +3757,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &395370449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3734,8 +3775,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &403450371
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4019,7 +4060,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &425318717
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -4076,6 +4117,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &425318718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4091,6 +4133,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &432344650
 GameObject:
   m_ObjectHideFlags: 0
@@ -4126,7 +4170,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &432344652
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -4183,6 +4227,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &432344653
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4198,6 +4243,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &433065824
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4295,7 +4342,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &440252536
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -4352,6 +4399,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &440252537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4367,6 +4415,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &454113320
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5061,7 +5111,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &547799912
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -5118,6 +5168,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &547799913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5133,6 +5184,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &559070994
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5230,7 +5283,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &561440292
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -5287,6 +5340,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &561440293
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5302,6 +5356,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &564986367
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5683,7 +5739,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &641287091
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -5740,6 +5796,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &641287092
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5755,6 +5812,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 1160536062516325457, guid: 9cf0359de9b7f2444a8f0111aecd246c, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &643245928
 GameObject:
   m_ObjectHideFlags: 0
@@ -29368,17 +29427,22 @@ Tilemap:
       m_AllTileFlags: 1073741825
   m_AnimatedTiles: {}
   m_TileAssetArray:
-  - m_RefCount: 2342
+  - serializedVersion: 2
+    m_RefCount: 2342
     m_Data: {fileID: 11400000, guid: 159532280e5a9514fbd10807d822c41b, type: 2}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 54211babc8a4c4846a7e7f5f0bd45812, type: 2}
   m_TileSpriteArray:
-  - m_RefCount: 2342
+  - serializedVersion: 2
+    m_RefCount: 2342
     m_Data: {fileID: 8663717305663940273, guid: 267c086be2e19d64ca84bb3e3b36075c, type: 3}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: -1340283168, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
   m_TileMatrixArray:
-  - m_RefCount: 2343
+  - serializedVersion: 2
+    m_RefCount: 2343
     m_Data:
       e00: 1
       e01: 0
@@ -29397,7 +29461,8 @@ Tilemap:
       e32: 0
       e33: 1
   m_TileColorArray:
-  - m_RefCount: 2343
+  - serializedVersion: 2
+    m_RefCount: 2343
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
@@ -29458,7 +29523,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &674422628
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -29515,6 +29580,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &674422629
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29530,6 +29596,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &677108368
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29937,7 +30005,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &716185682
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -29994,6 +30062,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &716185683
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30009,6 +30078,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 5684300478470835813, guid: 9a1d6fd835fa2474a9cdbed7d6ada3f8, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &731729231
 GameObject:
   m_ObjectHideFlags: 0
@@ -30044,7 +30115,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &731729233
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -30101,6 +30172,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &731729234
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30118,8 +30190,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &741810688
 GameObject:
   m_ObjectHideFlags: 0
@@ -30155,7 +30227,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &741810690
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -30212,6 +30284,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &741810691
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30227,6 +30300,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &763829267
 GameObject:
   m_ObjectHideFlags: 0
@@ -30261,7 +30336,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &763829269
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -30318,6 +30393,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &766689123
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -46157,313 +46233,466 @@ Tilemap:
       m_AllTileFlags: 1073741825
   m_AnimatedTiles: {}
   m_TileAssetArray:
-  - m_RefCount: 9
+  - serializedVersion: 2
+    m_RefCount: 9
     m_Data: {fileID: 11400000, guid: a6e83e807797de54fb370cb6be78669f, type: 2}
-  - m_RefCount: 17
+  - serializedVersion: 2
+    m_RefCount: 17
     m_Data: {fileID: 11400000, guid: 916e33d065b2836469c6e36b3de48fe2, type: 2}
-  - m_RefCount: 11
+  - serializedVersion: 2
+    m_RefCount: 11
     m_Data: {fileID: 11400000, guid: f91e5055851594d4099685a07ec4ab7c, type: 2}
-  - m_RefCount: 13
+  - serializedVersion: 2
+    m_RefCount: 13
     m_Data: {fileID: 11400000, guid: 8095d7ba893fc5943977fbe6a54e5190, type: 2}
-  - m_RefCount: 12
+  - serializedVersion: 2
+    m_RefCount: 12
     m_Data: {fileID: 11400000, guid: caf4fb294387da24fa8ea37f9056e190, type: 2}
-  - m_RefCount: 19
+  - serializedVersion: 2
+    m_RefCount: 19
     m_Data: {fileID: 11400000, guid: ae5dd0625f7a86044b00f4292fec8349, type: 2}
-  - m_RefCount: 18
+  - serializedVersion: 2
+    m_RefCount: 18
     m_Data: {fileID: 11400000, guid: 902c461351ece1d499a65082daea673e, type: 2}
-  - m_RefCount: 19
+  - serializedVersion: 2
+    m_RefCount: 19
     m_Data: {fileID: 11400000, guid: 5cb3883822d4a5149af466ba8403036b, type: 2}
-  - m_RefCount: 63
+  - serializedVersion: 2
+    m_RefCount: 63
     m_Data: {fileID: 11400000, guid: 865ea194b40fbfc4997346c442f9c1f7, type: 2}
-  - m_RefCount: 31
+  - serializedVersion: 2
+    m_RefCount: 31
     m_Data: {fileID: 11400000, guid: c875f0f3175bd7b48874f9e460564acb, type: 2}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: 11400000, guid: dc992d21680da1049b771c19e5e254f6, type: 2}
-  - m_RefCount: 31
+  - serializedVersion: 2
+    m_RefCount: 31
     m_Data: {fileID: 11400000, guid: fadaa11a597c6e24b810857c3f0a710a, type: 2}
-  - m_RefCount: 61
+  - serializedVersion: 2
+    m_RefCount: 61
     m_Data: {fileID: 11400000, guid: 54211babc8a4c4846a7e7f5f0bd45812, type: 2}
-  - m_RefCount: 22
+  - serializedVersion: 2
+    m_RefCount: 22
     m_Data: {fileID: 11400000, guid: 226714ecd74f7104aa6044185d2f977f, type: 2}
-  - m_RefCount: 47
+  - serializedVersion: 2
+    m_RefCount: 47
     m_Data: {fileID: 11400000, guid: d7fd3c5c3f4b93346b1522339b2d1d9a, type: 2}
-  - m_RefCount: 39
+  - serializedVersion: 2
+    m_RefCount: 39
     m_Data: {fileID: 11400000, guid: f51a7db80aa9bb44b81dbd70e6cacb9d, type: 2}
-  - m_RefCount: 45
+  - serializedVersion: 2
+    m_RefCount: 45
     m_Data: {fileID: 11400000, guid: 76b9502964b0dcb4e8174653aa929b8b, type: 2}
-  - m_RefCount: 56
+  - serializedVersion: 2
+    m_RefCount: 56
     m_Data: {fileID: 11400000, guid: 87005e2d5dbf02845823520e1c247ce5, type: 2}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: 11400000, guid: eaec07dd21c4bd349bfcde8b379c627a, type: 2}
-  - m_RefCount: 30
+  - serializedVersion: 2
+    m_RefCount: 30
     m_Data: {fileID: 11400000, guid: 9d17f96d43405434cbf3ed41834f7581, type: 2}
-  - m_RefCount: 5
+  - serializedVersion: 2
+    m_RefCount: 5
     m_Data: {fileID: 11400000, guid: aaca0ef321f30a846a2d96a2ad792e58, type: 2}
-  - m_RefCount: 34
+  - serializedVersion: 2
+    m_RefCount: 34
     m_Data: {fileID: 11400000, guid: 3a1bb0503e49c6941b8efcef799f5eec, type: 2}
-  - m_RefCount: 48
+  - serializedVersion: 2
+    m_RefCount: 48
     m_Data: {fileID: 11400000, guid: d5eaa9026808e084eb59b2445c3e095a, type: 2}
-  - m_RefCount: 49
+  - serializedVersion: 2
+    m_RefCount: 49
     m_Data: {fileID: 11400000, guid: b294a440468b9e441a37e5bddef09bc8, type: 2}
-  - m_RefCount: 53
+  - serializedVersion: 2
+    m_RefCount: 53
     m_Data: {fileID: 11400000, guid: 9fd508baa2f5bfd4ead1494c1612a1b4, type: 2}
-  - m_RefCount: 41
+  - serializedVersion: 2
+    m_RefCount: 41
     m_Data: {fileID: 11400000, guid: e683b3656922c6f45856f350200ac3c8, type: 2}
-  - m_RefCount: 35
+  - serializedVersion: 2
+    m_RefCount: 35
     m_Data: {fileID: 11400000, guid: e96ad98820c44dc4292ffd673fb9902d, type: 2}
-  - m_RefCount: 36
+  - serializedVersion: 2
+    m_RefCount: 36
     m_Data: {fileID: 11400000, guid: 52875e23ceb9ff24db9fd4e9968655cb, type: 2}
-  - m_RefCount: 12
+  - serializedVersion: 2
+    m_RefCount: 12
     m_Data: {fileID: 11400000, guid: 14d9aa955f7497b4097daa3f084590d1, type: 2}
-  - m_RefCount: 42
+  - serializedVersion: 2
+    m_RefCount: 42
     m_Data: {fileID: 11400000, guid: 789402dca08469440b90d8e8424cb96d, type: 2}
-  - m_RefCount: 26
+  - serializedVersion: 2
+    m_RefCount: 26
     m_Data: {fileID: 11400000, guid: 0180e5d90d85113468359bc4603669fd, type: 2}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: 11400000, guid: 9bce994ca8761724b845942e980e0266, type: 2}
-  - m_RefCount: 26
+  - serializedVersion: 2
+    m_RefCount: 26
     m_Data: {fileID: 11400000, guid: d32457b25d71fa74b81255b9200d5ead, type: 2}
-  - m_RefCount: 25
+  - serializedVersion: 2
+    m_RefCount: 25
     m_Data: {fileID: 11400000, guid: 4df28a4d20d64e047b2b2164b627c10e, type: 2}
-  - m_RefCount: 28
+  - serializedVersion: 2
+    m_RefCount: 28
     m_Data: {fileID: 11400000, guid: 4e779d61878bf024ba54d5bc8efde971, type: 2}
-  - m_RefCount: 32
+  - serializedVersion: 2
+    m_RefCount: 32
     m_Data: {fileID: 11400000, guid: 17bb35c937f1c7349937ab836e4d7a9f, type: 2}
-  - m_RefCount: 29
+  - serializedVersion: 2
+    m_RefCount: 29
     m_Data: {fileID: 11400000, guid: c99ecec52b708cd4a9787c7b56bbfb20, type: 2}
-  - m_RefCount: 30
+  - serializedVersion: 2
+    m_RefCount: 30
     m_Data: {fileID: 11400000, guid: 2f0c36509b74547468c1b8c74fc65a66, type: 2}
-  - m_RefCount: 13
+  - serializedVersion: 2
+    m_RefCount: 13
     m_Data: {fileID: 11400000, guid: ce5edd9c393019944ab9731a5fd2e722, type: 2}
-  - m_RefCount: 46
+  - serializedVersion: 2
+    m_RefCount: 46
     m_Data: {fileID: 11400000, guid: 3479106797e836943bd3af68c7eb7622, type: 2}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: 11400000, guid: ee5782d2922eeff45ac941d898c91a50, type: 2}
-  - m_RefCount: 7
+  - serializedVersion: 2
+    m_RefCount: 7
     m_Data: {fileID: 11400000, guid: ea98a74230777f24ba354fee1f0610f3, type: 2}
-  - m_RefCount: 34
+  - serializedVersion: 2
+    m_RefCount: 34
     m_Data: {fileID: 11400000, guid: 754853fafee8bad4e9c7da732876a60d, type: 2}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: 11400000, guid: 33a67f7fa0d33804397b9c1ead699839, type: 2}
-  - m_RefCount: 29
+  - serializedVersion: 2
+    m_RefCount: 29
     m_Data: {fileID: 11400000, guid: c37169e346063794d923170ed164648f, type: 2}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: 11400000, guid: 09e0c66a656950249bd86d7a5b308d0a, type: 2}
-  - m_RefCount: 6
+  - serializedVersion: 2
+    m_RefCount: 6
     m_Data: {fileID: 11400000, guid: 9cb08dbee57dc05468c484e3e87a1e17, type: 2}
-  - m_RefCount: 35
+  - serializedVersion: 2
+    m_RefCount: 35
     m_Data: {fileID: 11400000, guid: 0368ef222f9cab04da69cbd57ceae617, type: 2}
-  - m_RefCount: 12
+  - serializedVersion: 2
+    m_RefCount: 12
     m_Data: {fileID: 11400000, guid: df11b03158affdf4da5ea8cfc9bb34f7, type: 2}
-  - m_RefCount: 7
+  - serializedVersion: 2
+    m_RefCount: 7
     m_Data: {fileID: 11400000, guid: dfeaede4d174c3c4aacbb3b86e91ca3d, type: 2}
-  - m_RefCount: 8
+  - serializedVersion: 2
+    m_RefCount: 8
     m_Data: {fileID: 11400000, guid: f2537f1e9568a094d80448a25da7ab87, type: 2}
-  - m_RefCount: 10
+  - serializedVersion: 2
+    m_RefCount: 10
     m_Data: {fileID: 11400000, guid: 9f3c46bd0cdbb574d89631b3279217cc, type: 2}
-  - m_RefCount: 17
+  - serializedVersion: 2
+    m_RefCount: 17
     m_Data: {fileID: 11400000, guid: ca6fa9ccadb2dbf4390afa878a448b9f, type: 2}
-  - m_RefCount: 9
+  - serializedVersion: 2
+    m_RefCount: 9
     m_Data: {fileID: 11400000, guid: 77fdfb0c2120bb44584c71f3d4ebc628, type: 2}
-  - m_RefCount: 9
+  - serializedVersion: 2
+    m_RefCount: 9
     m_Data: {fileID: 11400000, guid: b2904404f8558ed409e76b42865cbd1b, type: 2}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 48ecac0b9d63cbb4997ac75ee176050d, type: 2}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 11400000, guid: ed0b27934186e0a4984bdcaf3adac18d, type: 2}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 11400000, guid: 535601a2d365889429b6883ff2154295, type: 2}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 11400000, guid: 74184f541b458834eb9a885d6f83b144, type: 2}
-  - m_RefCount: 5
+  - serializedVersion: 2
+    m_RefCount: 5
     m_Data: {fileID: 11400000, guid: c5372da044d3102458130e0e1fff1d32, type: 2}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 11400000, guid: 8c8ffef99b0e3aa42b82362f76de7371, type: 2}
-  - m_RefCount: 14
+  - serializedVersion: 2
+    m_RefCount: 14
     m_Data: {fileID: 11400000, guid: e24ed761fd04f374ba2b45f23b636602, type: 2}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 11400000, guid: 8e97015b464ffaa4ea93cec0ed9c9f65, type: 2}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: 11400000, guid: eba1cf89ae634bb4a9eb369d5f4b2398, type: 2}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 101910e94e54b0c4da5832d22e5adc65, type: 2}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 11400000, guid: 48a851c2964586b428cbaf6c4708ca4e, type: 2}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 11400000, guid: 4ccfed5c6ebd9644b89bceda39a8fc43, type: 2}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 11400000, guid: f206639e5fadc6f46b18973e69c010ee, type: 2}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 11400000, guid: c6c1f8b65c0e48f4189f69112a7bf858, type: 2}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 11400000, guid: e4faa2257f88fc04e9f059c3f891dafa, type: 2}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 11400000, guid: 5a4e1d7ea0f5b5a448c68feafa64aa66, type: 2}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 11400000, guid: d4cbb9d31efcea440b177ff3698641fe, type: 2}
-  - m_RefCount: 6
+  - serializedVersion: 2
+    m_RefCount: 6
     m_Data: {fileID: 11400000, guid: 121b19d321b5d344aac744770fa006b0, type: 2}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 11400000, guid: 919af1a2fcfaed342a686772fdbbaae3, type: 2}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: 11400000, guid: 93de0e107707b1b4084a53e2540bfcdb, type: 2}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 8b29c81e06fd4b744b2b9da7ad7b8476, type: 2}
   m_TileSpriteArray:
-  - m_RefCount: 9
+  - serializedVersion: 2
+    m_RefCount: 9
     m_Data: {fileID: -556958431, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 17
+  - serializedVersion: 2
+    m_RefCount: 17
     m_Data: {fileID: 279359882, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 11
+  - serializedVersion: 2
+    m_RefCount: 11
     m_Data: {fileID: -837123231, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 13
+  - serializedVersion: 2
+    m_RefCount: 13
     m_Data: {fileID: -295145032, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 12
+  - serializedVersion: 2
+    m_RefCount: 12
     m_Data: {fileID: -975967590, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 19
+  - serializedVersion: 2
+    m_RefCount: 19
     m_Data: {fileID: 4851721, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 18
+  - serializedVersion: 2
+    m_RefCount: 18
     m_Data: {fileID: 521373858, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 19
+  - serializedVersion: 2
+    m_RefCount: 19
     m_Data: {fileID: 1182082200, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 63
+  - serializedVersion: 2
+    m_RefCount: 63
     m_Data: {fileID: -411012239, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 31
+  - serializedVersion: 2
+    m_RefCount: 31
     m_Data: {fileID: 1902576877, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: 574807919, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 31
+  - serializedVersion: 2
+    m_RefCount: 31
     m_Data: {fileID: 1022628001, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 61
+  - serializedVersion: 2
+    m_RefCount: 61
     m_Data: {fileID: -1340283168, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 22
+  - serializedVersion: 2
+    m_RefCount: 22
     m_Data: {fileID: -889128781, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 47
+  - serializedVersion: 2
+    m_RefCount: 47
     m_Data: {fileID: 1942631801, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 39
+  - serializedVersion: 2
+    m_RefCount: 39
     m_Data: {fileID: 288557093, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 45
+  - serializedVersion: 2
+    m_RefCount: 45
     m_Data: {fileID: -1335939959, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 56
+  - serializedVersion: 2
+    m_RefCount: 56
     m_Data: {fileID: -245448464, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: -1051681789, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 30
+  - serializedVersion: 2
+    m_RefCount: 30
     m_Data: {fileID: 1524500589, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 5
+  - serializedVersion: 2
+    m_RefCount: 5
     m_Data: {fileID: 925379653, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 34
+  - serializedVersion: 2
+    m_RefCount: 34
     m_Data: {fileID: 1455389768, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 48
+  - serializedVersion: 2
+    m_RefCount: 48
     m_Data: {fileID: 940893590, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 49
+  - serializedVersion: 2
+    m_RefCount: 49
     m_Data: {fileID: 917103133, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 53
+  - serializedVersion: 2
+    m_RefCount: 53
     m_Data: {fileID: 1426928064, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 41
+  - serializedVersion: 2
+    m_RefCount: 41
     m_Data: {fileID: -1143270818, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 35
+  - serializedVersion: 2
+    m_RefCount: 35
     m_Data: {fileID: -1672464422, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 36
+  - serializedVersion: 2
+    m_RefCount: 36
     m_Data: {fileID: -1517442706, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 12
+  - serializedVersion: 2
+    m_RefCount: 12
     m_Data: {fileID: -368729337, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 42
+  - serializedVersion: 2
+    m_RefCount: 42
     m_Data: {fileID: 764088555, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 26
+  - serializedVersion: 2
+    m_RefCount: 26
     m_Data: {fileID: -784899394, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: -1031740507, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 26
+  - serializedVersion: 2
+    m_RefCount: 26
     m_Data: {fileID: 512998124, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 25
+  - serializedVersion: 2
+    m_RefCount: 25
     m_Data: {fileID: -793357387, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 28
+  - serializedVersion: 2
+    m_RefCount: 28
     m_Data: {fileID: 577554181, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 32
+  - serializedVersion: 2
+    m_RefCount: 32
     m_Data: {fileID: 1747968663, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 29
+  - serializedVersion: 2
+    m_RefCount: 29
     m_Data: {fileID: 1921365752, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 30
+  - serializedVersion: 2
+    m_RefCount: 30
     m_Data: {fileID: 290856350, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 13
+  - serializedVersion: 2
+    m_RefCount: 13
     m_Data: {fileID: -1538527997, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 46
+  - serializedVersion: 2
+    m_RefCount: 46
     m_Data: {fileID: -103886004, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 7
+  - serializedVersion: 2
+    m_RefCount: 7
     m_Data: {fileID: -1643185424, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 34
+  - serializedVersion: 2
+    m_RefCount: 34
     m_Data: {fileID: -1824943010, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 38
+  - serializedVersion: 2
+    m_RefCount: 38
     m_Data: {fileID: 215840587, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 29
+  - serializedVersion: 2
+    m_RefCount: 29
     m_Data: {fileID: 1239002667, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: 1730630239, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 6
+  - serializedVersion: 2
+    m_RefCount: 6
     m_Data: {fileID: 30959600, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 35
+  - serializedVersion: 2
+    m_RefCount: 35
     m_Data: {fileID: -643588658, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 12
+  - serializedVersion: 2
+    m_RefCount: 12
     m_Data: {fileID: 461551405, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 7
+  - serializedVersion: 2
+    m_RefCount: 7
     m_Data: {fileID: 488406360, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 8
+  - serializedVersion: 2
+    m_RefCount: 8
     m_Data: {fileID: -2082668211, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 10
+  - serializedVersion: 2
+    m_RefCount: 10
     m_Data: {fileID: -40511134, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 17
+  - serializedVersion: 2
+    m_RefCount: 17
     m_Data: {fileID: 971145972, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: 116536799, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 9
+  - serializedVersion: 2
+    m_RefCount: 9
     m_Data: {fileID: 1997885866, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 9
+  - serializedVersion: 2
+    m_RefCount: 9
     m_Data: {fileID: 660235987, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: -935398131, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 785508943, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 5
+  - serializedVersion: 2
+    m_RefCount: 5
     m_Data: {fileID: 1902560702, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 14
+  - serializedVersion: 2
+    m_RefCount: 14
     m_Data: {fileID: 1619467130, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: 1772254643, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: -574617438, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 1675461874, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: -340847058, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 1845104402, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 3
+  - serializedVersion: 2
+    m_RefCount: 3
     m_Data: {fileID: 633811025, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: -1985087170, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 1619851823, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 703732883, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: -1095234646, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: -24869058, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: 1816479953, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: -92588825, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 6
+  - serializedVersion: 2
+    m_RefCount: 6
     m_Data: {fileID: 61008602, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 2
+  - serializedVersion: 2
+    m_RefCount: 2
     m_Data: {fileID: -1932799863, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 4
+  - serializedVersion: 2
+    m_RefCount: 4
     m_Data: {fileID: -716274618, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
-  - m_RefCount: 1
+  - serializedVersion: 2
+    m_RefCount: 1
     m_Data: {fileID: 899095799, guid: 8d540dc49fc145f42be407177c9f2ddf, type: 3}
   m_TileMatrixArray:
-  - m_RefCount: 1560
+  - serializedVersion: 2
+    m_RefCount: 1560
     m_Data:
       e00: 1
       e01: 0
@@ -46482,7 +46711,8 @@ Tilemap:
       e32: 0
       e33: 1
   m_TileColorArray:
-  - m_RefCount: 1560
+  - serializedVersion: 2
+    m_RefCount: 1560
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
@@ -46563,7 +46793,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &780201454
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -46620,6 +46850,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &780201455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46635,6 +46866,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &781237592
 GameObject:
   m_ObjectHideFlags: 0
@@ -46670,7 +46903,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &781237594
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -46727,6 +46960,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &781237595
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46742,6 +46976,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &782254286
 GameObject:
   m_ObjectHideFlags: 0
@@ -46777,7 +47013,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &782254288
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -46834,6 +47070,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &782254289
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46849,6 +47086,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 1160536062516325457, guid: 9cf0359de9b7f2444a8f0111aecd246c, type: 3}
     spawnChance: 0.25
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &782564212
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -47627,9 +47866,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 256d0b3a9e0b13149808bb22e764b7b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapInstance
+  isBossMap: 0
   spawnPositionsParent: {fileID: 499255181}
   resourceParent: {fileID: 820981750}
   exitPortalsParent: {fileID: 583104844}
+  playerSpawn: {fileID: 0}
+  bossSpawn: {fileID: 0}
   mainTilemapRenderer: {fileID: 779296683}
   grid: {fileID: 1315907621}
 --- !u!1001 &892420482
@@ -47853,7 +48095,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &915220238
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -47910,6 +48152,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &915220239
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47925,6 +48168,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &916720256
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48035,9 +48280,11 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!212 &919557976
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -48094,6 +48341,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &923171700
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48501,7 +48749,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &968929531
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -48558,6 +48806,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &968929532
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48575,8 +48824,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &974048285
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -49201,7 +49450,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1072017184
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -49258,6 +49507,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1072017185
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49273,6 +49523,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1097952810
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -49804,7 +50056,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1157844909
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -49861,6 +50113,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1157844910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49876,6 +50129,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1171018349
 GameObject:
   m_ObjectHideFlags: 0
@@ -49911,7 +50166,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1171018351
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -49968,6 +50223,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1171018352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49983,6 +50239,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1185843811
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50436,7 +50694,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1243644972
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -50493,6 +50751,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1243644973
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50508,6 +50767,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 1160536062516325457, guid: 9cf0359de9b7f2444a8f0111aecd246c, type: 3}
     spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!21 &1245380586
 Material:
   serializedVersion: 8
@@ -50875,7 +51136,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1280256420
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -50932,6 +51193,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &1280942022
 GameObject:
   m_ObjectHideFlags: 0
@@ -50967,7 +51229,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1280942024
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -51024,6 +51286,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1280942025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51041,8 +51304,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1292909062
 GameObject:
   m_ObjectHideFlags: 0
@@ -51078,7 +51341,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1292909064
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -51135,6 +51398,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1292909065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51150,6 +51414,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1315907620
 GameObject:
   m_ObjectHideFlags: 0
@@ -111742,7 +112008,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1404312532
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -111799,6 +112065,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1404312533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111814,6 +112081,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1417340293
 GameObject:
   m_ObjectHideFlags: 0
@@ -111849,7 +112118,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1417340295
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -111906,6 +112175,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1417340296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111921,6 +112191,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1435423421
 GameObject:
   m_ObjectHideFlags: 0
@@ -111956,7 +112228,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1435423423
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -112013,6 +112285,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1435423424
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112028,6 +112301,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 5684300478470835813, guid: 9a1d6fd835fa2474a9cdbed7d6ada3f8, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1437139529
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112280,7 +112555,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1473003229
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -112337,6 +112612,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1473003230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112354,8 +112630,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1477928952
 GameObject:
   m_ObjectHideFlags: 0
@@ -112391,7 +112667,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1477928954
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -112448,6 +112724,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1477928955
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112463,6 +112740,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1489253619
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112622,7 +112901,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1491564346
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -112679,6 +112958,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1491564347
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112694,6 +112974,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.8
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1504488353
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112977,7 +113259,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1514005877
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113034,6 +113316,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1514005878
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113049,6 +113332,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 0.5
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1520282588
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -113146,7 +113431,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1529564211
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113203,6 +113488,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1529564212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113218,6 +113504,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1541754687
 GameObject:
   m_ObjectHideFlags: 0
@@ -113253,7 +113541,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1541754689
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113310,6 +113598,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1541754690
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113325,6 +113614,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1545213621
 GameObject:
   m_ObjectHideFlags: 0
@@ -113359,7 +113650,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1545213623
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113416,6 +113707,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &1567966903
 GameObject:
   m_ObjectHideFlags: 0
@@ -113699,7 +113991,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1643126054
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113756,6 +114048,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1643126055
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113771,6 +114064,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1664923196
 GameObject:
   m_ObjectHideFlags: 0
@@ -113806,7 +114101,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1664923198
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113863,6 +114158,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1664923199
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113878,6 +114174,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 0.7
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1664948883
 GameObject:
   m_ObjectHideFlags: 0
@@ -113897,7 +114195,7 @@ GameObject:
   m_IsActive: 1
 --- !u!212 &1664948884
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113954,6 +114252,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!4 &1664948885
 Transform:
   m_ObjectHideFlags: 0
@@ -114003,7 +114302,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1679727471
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -114060,6 +114359,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &1698238643
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -114219,7 +114519,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1733658366
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -114276,6 +114576,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1733658367
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -114291,6 +114592,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 5684300478470835813, guid: 9a1d6fd835fa2474a9cdbed7d6ada3f8, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1733790033
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -114401,9 +114704,11 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!212 &1734970718
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -114460,6 +114765,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &1752845260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -115372,7 +115678,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1861023020
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -115429,6 +115735,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1861023021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115444,6 +115751,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 5684300478470835813, guid: 9a1d6fd835fa2474a9cdbed7d6ada3f8, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1876701891
 GameObject:
   m_ObjectHideFlags: 0
@@ -115479,7 +115788,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1876701893
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -115536,6 +115845,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1876701894
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115553,8 +115863,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1878121958
 GameObject:
   m_ObjectHideFlags: 0
@@ -115590,7 +115900,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1878121960
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -115647,6 +115957,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1878121961
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115662,6 +115973,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 7104348053268977879, guid: 155b87af078ab3d4790da6d5e29d1337, type: 3}
     spawnChance: 1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &1898599544
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -115821,7 +116134,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1904686017
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -115878,6 +116191,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &1904686018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115895,8 +116209,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &1905918754
 GameObject:
   m_ObjectHideFlags: 0
@@ -116038,9 +116352,11 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 6086678977028937640, guid: 15a653ea88a498f48948938dd48ba60c, type: 3}
     spawnChance: 0.6
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!212 &1958781337
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -116097,6 +116413,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1001 &1963286164
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -116442,7 +116759,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2023727144
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -116499,6 +116816,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &2023727145
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -116516,8 +116834,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &2027288390
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -116615,7 +116933,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2047798509
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -116672,6 +116990,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &2047798510
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -116687,6 +117006,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 4423809046401989775, guid: 6cf9969537f237c4dbf3d519b1452109, type: 3}
     spawnChance: 0.35
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &2051659304
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -116784,7 +117105,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2055263003
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -116841,6 +117162,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &2055263004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -116856,6 +117178,8 @@ MonoBehaviour:
   elements:
   - prefab: {fileID: 1160536062516325457, guid: 9cf0359de9b7f2444a8f0111aecd246c, type: 3}
     spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1001 &2057519137
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -117077,7 +117401,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2092656992
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -117134,6 +117458,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &2092656993
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117151,8 +117476,8 @@ MonoBehaviour:
     spawnChance: 0.6
   - prefab: {fileID: 6890249216092585072, guid: c1046d40a0c33c44081ad1d8c4b6d1b5, type: 3}
     spawnChance: 0.1
-  - prefab: {fileID: 6890249216092585072, guid: 80b66d976ca6a504e8fc95464db20ad7, type: 3}
-    spawnChance: 0.1
+  blockedByExitPortal: 0
+  blockingPortal: {fileID: 0}
 --- !u!1 &2107124869
 GameObject:
   m_ObjectHideFlags: 0

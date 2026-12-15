@@ -19,6 +19,7 @@ public static partial class Game {
         hazard.tickInterval = default;
         hazard.nextTickTime = default;
         hazard.endTime = default;
+        hazard.spriteRenderer.color = Color.white; // Undo the despawn fade
     }
 
     static Hazard SpawnHazard(EntityPool<Hazard> pool, Vector2 spawnPos, int damage, LayerMask layerMask, float duration, float tickInterval, float spawnDelay = 0f) {
@@ -30,6 +31,8 @@ public static partial class Game {
         hazard.tickInterval = tickInterval;
         hazard.nextTickTime = Time.time + spawnDelay;
         hazard.endTime = Time.time + duration + spawnDelay;
+        // Listed before it lands so clearing hazards also catches ones still on the way
+        entities.hazards.Add(hazard);
         
         if (spawnDelay > 0f) {
             hazard.gameObject.SetActive(false);
@@ -44,7 +47,6 @@ public static partial class Game {
 
     static void FinalizeHazardSpawn(Hazard hazard) {
         hazard.gameObject.SetActive(true);
-        entities.hazards.Add(hazard);
     }
 
     static void UpdateHazards() {
@@ -52,6 +54,7 @@ public static partial class Game {
 
         for (int i = hazards.Count - 1; i >= 0; i--) {
             Hazard hazard = hazards[i];
+            if (!hazard.gameObject.activeSelf) continue;
 
             if (Time.time >= hazard.endTime) {
                 DestroyHazard(hazard);
@@ -75,8 +78,14 @@ public static partial class Game {
     }
 
     static void DestroyHazard(Hazard hazard) {
+        Tween.StopAll(onTarget: hazard); // Cancels the landing of one that hasn't landed yet
+        if (!hazard.gameObject.activeSelf) {
+            DestroyEntity(hazard);
+            return;
+        }
+        
         const float despawnTime = 0.25f;
-        Tween.Scale(hazard.trans, 0f, despawnTime, Ease.InBack);
+        Tween.Alpha(hazard.spriteRenderer, 0f, despawnTime);
         DestroyEntity(hazard, despawnTime);
     }
 

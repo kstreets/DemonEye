@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -1681348017
   title: Closing Time
-  description: Any coward can extract from an empty field. Wait until the demons are breathing down your neck, then step through the portal with ten of them close enough to touch. I love a dramatic exit.
+  description: You need to master your dash and slide. A good way to practice is by dancing around the enemies while the extraction portal is being summoned.
   traderReputationReward: 250
   objectives:
   - id: 1
@@ -27,3 +27,4 @@ MonoBehaviour:
     targetMap: {fileID: 0}
     keepFetchedItems: 0
     requiredCount: 10
+    retroactive: 0

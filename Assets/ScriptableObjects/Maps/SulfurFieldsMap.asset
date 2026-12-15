@@ -28,7 +28,7 @@ MonoBehaviour:
   comingSoon: 0
   altarSoulPrice: 100
   exitPortalSoulPrice: 0
-  exitPortalsCount: 1
+  exitPortalsCount: 2
   minExtractionDist: 8.5
   playerCantBleed: 0
   eyeUpgradeOnBodyChance: 0.1

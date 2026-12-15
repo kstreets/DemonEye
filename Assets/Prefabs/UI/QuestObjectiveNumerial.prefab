@@ -281,7 +281,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -443,6 +443,10 @@ PrefabInstance:
       propertyPath: progressText
       value: 
       objectReference: {fileID: 7780494960629092786}
+    - target: {fileID: 7031127695067046562, guid: 7c689e3544bf68c49b42a9603649bc8a, type: 3}
+      propertyPath: m_text
+      value: Teleport to LighthouseTeleport to Lighthouse
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -452,10 +456,44 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2962774855629137588, guid: 7c689e3544bf68c49b42a9603649bc8a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1074173848219685598}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3267761694133361740, guid: 7c689e3544bf68c49b42a9603649bc8a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1686219702545979189}
   m_SourcePrefab: {fileID: 100100000, guid: 7c689e3544bf68c49b42a9603649bc8a, type: 3}
 --- !u!224 &187291641778927177 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2962774855629137588, guid: 7c689e3544bf68c49b42a9603649bc8a, type: 3}
   m_PrefabInstance: {fileID: 3135772841914011901}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &494810175667473585 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3267761694133361740, guid: 7c689e3544bf68c49b42a9603649bc8a, type: 3}
+  m_PrefabInstance: {fileID: 3135772841914011901}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1686219702545979189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 494810175667473585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 3
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0

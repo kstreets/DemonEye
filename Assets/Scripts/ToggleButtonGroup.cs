@@ -59,6 +59,8 @@ public class ToggleButtonGroup : MonoBehaviour {
         foreach (ToggleButton toggleButton in toggles) {
             toggleButton.gameObject.SetActive(!hide);
         }
+        if (leftInputPrompt) leftInputPrompt.hidden = hide;
+        if (rightInputPrompt) rightInputPrompt.hidden = hide;
     }
 
     public void SetTogglesLocked(bool locked) {

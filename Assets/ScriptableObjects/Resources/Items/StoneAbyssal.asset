@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StoneAbyssal
   m_EditorClassIdentifier: 
   uuid: 27642318
-  displayName: Abysall Stone
+  displayName: Abyssal Stone
   inventorySprite: {fileID: 872930110, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
   dropSprite: {fileID: -1293864594, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
   pickupRadius: 0.07
@@ -40,9 +40,8 @@ MonoBehaviour:
   critMultiplier: 0
   damageMultiplier: 0
   fireratePercentage: 0
-  projectileCount: 0
   rangePercentage: 0
   itemGroupProps: {fileID: 0}
   maxStackCount: 15
   weight: 5
-  description: A foundational component for eye upgrades
+  description: A dark stone pulled from the abyss. Traders pay a little for it.

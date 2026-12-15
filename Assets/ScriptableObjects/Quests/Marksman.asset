@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -1886751356
   title: Marksman
-  description: Any brute can swing at what is right in front of it. Pick them off from across the field before they ever get close. Two hundred kills from range should teach you some patience.
+  description: Sometimes it's beneficial to relax a bit. I'm sure with all these demons in your face you're getting quite tense. Maybe take a couple steps back and see how that goes.
   traderReputationReward: 250
   objectives:
   - id: 1

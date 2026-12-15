@@ -297,6 +297,7 @@ public class GameData {
         public ButtonFeel settingsButton;
         public ButtonFeel suicideButton;
         [NonSerialized] public bool showingSettings;
+        [NonSerialized] public bool hidBossBar; // The boss bar only shows during boss fights, so settings only brings it back if it hid it
     }
     
     [Serializable]
@@ -458,6 +459,11 @@ public class GameData {
         public DynamicClip fireBossSummonClip;
         public DynamicClip fireBossConjureClip;
         public DynamicClip fireBossEmberClip;
+        public DynamicClip sulfurBossEruptClip;
+        public DynamicClip sulfurBossShootClip;
+        public DynamicClip sulfurBossBurstClip;
+        public DynamicClip sulfurBossSmokeClip;
+        public DynamicClip sulfurBossPoolLandClip;
         public DynamicClip bossEnterRumbleClip;
         public DynamicClip bossKillDropClip;
         public DynamicClip bossSpawnClip;

@@ -14,12 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: 187701140
   title: Overweight Extract
-  description: 'I think you need to feel what it''s like to be a little greedy demon.
-    Make yourself overweight on purpose by shoving everything you can find into your
-    inventory then extract from the raid. You''ll see how much of a challenge being
-    slowed down is. Hopefully it''ll teach you not to die from your own greed.
-
-'
+  description: I think you need to feel what it's like to be a little greedy demon. Make yourself overweight on purpose by shoving everything you can find into your inventory then extract from the raid. You'll see how much of a challenge being slowed down is. Hopefully it'll teach you not to die from your own greed.
   traderReputationReward: 100
   objectives:
   - id: 1
@@ -31,6 +26,8 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
+    retroactive: 0
   - id: 2
     type: 90
     description: Extract while overweight
@@ -40,3 +37,5 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
+    retroactive: 0

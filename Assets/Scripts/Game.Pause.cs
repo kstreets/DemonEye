@@ -130,6 +130,16 @@ public static partial class Game {
         playerInfo.parent.gameObject.SetActive(visible);
         ui.hotBarParent.gameObject.SetActive(visible);
         ui.minimap.gameObject.SetActive(visible);
+        raidInfo.parent.SetActive(visible);
+        
+        if (!visible) {
+            pauseMenu.hidBossBar = bossBar.parent.activeSelf;
+            bossBar.parent.SetActive(false);
+        }
+        else if (pauseMenu.hidBossBar) {
+            bossBar.parent.SetActive(true);
+            pauseMenu.hidBossBar = false;
+        }
     }
 
 }

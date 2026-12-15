@@ -218,13 +218,7 @@ public static partial class Game {
         }
         
         if (demonEye.equiped.poison.TryGetValue(out var poison) && RollProbability(poison.probability)) {
-            Vector2 poisonGasCloudPos = GetExplosionPosition(projectile, enemy);
-            List<Collider2D> cols = Physics.OverlapCircle(poisonGasCloudPos, poison.radius, Masks.EnemyMask);
-            foreach (Collider2D col in cols) {
-                if (entityLookup[col.gameObject] is Enemy poisonEnemy) {
-                    PoisonEnemy(poisonEnemy, poison);
-                }
-            }
+            PoisonEnemy(enemy, poison);
         }
 
         if (demonEye.equiped.boneShatter.TryGetValue(out var boneShatter)) {

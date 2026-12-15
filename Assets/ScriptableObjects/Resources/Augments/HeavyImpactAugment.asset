@@ -18,11 +18,11 @@ MonoBehaviour:
   additionalBuyPricePercentage: 3
   mapSpawning:
     spawnsOnAll: 0
-    firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}
+    firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
     spawnsOnMaps: []
   traderSpawning:
-    levelRequired: 3
-    stockRange: {x: 1, y: 1}
+    levelRequired: 5
+    stockRange: {x: 1, y: 2}
     barterRequirements: []
   knockBackDist: 0.7
   knockBackSpeed: 2

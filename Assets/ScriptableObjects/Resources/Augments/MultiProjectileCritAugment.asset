@@ -15,13 +15,13 @@ MonoBehaviour:
   uuid: -66643194
   derivedFrom: {fileID: 11400000, guid: e1e42a9d7c0cabf4ba49e19cccc03bbe, type: 2}
   rarity: 3
-  additionalBuyPricePercentage: 1.41
+  additionalBuyPricePercentage: 1.56
   mapSpawning:
     spawnsOnAll: 0
-    firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}
+    firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
     spawnsOnMaps: []
   traderSpawning:
-    levelRequired: 3
-    stockRange: {x: 1, y: 1}
+    levelRequired: 5
+    stockRange: {x: 1, y: 2}
     barterRequirements: []
   probability: 0.15

@@ -7,7 +7,6 @@ public class EquipedStatsPanel : MonoBehaviour {
     public TextMeshProUGUI critMultiText;
     public TextMeshProUGUI damageText;
     public TextMeshProUGUI firerateText;
-    public TextMeshProUGUI projectileCountText;
     public TextMeshProUGUI rangeText;
     
 }

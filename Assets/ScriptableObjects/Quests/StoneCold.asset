@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -952221963
   title: Stone Cold
-  description: There is a Gorgon at the heart of Sulfur Fields, and it has been staring down my customers. They come back as statues, and statues make terrible customers. Return the favour, permanently.
+  description: There is a Gorgon at the heart of Sulfur Fields, and it has been poisoning my customers. See what you can do about that.
   traderReputationReward: 250
   objectives:
   - id: 1

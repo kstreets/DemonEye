@@ -327,7 +327,14 @@ public static partial class Game {
 
     static void UpdateTutorial() {
         if (!InTutorial) return;
+        State stateBefore = tutorial.stateMachine.CurState;
         tutorial.stateMachine.Tick();
+        
+        // A controller keeps its selection on the same slot between steps, which would leave its hint where the slot used to be
+        if (tutorial.stateMachine.CurState != stateBefore) {
+            HideHint();
+            uiHints.lastHintHoverInfo = default; // Restarts the hover delay
+        }
     }
 
     static void TutorialOnHideoutEnter() {

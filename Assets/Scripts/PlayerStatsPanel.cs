@@ -14,6 +14,5 @@ public class PlayerStatsPanel : MonoBehaviour {
     [FormerlySerializedAs("healingOnRaidExitRow")] public PlayerStatRow itemHealingRow;
     public PlayerStatRow lootingSpeedRow;
     public PlayerStatRow movementSpeedRow;
-    public PlayerStatRow projectileCountRow;
 
 }

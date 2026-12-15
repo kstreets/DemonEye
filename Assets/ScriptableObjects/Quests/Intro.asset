@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: 2055794411
   title: An Introduction
-  description: Prove yourself useful and draw out some Lesser Spawns on lighthouse.
-    Killing 80 of them should be good enough for now. Meet me back here when thats
-    done. I have more to show you.
+  description: Prove yourself useful and draw out some Lesser Spawns on Lighthouse. Killing 40 of them should be good enough for now. Meet me back here when that's done. I have more to show you.
   traderReputationReward: 100
   objectives:
   - id: 1
@@ -28,3 +26,5 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
+    retroactive: 0

@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -1227742528
   title: Crowd Control
-  description: Killing demons one at a time is honest work, but it's slow. Line them
-    up and drop five at once. One good shot, five problems solved. That's what I
-    call efficiency.
+  description: With hordes of demons you'll need to find what Blood Runes can cut them down fast. Do some freestyling on the Pentagram and see what you can come up with. Then, test it out in a raid.
   traderReputationReward: 250
   objectives:
   - id: 1
@@ -29,3 +27,4 @@ MonoBehaviour:
     targetMap: {fileID: 0}
     keepFetchedItems: 0
     requiredCount: 5
+    retroactive: 0

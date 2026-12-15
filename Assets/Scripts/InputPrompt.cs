@@ -11,6 +11,7 @@ public class InputPrompt : MonoBehaviour {
     public enum ShowWithDevice { KeyboardMouse, Controller, All }
     public ShowWithDevice showWhenUsingDevice;
     public bool ignoreLayers;
+    [HideInInspector] public bool hidden; // Stays off while its action is still bound, like the arrows of a hidden tab group
 
     public Image primaryGlyphImage;
     
@@ -33,6 +34,7 @@ public class InputPrompt : MonoBehaviour {
     }
     
     public bool ShouldBeShowing(bool usingController) {
+        if (hidden) return false;
         return showWhenUsingDevice switch {
             ShowWithDevice.KeyboardMouse => !usingController,
             ShowWithDevice.Controller => usingController,

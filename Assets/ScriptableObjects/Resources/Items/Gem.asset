@@ -20,7 +20,7 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: 3aa9d6e5cf74e89469679d25c1a431eb, type: 2}
   priceCategory: {fileID: 0}
   buyPrice: 0
-  sellPrice: 1500
+  sellPrice: 2000
   mapSpawning:
     spawnsOnAll: 1
     firstSpawnMap: {fileID: 0}
@@ -29,7 +29,7 @@ MonoBehaviour:
     levelRequired: 1
     stockRange: {x: 1, y: 1}
     barterRequirements: []
-  rarity: 1
+  rarity: 2
   dropOrigins:
   - dropPool: {fileID: 11400000, guid: 3c4ecb30986cb144bb8b92852af68d07, type: 2}
     maxStackCount: 1

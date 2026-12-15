@@ -12,12 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 782bdf89a249d5b4dbd93b42b14341ce, type: 3}
   m_Name: AltarDropPool
   m_EditorClassIdentifier: Assembly-CSharp::DropPool
-  reduceDuplicates: 1
   isMapSpecific: 1
   usesMapRarityIncrease: 1
   pityBonusPerMiss:
   - 0
-  - 0.1
+  - 0.12
   - 0.05
-  - 0.025
-  - 0.015
+  - 0.02
+  - 0.01

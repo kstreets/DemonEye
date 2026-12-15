@@ -26,8 +26,8 @@ MonoBehaviour:
     firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
     spawnsOnMaps: []
   traderSpawning:
-    levelRequired: 10
-    stockRange: {x: 1, y: 5}
+    levelRequired: 4
+    stockRange: {x: 1, y: 3}
     barterRequirements:
     - item: {fileID: 11400000, guid: 67595d8fd1980a14790ab2f5f2a40952, type: 2}
       count: 5
@@ -44,13 +44,12 @@ MonoBehaviour:
   critMultiplier: 0
   damageMultiplier: 0
   fireratePercentage: 0
-  projectileCount: 0
   rangePercentage: 0
   itemGroupProps: {fileID: 11400000, guid: 78826f3a685555a4896655f4c68ef737, type: 2}
   maxStackCount: 0
   weight: 0
   description: 
   placeholderSprite: {fileID: -1883763980, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
-  probability: 0.25
+  probability: 0.3
   damageMulti: 1.2
   radius: 0.29

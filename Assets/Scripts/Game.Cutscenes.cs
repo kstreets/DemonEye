@@ -112,6 +112,10 @@ public static partial class Game {
         AnimateOutBossHealthBar();
         PlayAudioClip(audio.bossKillDropClip, player.position);
         StopMusic(MusicOption.Medium);
+        // Attacks stop the moment the boss dies, not after the pan
+        DestroyAllProjectiles();
+        DestroyAllHazards();
+        DestroyAllAttackCircles();
         // Holds the killing hit's flash until the death animation starts
         boss.GetEffect(Entity.EffectsIndicies.HitFlash).Stop();
         SetSpriteFlash(boss, 1f);
@@ -140,8 +144,6 @@ public static partial class Game {
                 SetSpriteFlash(boss, 0f);
                 ShakeCamera(10f, 0.04f, 1.5f);
                 DestroyAllEnemies();
-                DestroyAllProjectiles();
-                DestroyAllHazards();
 
                 float deathTime = boss.animator.CurrentClipLength();
                 Sequence.Create()

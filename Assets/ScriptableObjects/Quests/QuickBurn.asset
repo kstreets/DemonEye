@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: 2058762569
   title: Quick Burn
-  description: Putting out the sorcerer was nice, but you took your sweet time about it. Fires spread. Next time, have it out in under ninety seconds or I am billing you for the smoke damage.
+  description: Another client of mine needs a Demon Eye that can kill the Fire Sorcerer in less than 90 seconds. Do me a favor and find out which eyes can pull that off.
   traderReputationReward: 250
   objectives:
   - id: 1

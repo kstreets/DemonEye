@@ -22,7 +22,7 @@ MonoBehaviour:
     spawnsOnMaps: []
   traderSpawning:
     levelRequired: 4
-    stockRange: {x: 1, y: 2}
+    stockRange: {x: 1, y: 3}
     barterRequirements: []
   knockBackDist: 0.7
   knockBackSpeed: 2

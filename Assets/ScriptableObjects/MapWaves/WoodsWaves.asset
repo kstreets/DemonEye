@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   timeBeforeFirstPhase: 10
   enemySeparationMultiplier: 1
-  maxAccrueTime: 20
-  accrueTimePerEnemy: 0.1
+  maxAccrueTime: 15
+  accrueTimePerEnemy: 0.13
   maxTimeFromActions: 10
   minTimeBetweenRangedAttacks: 0.75
   maxTimeBetweenRangedAttacks: 1.8
@@ -25,15 +25,15 @@ MonoBehaviour:
   - maxCount: 30
     speedMultiplier: 0.88
   - maxCount: 30
-    speedMultiplier: 0.7
+    speedMultiplier: 0.75
   - maxCount: 0
-    speedMultiplier: 0.6
+    speedMultiplier: 0.7
   phasePools:
   - name: Wave 1
     musicIntensity: 0
     maxDuration: 50
     spawnDuration: 22
-    startNextPhaseEarlyDelay: 12
+    startNextPhaseEarlyDelay: 8
     spawnCellRange: {x: 16, y: 26}
     reteleportCount: 6
     reteleportInterval: 1
@@ -64,21 +64,23 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 36
+      - enemyCount: 50
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 9
+      - enemyCount: 20
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
     - name: Variant 1
       enemyBatches:
-      - enemyCount: 27
+      - enemyCount: 50
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 32
+      - enemyCount: 20
+        enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
+      - enemyCount: 10
         enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
   - name: Wave 2
     musicIntensity: 1
-    maxDuration: 50
-    spawnDuration: 26.4
-    startNextPhaseEarlyDelay: 12
+    maxDuration: 45
+    spawnDuration: 25
+    startNextPhaseEarlyDelay: 3
     spawnCellRange: {x: 17, y: 28}
     reteleportCount: 4
     reteleportInterval: 1
@@ -109,15 +111,23 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 22
+      - enemyCount: 30
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 45
-        enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
+      - enemyCount: 40
+        enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
+    - name: Variant 1
+      enemyBatches:
+      - enemyCount: 30
+        enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
+      - enemyCount: 40
+        enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
+      - enemyCount: 15
+        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
   - name: Wave 3
     musicIntensity: 1
-    maxDuration: 65
+    maxDuration: 48
     spawnDuration: 32
-    startNextPhaseEarlyDelay: 12
+    startNextPhaseEarlyDelay: 5
     spawnCellRange: {x: 17, y: 28}
     reteleportCount: 6
     reteleportInterval: 1
@@ -148,15 +158,23 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 31
+      - enemyCount: 36
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 41
+      - enemyCount: 55
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
+    - name: Variant 1
+      enemyBatches:
+      - enemyCount: 36
+        enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
+      - enemyCount: 55
+        enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
+      - enemyCount: 15
+        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
   - name: Wave 4
     musicIntensity: 1
-    maxDuration: 50
+    maxDuration: 44
     spawnDuration: 30
-    startNextPhaseEarlyDelay: 12
+    startNextPhaseEarlyDelay: 0
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 9
     reteleportInterval: 1
@@ -187,21 +205,25 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 54
+      - enemyCount: 13
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 40
+      - enemyCount: 30
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
+      - enemyCount: 28
+        enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
     - name: Variant 1
       enemyBatches:
-      - enemyCount: 27
-        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
-      - enemyCount: 22
+      - enemyCount: 13
+        enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
+      - enemyCount: 30
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
+      - enemyCount: 18
+        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
   - name: Wave 5
     musicIntensity: 1
-    maxDuration: 50
+    maxDuration: 42
     spawnDuration: 30
-    startNextPhaseEarlyDelay: 12
+    startNextPhaseEarlyDelay: 0
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 12
     reteleportInterval: 1
@@ -232,15 +254,17 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 38
+      - enemyCount: 42
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 72
+      - enemyCount: 48
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
+      - enemyCount: 65
+        enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
   - name: Wave 6
     musicIntensity: 1
-    maxDuration: 50
+    maxDuration: 40
     spawnDuration: 30
-    startNextPhaseEarlyDelay: 12
+    startNextPhaseEarlyDelay: 0
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 14
     reteleportInterval: 1
@@ -271,17 +295,17 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 101
+      - enemyCount: 80
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
-      - enemyCount: 69
+      - enemyCount: 57
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 45
+      - enemyCount: 62
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
   - name: Wave 7
     musicIntensity: 2
-    maxDuration: 48
+    maxDuration: 35
     spawnDuration: 30
-    startNextPhaseEarlyDelay: 16
+    startNextPhaseEarlyDelay: 0
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 8
     reteleportInterval: 1
@@ -312,17 +336,17 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 32
+      - enemyCount: 30
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 50
+      - enemyCount: 49
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 35
+      - enemyCount: 37
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
   - name: Wave 8
     musicIntensity: 2
     maxDuration: 45
     spawnDuration: 45
-    startNextPhaseEarlyDelay: 12
+    startNextPhaseEarlyDelay: 0
     spawnCellRange: {x: 18, y: 28}
     reteleportCount: 16
     reteleportInterval: 1
@@ -353,13 +377,13 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 64
+      - enemyCount: 56
         enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 48
+      - enemyCount: 47
         enemyData: {fileID: 11400000, guid: ac3ba6285750c9f41a1362d2e90b0133, type: 2}
-      - enemyCount: 49
+      - enemyCount: 52
         enemyData: {fileID: 11400000, guid: 4bf7df75d72a7a342b2e6394675ef429, type: 2}
-      - enemyCount: 63
+      - enemyCount: 87
         enemyData: {fileID: 11400000, guid: e32ee0b877cc34d4d9f2ca1a37203cd1, type: 2}
   swarm:
     chance: 0

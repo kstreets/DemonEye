@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a5df0d022d54a7488a42b771db86189, type: 3}
   m_Name: FireBoss
   m_EditorClassIdentifier: 
-  displayName: Fire Boss
+  displayName: Fire Sorcerer
   type: 4
   isBoss: 1
   enemyPrefab: {fileID: 7814119993517076521, guid: a360b6a79ed97f848825a536c18ff02b, type: 3}

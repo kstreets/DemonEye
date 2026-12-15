@@ -14,18 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -2073902548
   title: First Extract
-  description: The longer you stay in a raid, the more dangerous it becomes. It's
-    best to extract earlier with your loot when things start to get difficult. To
-    extract, find and summon one of the extraction portals on the map. Be careful
-    though, they don't stay open forever.
+  description: The longer you stay in a raid, the more dangerous it becomes. It's best to extract earlier with your loot when things start to get difficult. To extract, find and summon one of the extraction portals on the map. Be careful though, they don't stay open forever.
   traderReputationReward: 100
   objectives:
   - id: 1
     type: 50
-    description: Extract Early from Outskirts
+    description: Extract early from Outskirts
     targetValue: 1
     targetEnemy: {fileID: 0}
     targetItem: {fileID: 0}
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
+    retroactive: 0

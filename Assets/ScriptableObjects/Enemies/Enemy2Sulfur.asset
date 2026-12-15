@@ -26,7 +26,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   attack: {fileID: 11400000, guid: 96f37612537a3184ca35979e79041e3d, type: 2}
-  speed: 0.45
+  speed: 0.53
   health: 50
   collisionDamage: 8
   soulWorthPerKill: 4
@@ -34,4 +34,4 @@ MonoBehaviour:
   bossCallClip: {fileID: 0}
   bossSpawnGruntClip: {fileID: 0}
   bossDeathClip: {fileID: 0}
-  defaultMass: 25.750006
+  defaultMass: 3.0204132

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -995161585
   title: Healing
-  description: Its important to bring health potions and bandages into your raids.
-    Next time you take damage, use them to heal yourself.
+  description: It's important to bring health potions and bandages into your raids. Next time you take damage, use them to heal yourself.
   traderReputationReward: 100
   objectives:
   - id: 1
@@ -27,3 +26,5 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
+    retroactive: 0

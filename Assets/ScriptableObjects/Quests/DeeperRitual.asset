@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -1745304550
   title: A Deeper Ritual
-  description: That pentagram of yours is barely scratched into the floor. Feed it what it asks for and it'll burn hotter. A stronger circle means stronger eyes, and stronger eyes mean you stop embarrassing me.
+  description: Did you know you can upgrade your Demon Eyes? First upgrade the Pentagram. It can't handle any more energy yet.
   traderReputationReward: 250
   objectives:
   - id: 1

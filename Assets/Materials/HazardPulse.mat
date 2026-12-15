@@ -50,7 +50,7 @@ Material:
     - _Tiling: 7
     m_Colors:
     - White: {r: 1, g: 1, b: 1, a: 1}
-    - _OverlayColor: {r: 0.47504583, g: 0.93710685, b: 0.14439677, a: 1}
+    - _OverlayColor: {r: 0.8113208, g: 0.7809024, b: 0.22196501, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &2018751460636490111

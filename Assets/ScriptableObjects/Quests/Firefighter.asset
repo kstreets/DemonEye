@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Firefighter
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -298922143
-  title: Firefighter
-  description: There's a sorcerer at the end of The Outlands setting everything on fire, and it's terrible for business. Somebody has to put it out, and I'm certainly not doing it.
+  title: Boss Killer
+  description: There's a Fire Sorcerer at the end of The Outlands. It's killing too many of my customers. Somebody has to fix that, and I'm certainly not doing it.
   traderReputationReward: 250
   objectives:
   - id: 1
@@ -27,3 +27,4 @@ MonoBehaviour:
     targetMap: {fileID: 0}
     keepFetchedItems: 0
     requiredCount: 0
+    retroactive: 0

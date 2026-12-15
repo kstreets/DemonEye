@@ -39,6 +39,8 @@ MonoBehaviour:
     maxStackCount: 1
   - dropPool: {fileID: 11400000, guid: a3f73304b268c4a4f84184336a236942, type: 2}
     maxStackCount: 1
+  - dropPool: {fileID: 11400000, guid: ac65e2b20c03fcb43989ec16398ae8cd, type: 2}
+    maxStackCount: 1
   modifiesStats: 0
   critChance: 0
   critMultiplier: 0

@@ -27,8 +27,11 @@ MonoBehaviour:
     m_Bits: 0
   attack: {fileID: 0}
   speed: 0.5
-  health: 4000
+  health: 2700
   collisionDamage: 8
   soulWorthPerKill: 100
   xpWorthPerKill: 20
-  defaultMass: 3.7500014
+  bossCallClip: {fileID: 11400000, guid: 4bbaf485592f16c4ab7a33db1b76589a, type: 2}
+  bossSpawnGruntClip: {fileID: 11400000, guid: 4397f342fde23b84ca14d86d4ab90620, type: 2}
+  bossDeathClip: {fileID: 11400000, guid: 862ec281592c555438b2914d1c74a563, type: 2}
+  defaultMass: 7.1875057

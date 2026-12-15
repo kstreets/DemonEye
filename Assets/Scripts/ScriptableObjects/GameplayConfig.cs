@@ -88,7 +88,6 @@ public class GameplayConfig : ScriptableObject {
     public float itemHealingIncPerLevel;
     public float lootingSpeedIncPerLevel;
     public float movementSpeedIncPerLevel;
-    public float projectileCountIncPerLevel;
 
     [Header("Soul Drops")]
     public int maxSoulsPerDrop = 5;
@@ -106,7 +105,6 @@ public class GameplayConfig : ScriptableObject {
     public float minCritMulti = 1f;
     public float minDamageMulti = 0.1f;
     public float minFireratePercentage = 0.2f;
-    public float minProjectileCount = 1f;
     public float minRangePercentage = 0.2f;
 
     [Header("Searching")]

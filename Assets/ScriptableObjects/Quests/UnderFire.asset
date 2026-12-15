@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: 1136213629
   title: Under Fire
-  description: Anyone can patch themselves up hiding behind a rock. Real demons drink their potions with a crowd clawing at them. Get surrounded, properly surrounded, and heal through it.
+  description: Healing during combat is essential for survival. Practice popping a drink or bandage while in the middle of a fight.
   traderReputationReward: 250
   objectives:
   - id: 1

@@ -55,6 +55,11 @@ public static partial class Game {
         });
     }
 
+    // A side to side shake like a head shaking no, for when something in a raid can't be done
+    static void ShakeScreenNo() {
+        ShakeCameraDirectional(Vector2.right, frequency: 6f, magnitude: 0.0375f, duration: 0.35f);
+    }
+
     static void AddCameraShake(float jitter, float magnitude, float duration, float falloffScale, CameraShake.Ramping ramping) {
         if (CameraShakeStrength == 0f) return;
 

@@ -49,10 +49,8 @@ MonoBehaviour:
     variants:
     - name: Variant 0
       enemyBatches:
-      - enemyCount: 6
-        enemyData: {fileID: 11400000, guid: 8a749b46a2a7d944892efbf025fbe2a1, type: 2}
-      - enemyCount: 3
-        enemyData: {fileID: 11400000, guid: e317b66f7ab3f9a4eb9807435d01428e, type: 2}
+      - enemyCount: 8
+        enemyData: {fileID: 11400000, guid: 274f3f5fababc7740b7a02cd693022a6, type: 2}
     trashRefillAtPercentage: 0.5
     minTrashRefillDelay: 18
     raidBoss: {fileID: 11400000, guid: d9a3394a496d8184191b7ec36a56c3eb, type: 2}

@@ -65,16 +65,7 @@ MonoBehaviour:
   healingSpeedIncPerLevel: 0.1
   itemHealingIncPerLevel: 0.05
   lootingSpeedIncPerLevel: 0.05
-  movementSpeedIncPerLevel: 0.01
-  projectileCountIncPerLevel: 0.25
-  hasteXpPerItemDiscovered: 5
-  hasteXpPerSlide: 1
-  intellectXpPerCrit: 3
-  lifeBloodXpPerDamageTaken: 0.5
-  lifeBloodXpPerHealing: 0.5
-  strengthXpPerDamageDealt: 0.1
-  strengthXpPerKill: 2
-  strengthXpPerOverweightDistance: 3
+  movementSpeedIncPerLevel: 0.03
   maxSoulsPerDrop: 5
   soulPickupRadius: 0.6
   soulVacuumStartSpeed: 1
@@ -86,7 +77,6 @@ MonoBehaviour:
   minCritMulti: 1
   minDamageMulti: 0.1
   minFireratePercentage: 0.1
-  minProjectileCount: 1
   minRangePercentage: 0.2
   discoverSlotTime: 0.1
   discoverItemTime: 1.2

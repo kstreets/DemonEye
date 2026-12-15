@@ -36,6 +36,13 @@ public static partial class Game {
         return Quaternion.AngleAxis(Random.Range(0, 360), Vector3.forward) * Vector3.right * Random.Range(minDist, maxDist);
     }
     
+    // Analog sticks move like WASD, full speed in one of eight directions
+    static Vector2 EightDirectionInput(Vector2 input, float deadzone) {
+        if (input.magnitude <= deadzone) return Vector2.zero;
+        float snappedAngle = Mathf.Round(Mathf.Atan2(input.y, input.x) * Mathf.Rad2Deg / 45f) * 45f;
+        return RotationVector(snappedAngle);
+    }
+    
     public static Vector3 RotationVector(float degrees) {
         return Quaternion.AngleAxis(degrees, Vector3.forward) * Vector3.right;
     }

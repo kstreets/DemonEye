@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -918778248
   title: Second Sight
-  description: Now put that circle to work. Lay one of your Demon Eyes back on the pentagram and push it past its limits. If it doesn't crack, you'll see things you'd rather not.
+  description: Now put that circle to work. Lay one of your Demon Eyes back on the Pentagram and stretch its limits.
   traderReputationReward: 250
   objectives:
   - id: 1

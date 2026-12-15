@@ -273,7 +273,7 @@ Animator:
   m_WriteDefaultValuesOnDisable: 0
 --- !u!212 &6800859525807793789
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -297,7 +297,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -876546973899608171, guid: 3df949d920086fc49b513ade5f51b49f, type: 3}
+  - {fileID: 2100000, guid: 3cf2b8decbf22db479dbc916db7baa1d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -330,6 +330,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
+  m_BlendShapeWeights: []
 --- !u!50 &733346025984146055
 Rigidbody2D:
   serializedVersion: 5

@@ -40,9 +40,8 @@ MonoBehaviour:
   critMultiplier: 0
   damageMultiplier: 0
   fireratePercentage: 0
-  projectileCount: 0
   rangePercentage: 0
   itemGroupProps: {fileID: 11400000, guid: 4f50fd0a36a2ac4499f3d9ca7dc28a72, type: 2}
   maxStackCount: 0
   weight: 0
-  description: Has medicinal properties. Good for large amounts of healing.
+  description: Has potent medicinal properties. The trader can brew it into large health potions and med bandages.

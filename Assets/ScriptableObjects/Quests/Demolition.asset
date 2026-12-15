@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: -211705187
   title: Demolition
-  description: The Boomers on Sulfur Fields keep blowing themselves up next to my supply runs. Get to them first. Thirty should thin the herd, just don't be standing next to them when they go.
+  description: The Boomers on Sulfur Fields keep blowing themselves up next to my supply runs. Get to them first. Thirty should thin the herd. Just don't be standing next to them when they go.
   traderReputationReward: 250
   objectives:
   - id: 1

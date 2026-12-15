@@ -26,8 +26,8 @@ MonoBehaviour:
     firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
     spawnsOnMaps: []
   traderSpawning:
-    levelRequired: 2
-    stockRange: {x: 1, y: 2}
+    levelRequired: 4
+    stockRange: {x: 1, y: 3}
     barterRequirements: []
   rarity: 2
   dropOrigins:
@@ -40,7 +40,6 @@ MonoBehaviour:
   critMultiplier: 0
   damageMultiplier: 0
   fireratePercentage: 0
-  projectileCount: 0
   rangePercentage: 0
   itemGroupProps: {fileID: 11400000, guid: 78826f3a685555a4896655f4c68ef737, type: 2}
   maxStackCount: 0
@@ -49,5 +48,5 @@ MonoBehaviour:
   placeholderSprite: {fileID: -834443595, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
   styles: {fileID: 11400000, guid: f4b4ae74a1e122340bf1d9d4fa5ab586, type: 2}
   volleyCount: 6
-  soulsNeededPerVolley: 15
-  projDamageMultiplier: 1.5
+  soulsNeededPerVolley: 18
+  projDamageMultiplier: 1.3

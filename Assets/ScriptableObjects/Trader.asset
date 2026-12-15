@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Trader
   m_EditorClassIdentifier: Assembly-CSharp::Trader
   levels:
-    prefixedLevels: 0000000058020000dc050000fc080000b80b0000
+    prefixedLevels: 00000000bc02000008070000b80b000070170000i

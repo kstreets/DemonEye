@@ -33,7 +33,6 @@ public class Item : UuidScriptableObject  {
     [SerializeField] protected float critMultiplier;
     [SerializeField] protected float damageMultiplier;
     [SerializeField] protected float fireratePercentage;
-    [SerializeField] protected float projectileCount;
     [SerializeField] protected float rangePercentage;
     [EndIf]
     
@@ -121,7 +120,6 @@ public class Item : UuidScriptableObject  {
             if (!Mathf.Approximately(critMultiplier, 0f))     desc += $"\n{DisplayMultiplierIncDec(GetCritMultiplier(stackCount))} Crit Multiplier";
             if (!Mathf.Approximately(damageMultiplier, 0f))   desc += $"\n{DisplayMultiplierIncDec(GetDamageMultiplier(stackCount))} Damage";
             if (!Mathf.Approximately(fireratePercentage, 0f)) desc += $"\n{DisplayProbIncDec(GetFireratePercentage(stackCount))} Rate of Fire";
-            if (!Mathf.Approximately(projectileCount, 0f))    desc += $"\n{DisplayIncDec(GetProjectileCount(stackCount))} Projectile Count";
             if (!Mathf.Approximately(rangePercentage, 0f))    desc += $"\n{DisplayProbIncDec(GetRangePercentage(stackCount))} Range";
         }
 
@@ -149,7 +147,6 @@ public class Item : UuidScriptableObject  {
     public virtual float GetCritMultiplier(int stackCount) => critMultiplier * stackCount;
     public virtual float GetDamageMultiplier(int stackCount) => damageMultiplier * stackCount;
     public virtual float GetFireratePercentage(int stackCount) => fireratePercentage * stackCount;
-    public virtual float GetProjectileCount(int stackCount) => projectileCount * stackCount;
     public virtual float GetRangePercentage(int stackCount) => rangePercentage * stackCount;
 
     protected virtual string GetUpgradeDescription(int stackCount) {

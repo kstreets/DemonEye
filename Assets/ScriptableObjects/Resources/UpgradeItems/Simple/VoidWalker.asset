@@ -26,13 +26,9 @@ MonoBehaviour:
     firstSpawnMap: {fileID: 11400000, guid: d7b529e6df27011469e20f807c6050c8, type: 2}
     spawnsOnMaps: []
   traderSpawning:
-    levelRequired: 2
-    stockRange: {x: 1, y: 5}
-    barterRequirements:
-    - item: {fileID: 11400000, guid: c300cfd9dba50fc438f83dec791af29b, type: 2}
-      count: 5
-    - item: {fileID: 11400000, guid: 72fd8c3e65ba830449c7e8ecc75c3f1e, type: 2}
-      count: 1
+    levelRequired: 1
+    stockRange: {x: 2, y: 5}
+    barterRequirements: []
   rarity: 0
   dropOrigins:
   - dropPool: {fileID: 11400000, guid: 447693d567ac32848b6d0306b40001c5, type: 2}

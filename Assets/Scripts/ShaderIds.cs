@@ -17,6 +17,7 @@ public static class ShaderIds {
     public static readonly int useSmoothing = Shader.PropertyToID("_UseSmoothing");
     public static readonly int pixelDensity = Shader.PropertyToID("_PixelDensity");
     public static readonly int border = Shader.PropertyToID("_Border");
+    public static int ringCenter = Shader.PropertyToID("_RingCenter");
     public static readonly int thickness = Shader.PropertyToID("_Thickness");
     public static readonly int tint = Shader.PropertyToID("_Tint");
 

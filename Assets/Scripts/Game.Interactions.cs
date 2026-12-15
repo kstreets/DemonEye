@@ -61,7 +61,10 @@ public static partial class Game {
             
             int soulsPrice = curRaid.map.altarSoulPrice;
             EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.1f), "Summon", soulsPrice);
-            if (inputs.interact.WasPressedThisFrame() && curRaid.data.souls >= soulsPrice) {
+            if (inputs.interact.WasPressedThisFrame() && curRaid.data.souls < soulsPrice) {
+                ShakeScreenNo();
+            }
+            else if (inputs.interact.WasPressedThisFrame()) {
                 thisFrame.flags |= GameData.FrameFlags.SummonedUpgrade;
                 SummonEyeUpgradeFromAltar(col);
                 curRaid.data.souls -= soulsPrice;
@@ -84,6 +87,9 @@ public static partial class Game {
             if (portal.state == Portal.State.Inactive) {
                 int portalSoulsPrice = curRaid.map.exitPortalSoulPrice;
                 EnableInteractionPrompt(GetInteractionPromptPosition(col.transform, 0.15f), "Summon Portal", portalSoulsPrice);
+                if (inputs.interact.WasPressedThisFrame() && curRaid.data.souls < portalSoulsPrice) {
+                    ShakeScreenNo();
+                }
                 if (inputs.interact.IsPressed() && curRaid.data.souls >= portalSoulsPrice) {
                     // The intro portal can't be summoned again, so it stays open or the tutorial would be stuck
                     float activeDuration = OnTutorialIntroMap ? 10000f : config.gameplay.portalActiveDuration;
@@ -204,6 +210,10 @@ public static partial class Game {
         }
         else if (result.type == InventoryAddResult.ResultType.FailureToAddAll) {
             itemDrop.ItemInstance.count -= result.addedCount;
+        }
+        
+        if (result.type != InventoryAddResult.ResultType.Success) {
+            ShakeScreenNo();
         }
     }
 

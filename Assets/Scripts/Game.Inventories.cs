@@ -287,6 +287,7 @@ public static partial class Game {
 
         InventoryHoverInfo invHoverInfo = UpdateInventoryHover();
         CheckToMoveItem(invHoverInfo);
+        CheckToSwitchToBuying(invHoverInfo);
 
         bool draggingItem = UpdateInventoryDragAndDrop(invHoverInfo);
         if (draggingItem) {
@@ -472,7 +473,7 @@ public static partial class Game {
 
         bool hoveringOverItem = TryGetItemFromHoverInfo(invHoverInfo, out ItemInstance _);
         
-        const float hoverTimeUntilTooltip = 0.35f;
+        const float hoverTimeUntilTooltip = 0.5f;
         bool spentEnoughTimeHovering = invHoverInfo.timeSpentHovering >= hoverTimeUntilTooltip;
         
         if (hoveringOverItem && spentEnoughTimeHovering) {
@@ -1564,6 +1565,10 @@ public static partial class Game {
         string assetPath = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
         TestingInventory testingInventory = UnityEditor.AssetDatabase.LoadAssetAtPath<TestingInventory>(assetPath);
         if (testingInventory == null) return;
+        if (InTutorial) {
+            // Its items make the tutorial think the starter items were already given, so they never show up
+            Debug.LogError($"Testing inventory {testingInventory.name} is loaded during the tutorial, clear it in the Gameplay Testing window", testingInventory);
+        }
         LoadTestingInventoryOntoPlayer(testingInventory);
 #endif
     }

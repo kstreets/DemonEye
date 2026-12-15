@@ -21,7 +21,7 @@ MonoBehaviour:
     firstSpawnMap: {fileID: 11400000, guid: aac23282a2cd7784ab5861d2a0508e69, type: 2}
     spawnsOnMaps: []
   traderSpawning:
-    levelRequired: 3
-    stockRange: {x: 1, y: 1}
+    levelRequired: 5
+    stockRange: {x: 1, y: 2}
     barterRequirements: []
   soulsNeededReduction: 4

@@ -14,11 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Quest
   uuid: 1760108596
   title: The Demon Eye
-  description: You need to learn how to create Demon Eyes and shove them into your
-    eye socket. It will give your attacks all sorts of upgrades depending on the
-    combination of blood runes you craft with. Bring a handful of blood runes back
-    to the hideout along with a regular ole eye and use the forge to craft a demon
-    eye.
+  description: You need to learn how to create Demon Eyes and shove them into your eye socket. It will give your attacks all sorts of upgrades depending on the combination of Blood Runes you craft with. Bring a handful of Blood Runes back to the hideout along with a regular ole eye and use the forge to craft a Demon Eye.
   traderReputationReward: 250
   objectives:
   - id: 1
@@ -30,6 +26,8 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 1
+    requiredCount: 0
+    retroactive: 0
   - id: 2
     type: 20
     description: 
@@ -39,6 +37,8 @@ MonoBehaviour:
     targetItemType: {fileID: 11400000, guid: b1be8a9bd268773419e138c7a7f7df67, type: 2}
     targetMap: {fileID: 0}
     keepFetchedItems: 1
+    requiredCount: 0
+    retroactive: 0
   - id: 3
     type: 120
     description: Equip the Demon Eye
@@ -48,3 +48,5 @@ MonoBehaviour:
     targetItemType: {fileID: 0}
     targetMap: {fileID: 0}
     keepFetchedItems: 0
+    requiredCount: 0
+    retroactive: 0

@@ -68,7 +68,7 @@ public static partial class Game {
 
     public enum PlayerStat {
         BleedResist, CarryCapacity, CritChance, CritMulti, DamageMulti, FireratePercentage, Health, 
-        HealingSpeed, ItemHealing, LootingSpeed, MovementSpeedPercentage, ProjectileCount, RangePercentage,
+        HealingSpeed, ItemHealing, LootingSpeed, MovementSpeedPercentage, RangePercentage,
     }
 
     static class PlayerAnimations {
@@ -197,7 +197,7 @@ public static partial class Game {
                 player.health -= bleedDamage;
                 PlayPlayerDamageFeedback(bleedDamage);
 
-                Entity bloodDrop = SpawnEntity(entityPools.bloodDrop, OffsetY(player.position, 0.11f), Quaternion.identity);
+                Entity bloodDrop = SpawnEntity(entityPools.bloodDrop, OffsetY(player.position, 0.09f), Quaternion.identity);
                 AddParentEffect(bloodDrop, player, 0.4f);
                 DestroyEntity(bloodDrop, 0.8f);
 
@@ -230,7 +230,8 @@ public static partial class Game {
             return;
         }
         
-        Vector2 moveInput = inputs.move.ReadVector2();
+        const float minMagnitudeNeededToMove = 0.25f;
+        Vector2 moveInput = EightDirectionInput(inputs.move.ReadVector2(), minMagnitudeNeededToMove);
         Vector2 prevPos = player.position;
 
         if (inputs.dash.WasPressedThisFrame() && player.teleportCooldown.TryUse()) {
@@ -240,11 +241,6 @@ public static partial class Game {
 
         float speed = GetPlayerSpeed();
         Vector3 frameVelocity = new Vector3(moveInput.x, moveInput.y, 0f) * speed;
-        
-        const float minMagnitudeNeededToMove = 0.25f;
-        if (moveInput.magnitude <= minMagnitudeNeededToMove) {
-            frameVelocity = Vector3.zero;
-        }
 
         bool sliding = UpdateSlide(moveInput);
         if (sliding) {
@@ -320,7 +316,8 @@ public static partial class Game {
             PlayAudioClip(audio.footStepClip, player.position);
             player.curStepDistance = 0f;
             
-            if (trinkets.equiped is HealingStepsTrinket healingSteps) {
+            // Steps only count toward a heal while the player is hurt
+            if (trinkets.equiped is HealingStepsTrinket healingSteps && player.health < FullPlayerHealth()) {
                 if (++trinkets.data.trackingCount >= healingSteps.stepsPerHeal) {
                     HealPlayer(healingSteps.healing);
                     SpawnTrinketActivationText($"+{healingSteps.healing:N0}", config.styles.increaseDescColor);
@@ -332,10 +329,9 @@ public static partial class Game {
         bool hasAimDir = TryGetAimDirection(GetPlayerEyePos(), out Vector2 aimDir);
         bool wantsToShoot = UsingController ? hasAimDir : hasAimDir && (inputs.attack.IsPressed() || ShouldAutoShoot(aimDir));
 
-        bool setNextIdleToFaceAimingDirection = !hasVelocity;
-        if (setNextIdleToFaceAimingDirection) {
-            // From the center, because the eye moves with the facing and would flip it back and forth on a boundary
-            TryGetAimDirection(player.Center, out Vector2 facingDir);
+        // From the center, because the eye moves with the facing and would flip it back and forth on a boundary.
+        // A controller with the aim stick at rest has no aim, so the player keeps facing the way they last moved
+        if (!hasVelocity && TryGetAimDirection(player.Center, out Vector2 facingDir)) {
             switch (CardinalDirFromVector(facingDir)) {
                 case CardinalDir.Right:
                 case CardinalDir.Left:
@@ -964,7 +960,6 @@ public static partial class Game {
         
             PlayerStat.CritChance      => player.state.intellectSkillLevel,
             PlayerStat.CritMulti       => player.state.intellectSkillLevel,
-            PlayerStat.ProjectileCount => player.state.intellectSkillLevel,
             
             PlayerStat.Health            => player.state.lifeBloodSkillLevel,
             PlayerStat.ItemHealing       => player.state.lifeBloodSkillLevel,
@@ -995,7 +990,6 @@ public static partial class Game {
             PlayerStat.CritMulti          => config.gameplay.minCritMulti,
             PlayerStat.DamageMulti        => config.gameplay.minDamageMulti,
             PlayerStat.FireratePercentage => config.gameplay.minFireratePercentage,
-            PlayerStat.ProjectileCount    => config.gameplay.minProjectileCount,
             PlayerStat.RangePercentage    => config.gameplay.minRangePercentage,
             _                             => float.MinValue,
         };
@@ -1011,7 +1005,6 @@ public static partial class Game {
             PlayerStat.Health                  => 100f,
             PlayerStat.LootingSpeed            => 1f,
             PlayerStat.MovementSpeedPercentage => 1f,
-            PlayerStat.ProjectileCount         => 1f,
             PlayerStat.RangePercentage         => 1f,
             PlayerStat.HealingSpeed            => 1f,
             PlayerStat.ItemHealing             => 1f,
@@ -1032,7 +1025,6 @@ public static partial class Game {
             PlayerStat.ItemHealing             => GetPlayerStatLevel(PlayerStat.ItemHealing) * config.gameplay.itemHealingIncPerLevel,
             PlayerStat.LootingSpeed            => GetPlayerStatLevel(PlayerStat.LootingSpeed) * config.gameplay.lootingSpeedIncPerLevel,
             PlayerStat.MovementSpeedPercentage => GetPlayerStatLevel(PlayerStat.MovementSpeedPercentage) * config.gameplay.movementSpeedIncPerLevel,
-            PlayerStat.ProjectileCount         => GetPlayerStatLevel(PlayerStat.ProjectileCount) * config.gameplay.projectileCountIncPerLevel,
             _                                   => 0f,
         };
     }
@@ -1056,9 +1048,6 @@ public static partial class Game {
                     break;
                 case PlayerStat.FireratePercentage:
                     statSum += eyeUpgrade.GetFireratePercentage(stackCount); 
-                    break;
-                case PlayerStat.ProjectileCount:
-                    statSum += eyeUpgrade.GetProjectileCount(stackCount); 
                     break;
                 case PlayerStat.RangePercentage:
                     statSum += eyeUpgrade.GetRangePercentage(stackCount);

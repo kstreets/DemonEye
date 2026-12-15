@@ -136,7 +136,7 @@ public static partial class Game {
             });
 
             settings.gameplayMusicVolume.Init(numVolumeOptions, loadedSettings?.gameplayMusicVolumeIndex)
-            .OnDefault(() => 5)
+            .OnDefault(() => 4)
             .OnChange(i => {
                 float linearVolume = i / maxVolumeIndex;
                 settings.musicAudioMixer.SetFloat("GameplayVolume", linearVolume.LinearToDecibel());

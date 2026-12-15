@@ -729,10 +729,6 @@ public static partial class Game {
             DisplayProb(GetAbsoluteStat(PlayerStat.FireratePercentage), boostedColor) :
             DisplayProbNoColor(GetAbsoluteStat(PlayerStat.FireratePercentage));
         
-        equipedStatsPanel.projectileCountText.text = Boosted(PlayerStat.ProjectileCount) ? 
-            DisplayNumber(GetAbsoluteStat(PlayerStat.ProjectileCount), boostedColor) :
-            DisplayNumberNoColor(GetAbsoluteStat(PlayerStat.ProjectileCount));
-        
         equipedStatsPanel.rangeText.text = Boosted(PlayerStat.RangePercentage) ? 
             DisplayProb(GetAbsoluteStat(PlayerStat.RangePercentage), boostedColor) :
             DisplayProbNoColor(GetAbsoluteStat(PlayerStat.RangePercentage));
@@ -1182,7 +1178,7 @@ public static partial class Game {
             return;
         }
         
-        const float hoverTimeUntilTooltip = 0.5f;
+        const float hoverTimeUntilTooltip = 0.7f;
         bool spentEnoughTimeHovering = hoverInfo.timeSpentHovering >= hoverTimeUntilTooltip;
         
         if (spentEnoughTimeHovering) {
