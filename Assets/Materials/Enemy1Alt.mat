@@ -58,6 +58,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AspectRatio: 0
+    - _CharacterTintEnabled: 1
     - _DamageFlashTint: 0
     - _Dissolve: 0
     - _DissolveEdge: 0.12
@@ -73,6 +74,7 @@ Material:
     - _HSVChannelMask: {r: 0, g: 0, b: 0, a: 0}
     - _HSVColor: {r: 0, g: 0, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &4979532021059493418
@@ -87,4 +89,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
-  version: 10
+  version: 11

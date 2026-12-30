@@ -56,7 +56,7 @@ Material:
     - _EnableExternalAlpha: 0
     - _NoiseScale: 8
     - _NoiseStrength: 1
-    - _Opacity: 0.1
+    - _Opacity: 0
     - _ParallaxStrength: 0.2
     - _ZWrite: 0
     m_Colors:

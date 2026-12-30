@@ -32,6 +32,7 @@ public static class RenderManager {
     static PixelPerfectCamera pixelPerfectCamera;
     const int shakeMarginTexels = 16; // Furthest the final blit can shift for camera shake, in pixel perfect camera texels
     static RTHandle tilemapRT;
+    static RTHandle tilemapNormalsRT;
     static RTHandle waterOcclusionRT;
     static RTHandle sceneRT;
     static RTHandle sceneCopyRT;
@@ -49,7 +50,7 @@ public static class RenderManager {
     }
 #endif
 
-    public enum Texture { Tilemap, WaterOcclusion, Scene, Water, Final, UrpColorTexture, SceneCopy, }
+    public enum Texture { Tilemap, WaterOcclusion, Scene, Water, Final, UrpColorTexture, SceneCopy, TilemapNormals, }
     
     public static RTHandle GetRenderTexture(Texture type) {
         return type switch {
@@ -59,6 +60,7 @@ public static class RenderManager {
             Texture.Water          => EnsureRenderTexture(ref waterRT),
             Texture.Final          => EnsureRenderTexture(ref finalOutputRT),
             Texture.SceneCopy      => EnsureRenderTexture(ref sceneCopyRT),
+            Texture.TilemapNormals => EnsureRenderTexture(ref tilemapNormalsRT),
             _                      => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
     }
@@ -154,6 +156,7 @@ public static class RenderManager {
                                     || finalOutputRT == null || finalOutputRT.referenceSize != curScreenSize;
         if (resizeRenderTextures) {
             AllocRenderTexture(ref tilemapRT, offScreenWidth, offScreenHeight);
+            AllocRenderTexture(ref tilemapNormalsRT, offScreenWidth, offScreenHeight);
             AllocRenderTexture(ref sceneRT, offScreenWidth, offScreenHeight);
             AllocRenderTexture(ref sceneCopyRT, offScreenWidth, offScreenHeight);
             AllocRenderTexture(ref waterRT, offScreenWidth, offScreenHeight);
@@ -161,6 +164,7 @@ public static class RenderManager {
             AllocRenderTexture(ref finalOutputRT, curScreenSize.x, curScreenSize.y);
 
             Shader.SetGlobalTexture(ShaderIds.tilemapTexture, tilemapRT);
+            Shader.SetGlobalTexture(ShaderIds.tilemapNormals, tilemapNormalsRT);
             Shader.SetGlobalTexture(ShaderIds.waterMap, waterRT);
             Shader.SetGlobalTexture(ShaderIds.waterOcclusionMap, waterOcclusionRT);
             Shader.SetGlobalTexture(ShaderIds.sceneCopyTexture, sceneCopyRT);

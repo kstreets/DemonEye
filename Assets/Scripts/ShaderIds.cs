@@ -63,6 +63,7 @@ public static class ShaderIds {
     public static readonly int reflectionLengthInPixels = Shader.PropertyToID("_reflectionLengthInPixels");
     public static readonly int waterLineLengthInPixels = Shader.PropertyToID("_waterLineLengthInPixels");
     public static readonly int tilemapTexture = Shader.PropertyToID("_TilemapTexture");
+    public static int tilemapNormals = Shader.PropertyToID("_TilemapNormals");
     public static readonly int sceneTexture = Shader.PropertyToID("_SceneTexture");
     public static readonly int outputTexture = Shader.PropertyToID("_OutputTexture");
     
