@@ -55,4 +55,5 @@ Other `Game.*.cs` files (Audio, Camera, Cutscenes, Maps, Quests, Tutorial, Setti
 - For anything beyond a small edit, use the `feature` skill: agree the shape before writing code.
 - Check the build with `unity recompile` run in this folder (0 errors).
 - Report changes with `git diff` run in this folder, one block per file.
-- Save format changes need no migration (pre-production); the user deletes the old save.
+- The game is released, so players have saves that must keep loading. Each time a change affects what's saved (`Game.Serialization.cs`, a saved type, or deleting or re-IDing an item, quest or map), ask the user whether to bump `gameStateSaveVersion`. Never bump it, or skip asking, on your own.
+- `SaveFilesByVersion/` holds example saves for each version, for checking that old saves still load. Never edit or regenerate the ones from older versions.
