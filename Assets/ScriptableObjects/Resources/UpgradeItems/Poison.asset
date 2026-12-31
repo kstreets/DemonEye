@@ -28,9 +28,7 @@ MonoBehaviour:
   traderSpawning:
     levelRequired: 3
     stockRange: {x: 1, y: 3}
-    barterRequirements:
-    - item: {fileID: 11400000, guid: 805d2183f2ab0c240b541d95dbd30c42, type: 2}
-      count: 5
+    barterRequirements: []
   rarity: 2
   dropOrigins:
   - dropPool: {fileID: 11400000, guid: 447693d567ac32848b6d0306b40001c5, type: 2}
@@ -42,7 +40,6 @@ MonoBehaviour:
   critMultiplier: 0
   damageMultiplier: 0
   fireratePercentage: 0
-  projectileCount: 0
   rangePercentage: 0
   itemGroupProps: {fileID: 11400000, guid: 78826f3a685555a4896655f4c68ef737, type: 2}
   maxStackCount: 0
@@ -50,6 +47,5 @@ MonoBehaviour:
   description: 
   placeholderSprite: {fileID: 111845130, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
   probability: 0.2
-  radius: 0.3
   damageMulti: 1.5
   minHealthPercentForMulti: 0.35

@@ -26,6 +26,11 @@ public class GameplayConfig : ScriptableObject {
     public float baseSpeed;
     public float repeatCollisionDamageDelay;
 
+    [Header("Demon Eye")]
+    public int maxBrokenRunes = 3;
+    public Item runeRepairItem;
+    public int[] runeRepairCosts = { 2, 3, 5, 7, 10 }; // One per rarity, common to legendary
+
     [Header("Teleport")]
     public float teleportDistance = 0.4f;
     // When the teleport's end position is blocked, free spots up to this far from it are tried before cutting the teleport short

@@ -26,6 +26,9 @@ MonoBehaviour:
   defaultCritMulti: 1.5
   baseSpeed: 0.55
   repeatCollisionDamageDelay: 1
+  maxBrokenRunes: 3
+  runeRepairItem: {fileID: 11400000, guid: 797c95a2813ba1c4e98156b87178cd14, type: 2}
+  runeRepairCosts: 020000000300000005000000070000000a000000i
   teleportDistance: 0.5
   teleportGraceRadius: 0.28
   teleportGraceSteps: 4

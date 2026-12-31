@@ -137,7 +137,7 @@ public class ItemDescPopup : MonoBehaviour, ILayoutSelfController {
         demonEyeDesc.gameObject.SetActive(itemInstance.isDemonEye);
         
         if (itemInstance.isDemonEye) {
-            demonEyeDesc.UpdateDisplay(EyeUpgradeSetFromIds(itemInstance.nestedUuids), showCountsAsIncrease: false);
+            demonEyeDesc.UpdateDisplay(EyeUpgradeSetFromDemonEye(itemInstance), showCountsAsIncrease: false);
         }
         else {
             descText.text = item.GetDescription();

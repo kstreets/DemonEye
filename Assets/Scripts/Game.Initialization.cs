@@ -7,7 +7,7 @@ public static partial class Game {
         SettingsState settingsState = LoadSettings();
         InitSettings(settingsState);
 
-        GameState gameState = LoadGameState(out bool gameStateLoadFailed);
+        GameState gameState = LoadGameState(GetGameStateSavePath(), out bool gameStateLoadFailed);
         persistentFlags = gameState?.persistentFlags ?? default;
         
         camera.defaultPPU = camera.pixelPerfect.assetsPPU;

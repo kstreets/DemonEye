@@ -10,6 +10,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
     public ItemType onlyAcceptedItemType;
     public Item onlyAcceptedItem;
     public bool acceptDerivativeTypes = true;
+    public bool acceptsNothing;
     public Image slotImage;
     public Image rarityFrameImage;
     public Image overlayImage;
@@ -65,6 +66,7 @@ public class InventorySlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
     }
 
     public bool AcceptsItem(Item item) {
+        if (acceptsNothing) return false;
         if (onlyAcceptedItem != null) {
             return onlyAcceptedItem.SharesSameBaseItemWith(item);
         }

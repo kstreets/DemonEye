@@ -16,6 +16,7 @@ public static partial class Game {
         
         public bool isDemonEye;
         public string demonEyeName;
+        public int brokenRunes; // One bit per core rune slot, set while that rune is broken
         
         [NonSerialized] public bool notDiscovered;
         [NonSerialized] public bool traderOwned;
@@ -57,6 +58,12 @@ public static partial class Game {
         public bool IsFullStack => count == ItemRef.MaxStackCount;
         public int DemonEyeLevel => nestedUuids.Count / GameData.Config.demonEyeCoreUpgradeCount;
         
+        public bool RuneIsBroken(int runeIndex) {
+            int slotIndex = runeIndex % GameData.Config.demonEyeCoreUpgradeCount; // Upgrades repeat the same slots
+            int slotBit = 1 << slotIndex;
+            return (brokenRunes & slotBit) != 0;
+        }
+        
         public ItemInstance(UuidScriptableObject uuidObject = null, int count = 1) {
             if (uuidObject == null) return;
             this.itemOrInstanceUuid = uuidObject.uuid;
@@ -69,6 +76,7 @@ public static partial class Game {
                 count = count,
                 isDemonEye = isDemonEye,
                 demonEyeName = demonEyeName,
+                brokenRunes = brokenRunes,
                 notDiscovered = notDiscovered,
                 traderOwned = traderOwned,
                 traderSlotIndex = traderSlotIndex,
@@ -288,6 +296,7 @@ public static partial class Game {
         InventoryHoverInfo invHoverInfo = UpdateInventoryHover();
         CheckToMoveItem(invHoverInfo);
         CheckToSwitchToBuying(invHoverInfo);
+        CheckToRepairRune(invHoverInfo);
 
         bool draggingItem = UpdateInventoryDragAndDrop(invHoverInfo);
         if (draggingItem) {

@@ -123,19 +123,22 @@ public static partial class Game {
     static DemonEyeInstance CreateDemonEyeInstance(ItemInstance demonEyeItem) {
         List<EquipedUpgradeInstance> equipedUpgrades = new();
         List<EquipedAugmentInstance> equipedAugments = new();
-        EyeUpgradeSet eyeUpgradeSet = EyeUpgradeSetFromIds(demonEyeItem.nestedUuids);
+        EyeUpgradeSet eyeUpgradeSet = EyeUpgradeSetFromDemonEye(demonEyeItem);
         
         foreach (EyeUpgradeSet.Element upgradeSetElm in eyeUpgradeSet.elements) {
+            if (upgradeSetElm.workingCount == 0) continue;
+            
             equipedUpgrades.Add(new() {
                 uuid = upgradeSetElm.EyeUpgrade.uuid,
-                stackCount = upgradeSetElm.upgradeCount,
+                stackCount = upgradeSetElm.workingCount,
             });
             
             if (upgradeSetElm.HasAugments) {
-                foreach ((Augment augment, int count) in upgradeSetElm.augmentsAndCount) {
+                foreach ((Augment augment, int _, int workingCount) in upgradeSetElm.augmentsAndCount) {
+                    if (workingCount == 0) continue;
                     equipedAugments.Add(new() {
                         uuid = augment.uuid,
-                        stackCount = count,
+                        stackCount = workingCount,
                     }); 
                 }
             }
@@ -148,6 +151,44 @@ public static partial class Game {
         AddDemonEyeUpgradesToInstance(newDemonEye);
         
         return newDemonEye;
+    }
+
+    // Returns the upgrade that stopped working, or null if the eye already has the most broken runes it can have
+    static EyeUpgrade BreakRandomRune(ItemInstance demonEyeItem) {
+        using var _ = ListPool<int>.Get(out var workingSlots);
+        for (int i = 0; i < GameData.Config.demonEyeCoreUpgradeCount; i++) {
+            if (!demonEyeItem.RuneIsBroken(i)) workingSlots.Add(i);
+        }
+        
+        int brokenCount = GameData.Config.demonEyeCoreUpgradeCount - workingSlots.Count;
+        if (brokenCount >= config.gameplay.maxBrokenRunes) return null;
+
+        int slotIndex = workingSlots.GetRandom();
+        int slotBit = 1 << slotIndex;
+        demonEyeItem.brokenRunes |= slotBit;
+        RegisterDemonEyeInstance(demonEyeItem, CreateDemonEyeInstance(demonEyeItem));
+        
+        ExtractUpgradeAndAugment(res.lookup[demonEyeItem.nestedUuids[slotIndex]], out EyeUpgrade brokenUpgrade, out Augment _);
+        return brokenUpgrade;
+    }
+
+    static void RepairRune(ItemInstance demonEyeItem, int slotIndex) {
+        int slotBit = 1 << slotIndex;
+        demonEyeItem.brokenRunes &= ~slotBit;
+        RegisterDemonEyeInstance(demonEyeItem, CreateDemonEyeInstance(demonEyeItem));
+    }
+
+    static int GetRuneRepairCost(EyeUpgrade upgrade) => config.gameplay.runeRepairCosts[(int)upgrade.GetRarity()];
+
+    static int GetFullRepairCost(ItemInstance demonEyeItem) {
+        using var _ = ListPool<EyeUpgrade>.Get(out var upgrades);
+        GetDemonEyeCoreUpgrades(demonEyeItem, ref upgrades);
+        
+        int cost = 0;
+        for (int i = 0; i < upgrades.Count; i++) {
+            if (demonEyeItem.RuneIsBroken(i)) cost += GetRuneRepairCost(upgrades[i]);
+        }
+        return cost;
     }
 
     static void AddDemonEyeUpgradesToInstance(DemonEyeInstance demonEyeInstance) {
@@ -172,7 +213,8 @@ public static partial class Game {
         public class Element {
             public EyeUpgrade EyeUpgrade; 
             public int upgradeCount;
-            public List<(Augment, int)> augmentsAndCount;
+            public int workingCount; // Lower than upgradeCount while some of its runes are broken
+            public List<(Augment augment, int count, int workingCount)> augmentsAndCount;
             public bool HasAugments => augmentsAndCount != null && augmentsAndCount.Count > 0;
         }
         
@@ -181,9 +223,28 @@ public static partial class Game {
 
     static EyeUpgradeSet _eyeUpgradeSet = new();
     
+    public static EyeUpgradeSet EyeUpgradeSetFromDemonEye(ItemInstance demonEyeItem) {
+        EyeUpgradeSet eyeUpgradeSet = EyeUpgradeSetFromIds(demonEyeItem.nestedUuids);
+        
+        for (int i = 0; i < demonEyeItem.nestedUuids.Count; i++) {
+            if (!demonEyeItem.RuneIsBroken(i)) continue;
+            
+            ExtractUpgradeAndAugment(res.lookup[demonEyeItem.nestedUuids[i]], out EyeUpgrade upgrade, out Augment augment);
+            EyeUpgradeSet.Element element = eyeUpgradeSet.elements.Find(elm => elm.EyeUpgrade == upgrade);
+            element.workingCount--;
+            
+            if (augment == null) continue;
+            int augmentIndex = element.augmentsAndCount.FindIndex(entry => entry.augment == augment);
+            var augmentEntry = element.augmentsAndCount[augmentIndex];
+            augmentEntry.workingCount--;
+            element.augmentsAndCount[augmentIndex] = augmentEntry;
+        }
+        return eyeUpgradeSet;
+    }
+    
     public static EyeUpgradeSet EyeUpgradeSetFromIds(List<int> uuids) {
         foreach (EyeUpgradeSet.Element element in _eyeUpgradeSet.elements) { 
-            ListPool<(Augment, int)>.Release(element.augmentsAndCount);
+            ListPool<(Augment, int, int)>.Release(element.augmentsAndCount);
             GenericPool<EyeUpgradeSet.Element>.Release(element);
         }
         _eyeUpgradeSet.elements.Clear();
@@ -215,11 +276,12 @@ public static partial class Game {
             var element = GenericPool<EyeUpgradeSet.Element>.Get();
             element.EyeUpgrade = upgrade;
             element.upgradeCount = upgradeCount;
-            element.augmentsAndCount = ListPool<(Augment, int)>.Get();
+            element.workingCount = upgradeCount;
+            element.augmentsAndCount = ListPool<(Augment, int, int)>.Get();
             
             if (augmentsPerUpgradeDict.TryGetValue(upgrade, out var augmentCountDictionary)) {
                 foreach ((Augment augment, int augmentCount) in augmentCountDictionary) {
-                    element.augmentsAndCount.Add((augment, augmentCount));
+                    element.augmentsAndCount.Add((augment, augmentCount, augmentCount));
                 }
             }
             _eyeUpgradeSet.elements.Add(element);

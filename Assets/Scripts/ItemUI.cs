@@ -47,6 +47,14 @@ public class ItemUI : MonoBehaviour {
         countText.rectTransform.localPosition = defaultCountTextPosition.Offset(x: 15);
     }
     
+    // Sits below the slot so it isn't mistaken for how many of the rune are owned
+    public void UpdateRepairCost(int ownedShards, int cost) {
+        UpdateOwnedVsRequiredCount(ownedShards, cost);
+        countText.text = $"{ShardSprite} {countText.text}";
+        countText.textWrappingMode = TextWrappingModes.NoWrap; // Wider than the slot's count
+        countText.rectTransform.localPosition = new(countText.preferredWidth / 2f, -60f);
+    }
+    
     public void ClearItem() {
         bool usePlaceHolder = placeholderSprite != null;
         image.sprite = usePlaceHolder ? placeholderSprite : null;

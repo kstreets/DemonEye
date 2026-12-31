@@ -778,7 +778,7 @@ public static partial class Game {
         }
     }
 
-    static void AnimateLargeRaidText(string text, float typewriterSpeed, bool showWhenTrailerUIHidden = false) {
+    static void AnimateLargeRaidText(string text, float typewriterSpeed, bool showWhenTrailerUIHidden = false, float raiseBy = 0f) {
         ui.largeRaidText.gameObject.SetActive(true);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (ui.largeRaidText.TryGetComponent(out CanvasGroup trailerGroup)) { // Added by the trailer UI toggle
@@ -786,6 +786,7 @@ public static partial class Game {
         }
 #endif
         ui.largeRaidText.characterSpacing = 0;
+        ui.largeRaidText.margin = new(0f, 0f, 0f, raiseBy * 2f); // The text is centered, so it moves by half the margin
         
         ui.largeRaidTextTypewriter.ShowText($"{{incr}}{{fade}}{{wave}}{{#fade}}{{#wave}}{text}");
         ui.largeRaidTextTypewriter.SetTypewriterSpeed(typewriterSpeed);
@@ -1096,6 +1097,12 @@ public static partial class Game {
             if (forgeMode is ForgeMode.UpgradingDemonEye) {
                 return "Blood Rune required for Demon Eye upgrade";
             }
+            if (forgeMode is ForgeMode.RepairingDemonEye) {
+                return "Broken Blood Runes don't work until they're repaired with Blood Rune Shards";
+            }
+            if (forgeMode is ForgeMode.PostRepair) {
+                return string.Empty;
+            }
             return $"Place {DisplayNumber(1)} of {DisplayNumber(5)} Blood Runes here to craft a Demon Eye";
         }
         
@@ -1110,6 +1117,12 @@ public static partial class Game {
             
             if (forgeMode == ForgeMode.Empty) {
                 return "Place an eyeball in the center to start the Demon Eye crafting process";
+            }
+            if (forgeError == ForgeError.NeedsMoreShards) {
+                return "Not enough Blood Rune Shards to repair every rune";
+            }
+            if (forgeMode == ForgeMode.RepairingDemonEye) {
+                return "Repair every broken Blood Rune";
             }
             if (forgeError == ForgeError.ForgingButJustEye) {
                 return $"Requires {DisplayNumber(5)} Blood Runes to craft a Demon Eye";
@@ -1135,7 +1148,7 @@ public static partial class Game {
             if (forgeMode == ForgeMode.UpgradingDemonEye) {
                 return "Upgrade Demon Eye";
             }
-            if (forgeMode == ForgeMode.PostForgeOrUpgrade) {
+            if (forgeMode is ForgeMode.PostForgeOrUpgrade or ForgeMode.PostRepair) {
                 return "Continue with upgrading the Demon Eye";
             }
             return "Craft Demon Eye";

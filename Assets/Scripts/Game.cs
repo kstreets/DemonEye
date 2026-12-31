@@ -303,10 +303,16 @@ public static partial class Game {
     }
 
     static void OnGameOverEnter() {
+        InventorySlot eyeSlot = inventories.player.slots[0];
+        ItemInstance keptEye = curRaid.tutorialSlaughterMapInstance ? null : eyeSlot.itemInstance; // The tutorial's death takes the eye
+        EyeUpgrade brokenUpgrade = keptEye == null ? null : BreakRandomRune(keptEye);
+        
         ClearInventory(inventories.player);
+        eyeSlot.itemInstance = keptEye;
+        CheckForEquipmentChange(); // Re-equips the eye without its broken rune
         persistentFlags &= ~PersistentFlags.ShowStashTransferButton; // Nothing left to transfer
         SaveGameState();
-        AnimateGameOverSequence(() => states.gameStateMachine.SetStateIfNotCurrent(states.mainMenu)); 
+        AnimateGameOverSequence(brokenUpgrade, () => states.gameStateMachine.SetStateIfNotCurrent(states.mainMenu)); 
         StopMusic(MusicOption.Fast); // Needs to be after animation sequence because it stops all tweens
         PlayAudioClip(audio.deathStingerClip);
     }
@@ -612,7 +618,7 @@ public static partial class Game {
         }
     }
 
-    static void AnimateGameOverSequence(Action onCompleteCallback) {
+    static void AnimateGameOverSequence(EyeUpgrade brokenUpgrade, Action onCompleteCallback) {
         Tween.StopAll();
         DemonEyeTween.StopAll();
         DismissNotificationsAfterTweensStopped();
@@ -658,7 +664,13 @@ public static partial class Game {
             camera.pixelPerfect.assetsPPU = (int)val;
         }, Ease.InOutQuad));
 
-        sequence.Group(Tween.Delay(0.25f, () => AnimateLargeRaidText(ColorText("YOU DIED", config.styles.decreaseDescColor), 1f, showWhenTrailerUIHidden: true)));
+        string deathText = ColorText("YOU DIED", config.styles.decreaseDescColor);
+        float raiseTextBy = 0f;
+        if (brokenUpgrade) {
+            raiseTextBy = 60f; // Keeps the second line above the player's head
+            deathText += $"\n<size=50%>{ColorText($"{brokenUpgrade.displayName} broke", config.styles.textColor)}</size>";
+        }
+        sequence.Group(Tween.Delay(0.25f, () => AnimateLargeRaidText(deathText, 1f, showWhenTrailerUIHidden: true, raiseBy: raiseTextBy)));
         
         sequence.ChainDelay(1f);
         

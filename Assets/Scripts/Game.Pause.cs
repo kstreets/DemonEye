@@ -17,7 +17,8 @@ public static partial class Game {
         pauseMenu.resumeButton.AddListener(ResumeRaid);
         pauseMenu.settingsButton.AddListener(ShowPauseSettings);
         pauseMenu.suicideButton.AddListener(() => {
-            ui.messagePopup.Show("Are you sure you want to suicide? All items will be lost.", yesText: "Yes", noText: "No", onYes: () => {
+            string lostItems = curRaid.tutorialSlaughterMapInstance ? "All items" : "All items except your equipped Demon Eye";
+            ui.messagePopup.Show($"Are you sure you want to suicide? {lostItems} will be lost.", yesText: "Yes", noText: "No", onYes: () => {
                 player.health = 0;
                 ResumeRaid();
             });

@@ -48,6 +48,7 @@ public class Styles : ScriptableObject {
     public Color grayedOutOverlay;
     public Color selectedUnderlay;
     public Color outOfStockCountColor;
+    public Color brokenRuneTextColor = new(0.39f, 0.34f, 0.31f);
 
     public Color normalDamageColor;
     public Color critDamageColor;

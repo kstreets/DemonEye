@@ -10,26 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9bc23522601a56f4d89295cf565d360b, type: 3}
-  m_Name: StoneAmethyst
+  m_Name: BloodRuneShard
   m_EditorClassIdentifier: 
-  uuid: 1152841175
-  displayName: Amethyst
-  inventorySprite: {fileID: -1748982039, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
-  dropSprite: {fileID: 1865050949, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
+  uuid: -1884785838
+  displayName: Blood Rune Shard
+  inventorySprite: {fileID: 783743232, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
+  dropSprite: {fileID: -576545637, guid: c779c766dc706cf4c907cb9abc0c8c51, type: 3}
   pickupRadius: 0.07
   type: {fileID: 11400000, guid: be8b13c0d024a554d943d6ea9f5652a1, type: 2}
   priceCategory: {fileID: 11400000, guid: 1b413ce208f37d445884e80008464342, type: 2}
   buyPrice: 0
   sellPrice: 4
   mapSpawning:
-    spawnsOnAll: 0
+    spawnsOnAll: 1
     firstSpawnMap: {fileID: 0}
     spawnsOnMaps: []
   traderSpawning:
     levelRequired: 1
     stockRange: {x: 1, y: 1}
     barterRequirements: []
-  rarity: 1
+  rarity: 0
   dropOrigins:
   - dropPool: {fileID: 11400000, guid: 3c4ecb30986cb144bb8b92852af68d07, type: 2}
     maxStackCount: 3
@@ -40,11 +40,8 @@ MonoBehaviour:
   critMultiplier: 0
   damageMultiplier: 0
   fireratePercentage: 0
-  projectileCount: 0
   rangePercentage: 0
   itemGroupProps: {fileID: 0}
   maxStackCount: 15
-  weight: 5
-  description: 'Known for its protection against negative energies, allegedly.
-
-'
+  weight: 1
+  description: A broken piece of an old blood rune, found inside rocks. It still holds a little power.

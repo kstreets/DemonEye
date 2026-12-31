@@ -35,14 +35,11 @@ MonoBehaviour:
     maxStackCount: 1
   - dropPool: {fileID: 11400000, guid: ac36b359b2819ad4f84ed57cf20ba475, type: 2}
     maxStackCount: 3
-  - dropPool: {fileID: 11400000, guid: 033f356ebabda714cb2141a7d950c759, type: 2}
-    maxStackCount: 1
   modifiesStats: 0
   critChance: 0
   critMultiplier: 0
   damageMultiplier: 0
   fireratePercentage: 0
-  projectileCount: 0
   rangePercentage: 0
   itemGroupProps: {fileID: 0}
   maxStackCount: 15

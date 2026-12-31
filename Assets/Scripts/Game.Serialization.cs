@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using static GameData;
 
 public static partial class Game {
-    const int gameStateSaveVersion = 1;
+    const int gameStateSaveVersion = 2; // Bumping this needs a new step in UpgradeSaveToLatest
 
     public class GameState {
         public int version;
@@ -110,8 +110,89 @@ public static partial class Game {
     }
 
     // failed is set when there was a save but it couldn't be loaded, so a new game starts
-    public static GameState LoadGameState(out bool failed) {
-        return ReadBinaryFileSafely(GetGameStateSavePath(), ReadGameState, out failed);
+    public static GameState LoadGameState(string path, out bool failed) {
+        byte[] upgradedSave = null;
+        GameState gameState = ReadFileSafely(path, filePath => {
+            byte[] save = File.ReadAllBytes(filePath);
+            byte[] latestSave = UpgradeSaveToLatest(save);
+            GameState loadedState = ReadBinary(latestSave, ReadGameState);
+            if (latestSave != save) upgradedSave = latestSave;
+            return loadedState;
+        }, out failed);
+        
+        // Only written once it has loaded, so a bad upgrade can't replace a good save
+        if (upgradedSave != null) {
+            WriteFileSafely(path, tempPath => File.WriteAllBytes(tempPath, upgradedSave));
+        }
+        return gameState;
+    }
+
+    // Each step turns a save into the next version, so old saves run through them in order.
+    // Steps only use the Copy* functions, because the Serialize* ones change along with the latest version.
+    static byte[] UpgradeSaveToLatest(byte[] save) {
+        int version = BitConverter.ToInt32(save, 0);
+        while (version < gameStateSaveVersion) {
+            save = version switch {
+                1 => UpgradeSaveFrom1To2(save),
+                _ => throw new InvalidDataException($"No upgrade from save version {version}"),
+            };
+            version++;
+        }
+        return save;
+    }
+
+    // Adds brokenRunes to the end of every item
+    static byte[] UpgradeSaveFrom1To2(byte[] save) {
+        using BinaryReader reader = new(new MemoryStream(save));
+        using MemoryStream upgradedSave = new();
+        using BinaryWriter writer = new(upgradedSave);
+
+        reader.ReadInt32();
+        writer.Write(2);
+        
+        const int flagsAndHideoutInts = 2;
+        const int playerInts = 7;
+        const int traderInts = 2;
+        CopyBytes(reader, writer, (flagsAndHideoutInts + playerInts + traderInts) * sizeof(int));
+
+        const int inventoryCount = 4;
+        for (int i = 0; i < inventoryCount; i++) {
+            CopyList(reader, writer, CopyItem);
+        }
+
+        int remainingBytes = (int)(reader.BaseStream.Length - reader.BaseStream.Position);
+        CopyBytes(reader, writer, remainingBytes);
+        return upgradedSave.ToArray();
+
+        static void CopyItem(BinaryReader reader, BinaryWriter writer) {
+            CopyBytes(reader, writer, sizeof(int)); // itemOrInstanceUuid
+            CopyList(reader, writer, static (reader, writer) => CopyBytes(reader, writer, sizeof(int))); // nestedUuids
+            CopyBytes(reader, writer, sizeof(int) + sizeof(bool)); // count, isDemonEye
+            CopyString(reader, writer); // demonEyeName
+            writer.Write(0); // brokenRunes
+        }
+    }
+
+    static void CopyBytes(BinaryReader reader, BinaryWriter writer, int byteCount) {
+        byte[] bytes = reader.ReadBytes(byteCount);
+        if (bytes.Length != byteCount) throw new EndOfStreamException();
+        writer.Write(bytes);
+    }
+
+    static void CopyList(BinaryReader reader, BinaryWriter writer, Action<BinaryReader, BinaryWriter> copyElement) {
+        int count = reader.ReadInt32();
+        writer.Write(count);
+        for (int i = 0; i < count; i++) {
+            bool isNull = reader.ReadBoolean();
+            writer.Write(isNull);
+            if (!isNull) copyElement(reader, writer);
+        }
+    }
+
+    static void CopyString(BinaryReader reader, BinaryWriter writer) {
+        int length = reader.ReadInt32();
+        writer.Write(length);
+        if (length > 0) writer.Write(reader.ReadString());
     }
 
     static GameState ReadGameState(BinaryReader binReader) {
@@ -249,6 +330,7 @@ public static partial class Game {
         binWriter.Write(itemInstance.count);
         binWriter.Write(itemInstance.isDemonEye);
         SerializeString(binWriter, itemInstance.demonEyeName);
+        binWriter.Write(itemInstance.brokenRunes);
     }
 
     static ItemInstance DeserializeItemInstance(BinaryReader binReader) {
@@ -258,6 +340,7 @@ public static partial class Game {
             count = binReader.ReadInt32(),
             isDemonEye = binReader.ReadBoolean(),
             demonEyeName = DeserializeString(binReader),
+            brokenRunes = binReader.ReadInt32(),
         };
     }
 
@@ -334,15 +417,13 @@ public static partial class Game {
         });
     }
 
-    static T ReadBinaryFileSafely<T>(string path, Func<BinaryReader, T> read, out bool failed) where T : class {
-        return ReadFileSafely(path, filePath => {
-            using FileStream stream = File.Open(filePath, FileMode.Open);
-            using BinaryReader binReader = new(stream);
-            T result = read(binReader);
-            // Reads are positional, so leftover data means the file doesn't match what was read
-            if (stream.Position != stream.Length) throw new InvalidDataException("Unread data at the end of the file");
-            return result;
-        }, out failed);
+    static T ReadBinary<T>(byte[] bytes, Func<BinaryReader, T> read) {
+        using MemoryStream stream = new(bytes);
+        using BinaryReader binReader = new(stream);
+        T result = read(binReader);
+        // Reads are positional, so leftover data means the file doesn't match what was read
+        if (stream.Position != stream.Length) throw new InvalidDataException("Unread data at the end of the file");
+        return result;
     }
 
     // Written to a temp file and swapped in, so a crash mid-save keeps the last good file. The one before it is kept as .bak

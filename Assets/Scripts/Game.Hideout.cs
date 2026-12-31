@@ -334,11 +334,11 @@ public static partial class Game {
     // Eye Forge 
     // ************************
 
-    enum ForgeMode { Empty, Forging, UpgradingDemonEye, PostForgeOrUpgrade }
+    enum ForgeMode { Empty, Forging, UpgradingDemonEye, PostForgeOrUpgrade, RepairingDemonEye, PostRepair }
 
     static ForgeMode forgeMode;
 
-    enum ForgeError { Nothing, ForgingButJustEye, ForgingButWithoutEye, ForgingButMissingUpgrades, PentagramLevelTooLow, NeedsToOwnMoreEyeUpgrades }
+    enum ForgeError { Nothing, ForgingButJustEye, ForgingButWithoutEye, ForgingButMissingUpgrades, PentagramLevelTooLow, NeedsToOwnMoreEyeUpgrades, NeedsMoreShards }
 
     static ForgeError forgeError;
     static bool forgeModeChangedThisFrame;
@@ -364,6 +364,14 @@ public static partial class Game {
         else if (crucibleItemCount <= 0) {
             forgeMode = ForgeMode.Empty;
             forgeError = ForgeError.Nothing;
+        }
+        else if (eyeSlotItemInstance is { isDemonEye: true } && eyeSlotItemInstance.brokenRunes != 0) {
+            forgeMode = ForgeMode.RepairingDemonEye;
+            bool canRepairAll = GetOwnedCountOfItem(config.gameplay.runeRepairItem) >= GetFullRepairCost(eyeSlotItemInstance);
+            forgeError = canRepairAll ? ForgeError.Nothing : ForgeError.NeedsMoreShards;
+        }
+        else if (forgeMode == ForgeMode.PostRepair && eyeSlotItemInstance is { isDemonEye: true }) {
+            forgeError = ForgeError.Nothing; // Stays until continuing, so the repaired runes don't turn straight into upgrade requirements
         }
         else if (eyeSlotItemInstance != null && eyeSlotItemInstance.isDemonEye) {
             forgeMode = ForgeMode.UpgradingDemonEye;
@@ -398,6 +406,7 @@ public static partial class Game {
         if (forgeModeChangedThisFrame) { // Clear the strict slot accepting from any previous upgrade session 
             foreach (InventorySlot slot in inventories.eyeForge.slots[1..]) {
                 slot.ui.onlyAcceptedItem = null;
+                slot.ui.acceptsNothing = forgeMode is ForgeMode.RepairingDemonEye;
             }
         }
         
@@ -447,6 +456,11 @@ public static partial class Game {
                 return;
             }
             
+            if (forgeMode is ForgeMode.RepairingDemonEye or ForgeMode.PostRepair) {
+                UpdateForgeRepairDisplay();
+                return;
+            }
+            
             forgeButton.text.text = forgeMode is ForgeMode.UpgradingDemonEye ? "Upgrade" : "Craft";
             
             if (forgeMode is ForgeMode.UpgradingDemonEye) {
@@ -457,18 +471,8 @@ public static partial class Game {
                     eyeForgePanel.forgeHintTextMesh.text = $"Requires Pentagram level {pentagramLevelNeeded} to upgrade";
                 }
                 
-                // We want to remove any previously placed eye upgrades because the upgrade placehoder items will hide them.
-                // Note we try to move the items to the Stash, but if not enough space, then the Player inventory, but if they are full then
-                // we just do nothing because we don't have a safe way of moving the item, should probably dynamically add a slot in the case but eh.
                 if (forgeModeChangedThisFrame) {
-                    for (int i = 1; i < inventories.eyeForge.slots.Length; i++) {
-                        if (inventories.eyeForge.slots[i].itemInstance != null) {
-                            MoveItemBetweenInventories(inventories.eyeForge, inventories.stash, i, MoveItemOption.FullStack);
-                        }
-                        if (inventories.eyeForge.slots[i].itemInstance != null) {
-                            MoveItemBetweenInventories(inventories.eyeForge, inventories.player, i, MoveItemOption.FullStack);
-                        }
-                    }
+                    MoveEyeUpgradesOutOfForge();
                 }
                 
                 var upgrades = ListPool<EyeUpgrade>.Get();
@@ -550,6 +554,95 @@ public static partial class Game {
         }
     }
 
+    // We want to remove any previously placed eye upgrades because the upgrade placehoder items will hide them.
+    // Note we try to move the items to the Stash, but if not enough space, then the Player inventory, but if they are full then
+    // we just do nothing because we don't have a safe way of moving the item, should probably dynamically add a slot in the case but eh.
+    static void MoveEyeUpgradesOutOfForge() {
+        for (int i = 1; i < inventories.eyeForge.slots.Length; i++) {
+            if (inventories.eyeForge.slots[i].itemInstance != null) {
+                MoveItemBetweenInventories(inventories.eyeForge, inventories.stash, i, MoveItemOption.FullStack);
+            }
+            if (inventories.eyeForge.slots[i].itemInstance != null) {
+                MoveItemBetweenInventories(inventories.eyeForge, inventories.player, i, MoveItemOption.FullStack);
+            }
+        }
+    }
+
+    public const string ShardSprite = "<sprite=\"BloodRuneShard\" index=0>";
+
+    // Shows the eye's runes in the slots, the broken ones grayed out with what they cost to repair
+    static void UpdateForgeRepairDisplay() {
+        if (forgeModeChangedThisFrame) {
+            MoveEyeUpgradesOutOfForge();
+        }
+        
+        ItemInstance eyeItemInstance = inventories.eyeForge.slots[0].itemInstance;
+        int ownedShards = GetOwnedCountOfItem(config.gameplay.runeRepairItem);
+        
+        using var _ = ListPool<EyeUpgrade>.Get(out var upgrades);
+        GetDemonEyeCoreUpgrades(eyeItemInstance, ref upgrades);
+        for (int i = 0; i < upgrades.Count; i++) {
+            InventorySlot slot = inventories.eyeForge.slots[i + 1];
+            if (slot.itemInstance != null) continue;
+            
+            if (eyeItemInstance.RuneIsBroken(i)) {
+                slot.ui.SetPlaceHolderItemImage(upgrades[i].placeholderSprite);
+                slot.ui.itemUI.UpdateRepairCost(ownedShards, GetRuneRepairCost(upgrades[i]));
+            }
+            else {
+                slot.ui.SetItem(upgrades[i], count: 1);
+                slot.ui.itemUI.countText.text = "";
+            }
+        }
+        
+        ButtonFeel forgeButton = eyeForgePanel.forgeButton;
+        if (forgeMode is ForgeMode.PostRepair) {
+            forgeButton.text.text = "Continue";
+            forgeButton.SetClickableState(true);
+            return;
+        }
+        eyeForgePanel.forgeHintTextMesh.text = ColorText("Click a broken rune to repair it", config.styles.headerTextColor);
+        forgeButton.text.text = $"Repair All {ShardSprite} {GetFullRepairCost(eyeItemInstance)}";
+        forgeButton.SetClickableState(forgeError != ForgeError.NeedsMoreShards);
+    }
+
+    static void CheckToRepairRune(InventoryHoverInfo hoverInfo) {
+        if (forgeMode != ForgeMode.RepairingDemonEye || hoverInfo.inventory != inventories.eyeForge) return;
+        if (!inputs.select.WasPressedThisFrame()) return;
+        
+        const int firstRuneSlot = 1; // The eye is in the slot before it
+        if (hoverInfo.slotIndex < firstRuneSlot || inventories.eyeForge.slots[hoverInfo.slotIndex].itemInstance != null) return;
+        TryRepairRuneInForge(hoverInfo.slotIndex - firstRuneSlot);
+    }
+
+    static void RepairAllRunesInForge() {
+        for (int i = 0; i < Config.demonEyeCoreUpgradeCount; i++) {
+            TryRepairRuneInForge(i);
+        }
+    }
+
+    static void TryRepairRuneInForge(int runeIndex) {
+        ItemInstance eyeItemInstance = inventories.eyeForge.slots[0].itemInstance;
+        if (!eyeItemInstance.RuneIsBroken(runeIndex)) return;
+        if (IsDraggingItem) return; // Dragged shards count as owned but can't be spent
+        
+        using var _ = ListPool<EyeUpgrade>.Get(out var upgrades);
+        GetDemonEyeCoreUpgrades(eyeItemInstance, ref upgrades);
+        EyeUpgrade upgrade = upgrades[runeIndex];
+        
+        Item shard = config.gameplay.runeRepairItem;
+        int cost = GetRuneRepairCost(upgrade);
+        if (GetOwnedCountOfItem(shard) < cost) return;
+        
+        RemoveNumberOfOwnedItems(shard, cost);
+        RepairRune(eyeItemInstance, runeIndex);
+        PlayItemReveal(inventories.eyeForge.slots[runeIndex + 1].ui, new(upgrade), Vector2.zero);
+        
+        if (eyeItemInstance.brokenRunes == 0) {
+            forgeMode = ForgeMode.PostRepair;
+        }
+    }
+
     static bool OwnsEyeUpgradesRequiredToUpgradeDemonEye(ItemInstance eyeItemInstance) {
         using var _ = ListPool<EyeUpgrade>.Get(out var upgrades);
         using var __ = ListPool<ItemWithCount>.Get(out var itemsWithCount);
@@ -567,6 +660,15 @@ public static partial class Game {
         
         panelText.text = "Details";
         eyeForgeDetailsPanel.upgradeHeader.SetActive(false);
+        
+        if (forgeMode is ForgeMode.RepairingDemonEye or ForgeMode.PostRepair) {
+            panelText.text = forgeMode is ForgeMode.RepairingDemonEye ? "Repairing Demon Eye" : "Demon Eye Repaired";
+            demonEyeDesc.UpdateDisplay(EyeUpgradeSetFromDemonEye(eyeSlotItemInstance), showCountsAsIncrease: false);
+            if (forgeModeChangedThisFrame) {
+                demonEyeDesc.SlideInElements();
+            }
+            return;
+        }
         
         if (forgeMode == ForgeMode.UpgradingDemonEye) {
             panelText.text = "Upgrading Demon Eye";
@@ -617,8 +719,12 @@ public static partial class Game {
         HideHint();
         SuppressInventoryPopup();
         
-        if (forgeMode is ForgeMode.PostForgeOrUpgrade) {
+        if (forgeMode is ForgeMode.PostForgeOrUpgrade or ForgeMode.PostRepair) {
             forgeMode = ForgeMode.Empty;
+            return;
+        }
+        if (forgeMode is ForgeMode.RepairingDemonEye) {
+            RepairAllRunesInForge();
             return;
         }
 
