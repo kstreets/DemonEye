@@ -29,8 +29,7 @@ public class BleedEyeUpgrade : EyeUpgrade {
             return;
         }
         
-        probability = GetProbability(stackCount);
-        if (!RollProbability(probability)) return;
+        if (!RollProbability(GetProbability(stackCount))) return;
         
         InstanceData instance = new() {
             damageMultiplier = GetBleedDamageMultiplier(stackCount),
